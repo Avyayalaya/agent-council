@@ -22,6 +22,7 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 ### Added
 
 - Optional per-run review brief across Python, CLI (`--brief-file`) and MCP, shared with reviewers and synthesis and archived with a content hash.
+- Optional config `review_brief` fallback, archived/hashed as the effective brief. An explicit per-run brief replaces it; legacy configs without it keep no brief.
 - Structured per-round findings preserving location, concern, grounds, consequence and resolution, with legacy output compatibility and explicit empty findings.
 - Synthesis strengths identifying useful choices to preserve, surfaced in human-readable review output.
 - Separate optional suggestions from required changes and preserved strengths, with validated list entries and exact-duplicate removal.
@@ -29,6 +30,9 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 ### Changed
 
 - Reviewer prompts and standalone skills ground feedback in supplied purpose, evidence and voice requirements; permit sound work to pass without invented criticism; require reasons for changes of view.
+- Require faithful quotation and scope before criticism, distinguish evidence provenance and prevent cross-read/synthesis from upgrading unsupported reviewer inferences to facts. Uninspectable visual relationships remain unassessed.
+- Replace personal/executive/banned-pattern defaults with a labelled neutral bundled brief and opt-in personal context. Configured user context is retained; missing personal material permits a bounded clarity/purpose review rather than a setup error.
+- Align concrete prompt/Skill JSON examples with structured findings, strengths, optional suggestions and meaningful R2 changes. Remove misleading standalone/runtime equivalence and unsupported model-test metadata. No schema, policy, quorum, rounds or retry changes.
 - Reviewers and synthesis are instructed not to add unsupplied facts or commitments in suggested repairs, and to state each necessary change once rather than duplicating reviewer perspectives.
 - Explicit Claude model overrides now take precedence over either configured model-flag form; omission retains configured flag precedence.
 

@@ -19,7 +19,7 @@ python -m pip install "mcp>=1.0"
 
 The `mcp` package is required for the FastMCP server runtime. It is NOT a direct dependency of agent-council itself — only the MCP server needs it.
 
-Keep a source clone available for manual registration. Use the Python interpreter where `mcp` is installed, an absolute server path, and your own configuration with prompt/context paths adjusted to that clone and writable logging/archive paths. Relative configuration paths resolve against the configuration's directory. The Claude Code plugin instead imports its bundled source using `${CLAUDE_PLUGIN_ROOT}`; see the [installation guide](https://github.com/Avyayalaya/agent-council#install) for prerequisites and updates. Example voice/goals files are not personal preferences. Inputs go to the configured runtime; local archives retain the reviewed artifact and supplied brief.
+Keep a source clone available for manual registration. Use the Python interpreter where `mcp` is installed, an absolute server path, and your own configuration with prompt paths adjusted to that clone and writable logging/archive paths. Relative configuration paths resolve against the configuration's directory. The Claude Code plugin instead imports its bundled source using `${CLAUDE_PLUGIN_ROOT}`; see the [installation guide](https://github.com/Avyayalaya/agent-council#install) for prerequisites and updates. The bundled config uses a labelled neutral brief, with personal voice/goals context optional and no templates loaded by default. Inputs go to the configured runtime; local archives retain the reviewed artifact and effective brief.
 
 ## Configure your client
 
@@ -65,7 +65,7 @@ The server uses stdio transport by default. Spawn the process, send JSON-RPC req
 | `council_sweep` | Bulk review over watch paths | Not exposed; use the CLI |
 | `council_audit` | Query the append-only log | Not exposed; use the CLI |
 
-The optional `review_brief` text describes purpose, audience, constraints and supplied support. It is shared with each reviewer and synthesis without changing the quorum or granting tool access. Returned records include normalized findings from both rounds, optional `strengths`, and the hashes of the captured artifact and supplied brief. `artifact_sha256` identifies the text actually reviewed, even if the on-disk artifact changes during the run.
+The optional `review_brief` text describes purpose, audience, constraints and supplied support. A nonempty per-run value replaces config `review_brief`; omitted/None uses that config value, or no brief if absent/null. The effective brief is shared with each reviewer and synthesis, archived and hashed, without changing quorum or granting tool access. Configured role context still reaches its reviewers; neutral defaults do not override applicable supplied context. Returned records include normalized findings from both rounds, optional `strengths`, and the hashes of the captured artifact and effective brief. `artifact_sha256` identifies the text actually reviewed, even if the on-disk artifact changes during the run.
 
 `optional_suggestions` contains non-blocking ideas, separate from required changes in `revision_brief` and choices to preserve in `strengths`. The code-enforced verdict rules do not depend on these optional suggestions.
 

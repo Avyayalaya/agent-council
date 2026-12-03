@@ -118,7 +118,9 @@ async def council_review(
         config: Optional path to council.yaml. Defaults to $COUNCIL_CONFIG or
             ./council.yaml.
         review_brief: Optional text describing purpose, audience, constraints
-            and supplied support. Shared with all reviewers and synthesis.
+            and supplied support. Replaces config review_brief when supplied;
+            None uses that default, if any. The effective brief is shared with
+            all reviewers and synthesis, archived and hashed.
 
     Returns:
         Full verdict dict with per-deliberator outputs, Adjudicator synthesis,

@@ -58,6 +58,16 @@ def validate_config(config: dict[str, Any]) -> list[str]:
     if not isinstance(config, dict):
         return [f"Top-level config must be a mapping, got {type(config).__name__}."]
 
+    brief = config.get("review_brief")
+    if brief is not None:
+        if not isinstance(brief, str) or not brief.strip():
+            errors.append("`review_brief` must be non-empty text when supplied.")
+        else:
+            try:
+                brief.encode("utf-8")
+            except UnicodeEncodeError:
+                errors.append("`review_brief` must be UTF-8-encodable text.")
+
     rt = config.get("runtime")
     if not isinstance(rt, dict):
         errors.append("`runtime` section missing or not a mapping.")

@@ -34,7 +34,7 @@ claude plugin install agent-council@agent-council
 
 Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md`. The command calls the bundled `council_review` MCP tool; the server imports the Python source from the installed plugin, not an unrelated global Council installation.
 
-The bundled configuration selects `claude_cli` with the `sonnet` model alias. It requires a working, authenticated Claude CLI and sends review inputs to that provider. It still references example voice/goals templates, **not your preferences**; pass your own configuration to the tool for a personal review. Reviews write logs and captured inputs beside the selected configuration by default. See [MCP setup](mcp/README.md) for configuration, storage and an offline check.
+The bundled configuration selects `claude_cli` with the `sonnet` model alias. It requires a working, authenticated Claude CLI and sends review inputs to that provider. It starts with a labelled **neutral default**, not example personal preferences: assess the stated purpose, preserve the author's register and disclose unassessed dimensions. No voice/goals files or setup questionnaire are required. Reviews write logs and captured inputs beside the selected configuration by default. See [MCP setup](mcp/README.md) for configuration, storage and an offline check.
 
 To update an existing installation after a release:
 
@@ -93,8 +93,8 @@ apm install agent-council --target copilot
 Then in the harness, load one Skill at a time:
 
 - [`skeptic-review`](skills/skeptic-review/) — adversarial steelman pass
-- [`voice-identity-review`](skills/voice-identity-review/) — line-level voice audit + CXO test
-- [`evidence-calibration-review`](skills/evidence-calibration-review/) — per-claim T1-T6 evidence-tier audit
+- [`voice-identity-review`](skills/voice-identity-review/) — clarity and fit to supplied style requirements
+- [`evidence-calibration-review`](skills/evidence-calibration-review/) — claim/support comparison and evidence provenance
 - [`strategy-stakes-review`](skills/strategy-stakes-review/) — goal-fit and opportunity-cost check
 - [`adjudicator-synthesis`](skills/adjudicator-synthesis/) — verdict synthesis from 2+ deliberator outputs
 
@@ -162,11 +162,11 @@ The author's workflow for authored, AI-generated and co-created content. The dia
 
 | Role | Concern | Reads |
 |---|---|---|
-| **Skeptic** | Adversarial review — catches premature coherence, narrative fallacy, survivorship bias, unstated assumptions | (artifact only) |
-| **Voice & Identity** | Voice DNA, banned-pattern enforcement, channel register, CXO test | Operator's voice corpus + persona DNA |
-| **Evidence & Calibration** | Assess supplied support, evidence tiers (T1–T6), confidence and base rates; identify gaps | Artifact + optional supplied source/context text |
-| **Strategy & Stakes** | Goal alignment, stake calibration, opportunity cost vs. operator's active projects | Operator's goals doc + project state |
-| **Adjudicator** | Separate synthesis, recommendation and revision brief; runtime enforces final verdict | Both review rounds + prior verdict summaries |
+| **Skeptic** | Test the actual argument, assumptions and material failure modes | Artifact + effective brief + optional context |
+| **Voice & Identity** | Clarity and stated reader fit; personal voice only against supplied requirements | Artifact + brief + optional voice examples |
+| **Evidence & Calibration** | Match exact claims to suitable supplied support and distinguish evidence provenance | Artifact + brief + optional source/context text |
+| **Strategy & Stakes** | Stated purpose and constraints; personal goals/portfolio only when supplied | Artifact + brief + optional goals/project state |
+| **Adjudicator** | Separate grounded synthesis and revision brief; runtime enforces final verdict | Artifact + brief + both review rounds + prior verdict summaries |
 
 ### Why a council, not a single judge?
 
@@ -205,9 +205,11 @@ Review output is human-readable unless `--json` is supplied. Each completed prot
 
 Council's reviewer guidance asks for consequential concerns, the supplied grounds for them, and the smallest useful change or evidence that would resolve them. It explicitly permits no findings when the work is sound. Synthesis can also return `strengths`: specific choices to preserve rather than generic praise.
 
+Reviewers must quote the actual claim with its scope and caveats before criticism. They distinguish author-reported, documented, source-supported and independently observed information; none is a blanket verification badge. Cross-read and synthesis must trace adopted concerns to supplied grounds, not turn reviewer agreement into fact. Text transcripts do not establish unseen diagram relationships. These are instructions to the model, not independently enforced truth checks.
+
 The final response separates **required changes** (`revision_brief`), **optional ideas** (`optional_suggestions`) and **what to preserve** (`strengths`). Optional ideas do not affect the code-enforced verdict policy or substitute for a missing required brief. Exact duplicate strings in the two lists are removed while original model output remains archived. Prompts ask for one action per underlying issue and forbid adding unsupplied facts or commitments to replacement wording. These are judgment instructions, not a mechanical guarantee that every suggested sentence is faithful; the operator still checks the proposal.
 
-Give the reviewers a short optional brief instead of asking them to infer your purpose:
+Run with the neutral default first, then optionally supply a more specific brief:
 
 ```text
 Purpose: share an early result, not promise a proven effect.
@@ -222,9 +224,11 @@ Save it as `review-brief.md` and pass it with the artifact:
 python -m agent_council review path/to/artifact.md --config=council.yaml --brief-file=review-brief.md
 ```
 
-Python callers can supply `await council.run(artifact, review_brief="Purpose: ...")`; MCP `council_review` accepts the same optional text argument. The brief reaches both rounds and synthesis. It supplements role-specific context without granting file/tool access or changing the configured quorum. Voice and Strategy can assess explicit style/purpose instructions in the brief without pretending to know a wider personal corpus.
+Python callers can supply `await council.run(artifact, review_brief="Purpose: ...")`; MCP `council_review` accepts the same optional text argument. A nonempty per-run brief **replaces** the optional top-level config `review_brief`; if omitted/None, that configuration value is used. Configs without the key (or with null) retain no brief. Invalid nonempty-text/UTF-8 inputs fail before review calls.
 
-The returned `artifact_sha256` identifies the captured UTF-8 text that was actually reviewed. The archive uses that same snapshot even if the on-disk file changes during review. A supplied brief is also archived and hashed as `review_brief_sha256`. Callers must compare versions before acting on a verdict; Council does not publish or apply changes for them.
+The effective brief reaches both rounds and synthesis. Configured role-specific `context_refs` still reach their reviewers; they are not removed or replaced by the brief. Explicit task requirements and applicable supplied context take precedence over neutral assumptions; conflicts must be disclosed. The neutral default invents no personal voice, banned patterns, goals or evidence. Without personal context, Voice and Strategy give bounded clarity/purpose reviews and identify unassessed personal dimensions. This grants no file/tool authority and changes no policy or quorum.
+
+The returned `artifact_sha256` identifies the captured UTF-8 text that was actually reviewed. The archive uses that same snapshot even if the on-disk file changes during review. The effective brief, including a config default, is archived and hashed as `review_brief_sha256`. Callers must compare versions before acting on a verdict; Council does not publish or apply changes for them.
 
 Reviewers may return structured `findings` with `location`, `concern`, `basis`, `impact` and `resolution`. Valid entries are retained separately as `r1_findings` and `r2_findings`, so a change of view remains inspectable. R2 `findings` is the complete remaining set, including an explicit empty list when all concerns were withdrawn. The older role-specific outputs are still accepted; known aliases such as `voice_violations` and `violations` are normalized without inventing missing details. Blank fields in normalized legacy records mean that detail was not supplied.
 
@@ -234,7 +238,7 @@ These changes establish clearer instructions and preserve their output; mock/scr
 
 ### See what a verdict looks like
 
-[`examples/demo/`](examples/demo/) ships a fictional LinkedIn post + the structured verdict the Council produced for it + the extracted revision brief. Read these first to calibrate expectations before running your first real review.
+[`examples/demo/`](examples/demo/) ships a historical fictional LinkedIn post, verdict and extracted revision brief. It illustrates the record format, not a current neutral-default judgment or evidence of review quality. The offline mock runtime likewise returns fixed fixture responses regardless of the artifact; use it for protocol checks, not substantive review.
 
 ### Tier classification
 

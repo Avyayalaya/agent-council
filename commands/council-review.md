@@ -8,11 +8,13 @@ Run the Agent Council against a text artifact using `council_review` from this p
 
 ## Pre-conditions
 
-The bundled MCP server needs Python on PATH and `mcp>=1.0` installed in that interpreter. The plugin supplies its own Council source; a global Council package is not required. Its default configuration selects authenticated `claude_cli` / `sonnet` and references example context, not the user's preferences. Use a user-supplied configuration when available. Do not silently switch providers, install dependencies, or change credentials.
+The bundled MCP server needs Python on PATH and `mcp>=1.0` installed in that interpreter. The plugin supplies its own Council source; a global Council package is not required. Its default configuration selects authenticated `claude_cli` / `sonnet` with a labelled neutral review brief and no personal templates. Use a user-supplied configuration when available. Do not silently switch providers, install dependencies, or change credentials.
 
 ## Invocation
 
 If the user mentions a file path, resolve it to an absolute path and call `council_review(artifact_path=<absolute path>, tier=1)`. Pass the user's selected `config` path if supplied. Pass relevant supplied purpose, audience, constraints and support as `review_brief`; do not invent missing support or personal preferences.
+
+Without an explicit brief, let the selected config default apply. Do not require a personal corpus or setup questionnaire. A supplied per-run brief replaces config `review_brief` but does not remove role-specific context. After the review, adjustments are optional, not prerequisites to showing value. Do not claim personal voice, goals or source verification were assessed when their material was absent.
 
 If they say "this file" or "current artifact" without naming one: ask which file they mean. Do not assume.
 

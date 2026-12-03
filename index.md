@@ -42,7 +42,7 @@ claude plugin marketplace add Avyayalaya/agent-council
 claude plugin install agent-council@agent-council
 ```
 
-Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md`. The bundled server uses source inside the installed plugin. Its example voice/goals templates are not your preferences; use your own configuration for personal review. See the [README installation guide](https://github.com/Avyayalaya/agent-council#install) for storage, updates and release-candidate limitations.
+Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md`. The bundled server uses source inside the installed plugin and starts with a labelled neutral review brief, not personal templates. Personal voice/goals context and more specific briefs are optional. See the [README installation guide](https://github.com/Avyayalaya/agent-council#install) for prerequisites, storage, updates and release-candidate limitations.
 
 ### Python (pip from source)
 
@@ -87,9 +87,9 @@ Tool exposed: `council_review(artifact_path, tier=1)`. Full setup in the [MCP gu
 | Role | Concern | Reads |
 |---|---|---|
 | **Skeptic** | Adversarial review — catches premature coherence, narrative fallacy, survivorship bias, unstated assumptions | (artifact only) |
-| **Voice & Identity** | Voice DNA, banned-pattern enforcement, channel register | Operator's voice corpus + persona DNA |
-| **Evidence & Calibration** | Review supplied support, evidence tiers (T1–T6), confidence and missing evidence; no built-in source retrieval | Artifact + optional supplied source text |
-| **Strategy & Stakes** | Goal alignment, stake calibration, opportunity cost | Operator's goals doc + project state |
+| **Voice & Identity** | Clarity and stated reader fit; personal voice only when supplied | Artifact + brief + optional voice examples |
+| **Evidence & Calibration** | Match exact claims to suitable supplied support; distinguish evidence provenance; no built-in retrieval | Artifact + brief + optional source text |
+| **Strategy & Stakes** | Stated purpose and constraints; personal goals/portfolio only when supplied | Artifact + brief + optional goals/project state |
 | **Adjudicator** | Separate synthesis, recommendation and revision brief; code enforces policy | Both rounds + prior verdict summaries |
 
 ---
