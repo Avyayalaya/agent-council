@@ -62,6 +62,7 @@ The server uses stdio transport by default. Spawn the process, send JSON-RPC req
 | Tool | Purpose | Status |
 |---|---|---|
 | `council_review` | Run four reviewers and separate synthesis, with an optional review brief | Available |
+| `council_provenance` | Read-only serving-process/code/config receipt; optional no-model Copilot ACP preflight | Available |
 | `council_sweep` | Bulk review over watch paths | Not exposed; use the CLI |
 | `council_audit` | Query the append-only log | Not exposed; use the CLI |
 

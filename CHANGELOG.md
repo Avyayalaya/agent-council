@@ -21,6 +21,8 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 
 ### Added
 
+- Additive `copilot_acp` stdlib runtime with full stdin JSON-RPC prompts, explicit model selection, disposable state, bounded lifecycle and fixed text-only controls. Qualified against CLI 1.0.74-0 with inherited-token auth; see documented isolation and native/provider-retention limits. Separate from the open `copilot_cli` contribution in #3.
+- Read-only MCP `council_provenance` from the serving process, distinguishing checkout/disk declarations from loaded-function fingerprints and current config/prompt hashes; optional no-model ACP startup check.
 - Optional per-run review brief across Python, CLI (`--brief-file`) and MCP, shared with reviewers and synthesis and archived with a content hash.
 - Optional config `review_brief` fallback, archived/hashed as the effective brief. An explicit per-run brief replaces it; legacy configs without it keep no brief.
 - Structured per-round findings preserving location, concern, grounds, consequence and resolution, with legacy output compatibility and explicit empty findings.
@@ -38,6 +40,7 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 
 ### Fixed
 
+- Correct the stale CLI module description: sweep dispatches to the implemented sweep runner, not a NotImplementedError placeholder.
 - Use the actual `agent-council@agent-council` marketplace coordinate and the documented `${CLAUDE_PLUGIN_ROOT}` variable for cached plugin paths.
 - Remove APM-only named skill objects from the Claude marketplace entry; the plugin manifest discovers the five bundled Skills. The previous entry failed Claude Code's marketplace schema validation.
 - Align plugin/APM release versions and describe four reviewers plus separate synthesis, INCOMPLETE, runtime prerequisites and provider authentication accurately.

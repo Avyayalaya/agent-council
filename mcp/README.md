@@ -25,6 +25,17 @@ For manual MCP registration, keep the clone available and choose the exact Pytho
 
 `council_review(artifact_path, tier=1, artifact_type=None, config=None, review_brief=None)` accepts an optional text brief describing purpose, audience, constraints and supplied support. It replaces config `review_brief`; omitted/None uses the config value, with no brief if that key is absent/null. The effective brief reaches both rounds and synthesis and is archived/hashed. It does not remove configured role context or grant tools; neutral assumptions yield to applicable supplied requirements/context. Results retain each round's normalized findings and expose `strengths`, `artifact_sha256` and `review_brief_sha256`. A supplied brief must be nonempty UTF-8-encodable text. Explicit review calls record the tier but do not skip/sample the requested artifact.
 
+`council_provenance(config=None, check_runtime=False)` reports the actual serving
+PID/instance, interpreter/module paths, startup/current source-file hashes,
+loaded-function fingerprints and selected config/prompt hashes plus declared
+adapter/model. No corpus, credentials, raw flags/env or full config is returned.
+This is process evidence, not proof of provider behavior or source attestation.
+`check_runtime=True` adds a no-model preflight only for configured `copilot_acp`;
+it errors for other adapters rather than invoking their health checks. See
+[Copilot ACP controls, auth constraints and retention limits](../docs/copilot-acp.md).
+The configured adapter is used directly by `council_review`; no private bridge
+or parent-injected runtime is required.
+
 The result's `optional_suggestions` list is separate from required changes in `revision_brief` and choices to retain in `strengths`. Empty or omitted model suggestions do not alter the verdict policy.
 
 ## Configure your client

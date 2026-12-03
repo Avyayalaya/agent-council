@@ -8,6 +8,8 @@ Tools:
       Run four reviewers and a separate synthesis on an artifact. Returns the full Verdict
       structure (per-deliberator rounds, verdict, reasoning and revision_brief).
       The audit row is also appended to council_log.jsonl.
+  - council_provenance(config=None, check_runtime=False)
+      Read-only live-process/source/config receipt; optional no-model ACP preflight.
 
 Future tools (v0.1.2+):
   - council_sweep: bulk review over watch paths
@@ -58,6 +60,7 @@ except ImportError as e:
 try:
     from agent_council.orchestrator import Council
     from agent_council.config import load_config
+    from agent_council.provenance import ProcessProvenance
 except ImportError as e:
     print(
         f"ERROR: agent_council package not found. Install with: pip install -e .\n"
@@ -138,6 +141,31 @@ async def council_review(
         artifact, tier=tier, artifact_type=artifact_type, review_brief=review_brief
     )
     return _verdict_to_dict(verdict)
+
+
+@mcp.tool()
+async def council_provenance(
+    config: str | None = None, check_runtime: bool = False,
+) -> dict[str, Any]:
+    """Describe this MCP process and selected config without model inference.
+
+    Does not return credentials, corpus, raw flags/env or full config. Hashes
+    describe selected files now, not a completed review or provider outcome.
+    check_runtime starts a disposable no-prompt session only for copilot_acp;
+    it never logs in, switches accounts, or invokes another adapter's health.
+    """
+    path = _resolve_config(config)
+    receipt = _PROCESS_PROVENANCE.describe(path)
+    if check_runtime:
+        from agent_council.runtimes.copilot_acp import CopilotACPAdapter
+        cfg = load_config(path)
+        if (cfg.get("runtime") or {}).get("type") != "copilot_acp":
+            raise ValueError("No-model runtime preflight is supported here only for copilot_acp")
+        receipt["runtime_preflight"] = await CopilotACPAdapter(cfg["runtime"]).preflight()
+    return receipt
+
+
+_PROCESS_PROVENANCE = ProcessProvenance(Path(__file__), sys.modules[__name__])
 
 
 if __name__ == "__main__":

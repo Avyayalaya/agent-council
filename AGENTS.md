@@ -201,6 +201,7 @@ Prompts require faithful quotation/scope and distinguish author-reported, docume
 | Adapter | When to use | Health check | Notes |
 |---------|-------------|--------------|-------|
 | `claude_cli` | Reviews using Anthropic's CLI | CLI version check | Provider authentication required |
+| `copilot_acp` | Text-only configured Copilot ACP v1 subprocess | No-model initialize/session check | Qualified CLI 1.0.74-0; inherited-token auth only; see docs/copilot-acp.md for isolation/retention limits |
 | `lmstudio` | Local model server | See adapter health check | OpenAI-compatible HTTP, not a CLI invocation |
 | `ollama` | Local model runtime | See adapter health check | Requires Ollama and an available model |
 | `mock_cli` | Tests, demos, offline development | Always True | Deterministic canned output |
@@ -209,6 +210,10 @@ Prompts require faithful quotation/scope and distinguish author-reported, docume
 For a configured adapter, subclass `RuntimeAdapter`, implement `invoke(prompt, context, model=None)`, `health_check` and `adapter_name`, then register in `runtimes/__init__.py:build_adapter`. Python callers may instead supply `Council(config, config_dir, adapter=runtime)`: this keyword-only parameter skips factory construction, while omission/None preserves the configured default. One adapter handles all calls; per-role runtime overrides are not implemented. See the [Python example](README.md#use-a-caller-supplied-runtime).
 
 Claude/Ollama subprocess adapters report expected launch errors as runtime failures and terminate/drain the direct child on timeout or cancellation, with up to five seconds of cleanup and an explicit warning if it fails. `RuntimeAdapter.run_subprocess` supports stdin or closed-stdin invocation and rejects oversized Windows command lines without truncating input. It does not restrict tool permissions inside a provider CLI. Claude's explicit per-call model override takes precedence over model flags; omission preserves configured selection. Invalid timeout values fail before subprocess creation.
+
+`copilot_acp` uses full UTF-8 ACP stdin, fixed no-tool filters, disposable CLI/home/workspace state and no advertised client filesystem/terminal capabilities. It rejects custom flags/provider overrides, missing inherited tokens, unqualified versions and explicit-model mismatches. Thought chunks and raw errors/diagnostics are not collected into Council records. Native/provider retention is not certified. ACP tools/list is unsupported in qualified CLI 1.0.74-0; no observed empty-inventory or OS-sandbox guarantee is claimed.
+
+MCP `council_provenance` is bound to the serving process, with PID/instance, interpreter/module paths, startup/current disk hashes, loaded-function fingerprints and selected config/prompt hashes plus declared adapter/model. It returns no credentials, corpus, raw flags/env or full config. Checkout revision and disk hashes are not loaded-source attestation; config hashes describe current selected files, not a prior review. Optional `check_runtime=True` performs only the configured Copilot ACP no-model preflight.
 
 ### Modularity invariant (Condition 3)
 

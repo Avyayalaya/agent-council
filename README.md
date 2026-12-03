@@ -57,6 +57,47 @@ python -m agent_council review path/to/artifact.md --tier=1 --config=council.yam
 
 Python 3.11–3.13 are covered by [CI](.github/workflows/test.yml) and recommended. The [package metadata](pyproject.toml) permits Python ≥3.10, a broader range than is currently tested. A configured runtime is also needed; `mock_cli` needs no model or external service.
 
+### Copilot ACP (opt-in configured runtime)
+
+The additive `copilot_acp` adapter uses Copilot CLI's documented ACP stdio
+protocol, not prompt arguments or a private bridge. It is separate from Rob's
+open `copilot_cli` contribution in #3; no presets or implementation from that
+contribution are included here. The default runtime is unchanged.
+
+Copy the neutral `council.yaml.example` to `council.yaml` and replace only its
+`runtime` block:
+
+```yaml
+runtime:
+  type: copilot_acp
+  binary: copilot
+  model: auto
+  startup_timeout_seconds: 20
+  timeout_seconds: 300
+```
+
+Requires the qualified **Copilot CLI 1.0.74-0** and an **already inherited**
+`COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` authorised for your chosen
+GitHub host. Do not copy tokens into YAML. Saved-account/keychain-only login
+cannot currently be combined with this adapter's isolated home: it fails
+explicitly rather than importing account files or switching accounts/providers.
+Custom-provider settings and arbitrary CLI flags are rejected. An explicit
+per-call model overrides the configured model; a mismatched session is refused.
+`auto` is an explicit choice of Copilot routing, not a reproducible model pin.
+
+From the clone, first run a **no-model** check:
+
+```bash
+python -m agent_council health --config=council.yaml
+```
+
+`copilot_acp: OK` means version/protocol/session initialization succeeded, not
+that model access or review quality was demonstrated. A review command is a
+separate inference action using the selected account/model. See
+[ACP controls and limits](docs/copilot-acp.md) before running it. MCP clients
+can call `council_provenance(config=..., check_runtime=True)` for a scoped,
+no-model receipt from their actual server process.
+
 ### MCP server (Claude Desktop, Cursor, Cline, custom agents)
 
 ```bash

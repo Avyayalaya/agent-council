@@ -2,7 +2,7 @@
 
 Subcommands:
     review  — gate a single artifact through the Council
-    sweep   — placeholder for daily sweep (P2; raises NotImplementedError)
+    sweep   — review configured watch paths, with a dry-run inventory option
     audit   — summarize the JSONL log (verdict distribution, etc.)
     health  — health-check the configured runtime
     bench   — run one category/mode cell of the AgentOS-Bench harness (W2)

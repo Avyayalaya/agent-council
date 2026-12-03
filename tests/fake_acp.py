@@ -1,0 +1,97 @@
+"""Deliberately small ACP subprocess for transport tests; never calls a provider."""
+
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+sys.stdin.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
+
+
+args = sys.argv[1:]
+model = args[args.index("--model") + 1]
+home = Path(os.environ["COPILOT_HOME"])
+cfg = json.loads((home / "config.json").read_text())
+assert cfg["disableAllHooks"] and not cfg["memory"]
+assert "--available-tools=view" in args and "--excluded-tools=view" in args
+assert "--no-custom-instructions" in args and "--no-remote-export" in args
+assert "OTEL_EXPORTER_OTLP_ENDPOINT" not in os.environ
+assert "COPILOT_CUSTOM_INSTRUCTIONS_DIRS" not in os.environ
+assert Path(os.environ["HOME"]) == home.parent
+scenario = Path(__file__).stem.removeprefix("fake_acp_")
+session = "fake-session"
+
+
+def send(payload):
+    print(json.dumps({"jsonrpc": "2.0", **payload}), flush=True)
+
+
+def update(kind, **fields):
+    send({"method": "session/update", "params": {
+        "sessionId": "wrong" if scenario == "wrong_session" else session,
+        "update": {"sessionUpdate": kind, **fields},
+    }})
+
+
+for line in sys.stdin:
+    request = json.loads(line)
+    method = request["method"]
+    result = {}
+    if method == "initialize":
+        if scenario == "startup_hang":
+            time.sleep(20)
+        if scenario == "bad_json":
+            print("not json SECRET", flush=True)
+            continue
+        result = {
+            "protocolVersion": 2 if scenario == "bad_protocol" else 1,
+            "agentInfo": {"version": "future" if scenario == "bad_version" else "1.0.74-0"},
+        }
+    elif method == "session/new":
+        result = {
+            "sessionId": session,
+            "models": {"currentModelId": "different" if scenario == "wrong_model" else model},
+            "configOptions": [{"id": "allow_all", "currentValue": "on" if scenario == "allow_all" else "off"}],
+        }
+    elif method == "tools/list":
+        if scenario == "inventory_missing":
+            send({"id": request["id"], "error": {"code": -32601, "message": "not found"}})
+            continue
+        result = {"tools": [{"name": "shell"}] if scenario == "tools" else []}
+    elif method == "session/prompt":
+        Path(__file__).with_suffix(".prompted").touch()
+        prompt = request["params"]["prompt"][0]["text"]
+        if scenario == "council":
+            prompt = "```json\n" + json.dumps({
+                "score": 4, "would_block": False, "irreducible": False,
+                "findings": [], "strengths": [], "optional_suggestions": [],
+                "concessions": [], "escalations": [],
+                "verdict": "SHIP", "reasoning": "Scripted protocol check only.",
+            }) + "\n```"
+        if scenario == "hang":
+            time.sleep(20)
+        if scenario == "rpc_error":
+            send({"id": request["id"], "error": {"code": 42, "message": "SECRET"}})
+            continue
+        if scenario == "permission":
+            send({"id": 999, "method": "session/request_permission", "params": {"secret": "SECRET"}})
+            continue
+        if scenario == "tool_event":
+            update("tool_call", title="SECRET")
+        elif scenario == "mode_change":
+            update("current_mode_update", currentModeId="https://example.test#autopilot")
+        elif scenario == "model_change":
+            update("config_option_update", configOptions=[{"id": "model", "currentValue": "different"}])
+        elif scenario == "non_text":
+            update("agent_message_chunk", content={"type": "image", "data": "SECRET"})
+        elif scenario == "stderr":
+            print("SECRET", file=sys.stderr, flush=True)
+            time.sleep(0.05)
+        # This marker must never be in the adapter's returned text/error.
+        update("agent_thought_chunk", content={"type": "text", "text": "HIDDEN_THOUGHT"})
+        if scenario != "empty":
+            update("agent_message_chunk", content={"type": "text", "text": prompt})
+        result = {"stopReason": "cancelled" if scenario == "cancelled_stop" else "end_turn"}
+    send({"id": request["id"], "result": result})

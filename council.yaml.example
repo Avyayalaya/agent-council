@@ -21,7 +21,7 @@ review_brief: "NEUTRAL DEFAULT v1 (configuration fallback, not personal preferen
 # Runtime — which CLI binary the Council shells out to.
 # ---------------------------------------------------------------------------
 runtime:
-  type: claude_cli            # claude_cli | mock_cli | lmstudio | ollama | gh_models
+  type: claude_cli            # claude_cli | copilot_acp | mock_cli | lmstudio | ollama | gh_models
   binary: claude              # PATH-resolvable binary name
   model: sonnet               # provider alias; availability depends on your account.
                               # Pin an available model if repeatability is needed.
@@ -33,6 +33,17 @@ runtime:
 
 # Alternative runtimes — uncomment and edit if you want to drive the Council
 # with a local model instead of Claude. Pick exactly one runtime block.
+#
+# Copilot ACP is a separate opt-in (not a local model). Replace the runtime
+# block, do not retain Claude flags. Requires qualified CLI 1.0.74-0 and an
+# already inherited token; native saved-account-only auth is unsupported.
+# See docs/copilot-acp.md for isolation and retention limits.
+# runtime:
+#   type: copilot_acp
+#   binary: copilot
+#   model: auto
+#   startup_timeout_seconds: 20
+#   timeout_seconds: 300
 #
 # ---------------------------------------------------------------------------
 # LM Studio (HTTP, OpenAI-compatible) — recommended for local-machine testing.
