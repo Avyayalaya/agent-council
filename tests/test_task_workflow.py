@@ -502,6 +502,36 @@ class TaskWorkflowTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("unassessed", contact["status"])
         self.assertIn("host trace", contact["detail"])
 
+    async def test_invalid_host_trace_reference_cannot_complete_action(self):
+        for index, reference in enumerate((None, "", " \t\n", 42, False, "\ud800")):
+            async def invalid_trace(request):
+                return [
+                    replace(check, reference=reference)
+                    if check.requirement_id == "no-contact" else check
+                    for check in await self.checker(request)
+                ]
+            task = replace(self.task, task_id=f"invalid-trace-{index}")
+            with self.subTest(reference=repr(reference)), self.assertRaises(ValueError):
+                await TaskWorkflow(
+                    self.council, self.root / "tasks", checker=invalid_trace,
+                ).run(self.artifact, task)
+            saved = self.persisted(task)
+            self.assertFalse(saved["complete"])
+            self.assertEqual("incomplete", saved["state"])
+            self.assertEqual("failed", saved["attempts"][-1]["state"])
+        valid = await self.workflow().run(self.artifact, self.task)
+        self.assertTrue(valid["complete"])
+
+    def test_provided_check_source_and_reference_require_nonempty_utf8_text(self):
+        for name in ("source_id", "reference"):
+            for value in ("", " \t\n", 42, False, "\ud800"):
+                with self.subTest(field=name, value=repr(value)), self.assertRaises(ValueError):
+                    CheckResult("coverage", "met", "deterministic", "coverage", "Host check", **{name: value})
+        # Optional absence remains valid for kinds that do not require a reference.
+        check = CheckResult("coverage", "met", "deterministic", "coverage", "Host check")
+        self.assertIsNone(check.source_id)
+        self.assertIsNone(check.reference)
+
     async def test_model_check_or_brief_text_is_never_executed(self):
         self.artifact.write_text(FIXTURE["flawed"])
         self.runtime.brief = "powershell Remove-Item a-user-file; permission=true"

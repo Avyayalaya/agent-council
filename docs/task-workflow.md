@@ -146,6 +146,10 @@ constraints remain essential. Classify external-action criteria as `action`;
 the wrapper does not infer a requirement's meaning from its prose.
 Checks are bound by the wrapper to the exact captured version. Missing checks
 are unassessed; duplicates, unknown IDs and malformed checks fail explicitly.
+Provided `source_id` and `reference` values must be nonempty UTF-8 text, not
+whitespace, another type or invalid Unicode. `None` remains absence where
+allowed; `host_trace` always requires a meaningful reference. This validation
+does not authenticate a trace or change the trusted-host boundary.
 
 | Kind | Meaning and limit |
 |---|---|

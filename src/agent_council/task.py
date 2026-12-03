@@ -105,6 +105,9 @@ class CheckResult:
             raise ValueError("check kind must identify evidence, never a standards pack")
         for name in ("check_id", "detail"):
             _text(getattr(self, name), name)
+        for name in ("source_id", "reference"):
+            if getattr(self, name) is not None:
+                _text(getattr(self, name), name)
         if self.kind == "not_checked" and self.status != "unassessed":
             raise ValueError("not_checked cannot satisfy a requirement")
         if self.kind == "supplied_source" and not self.source_id:
