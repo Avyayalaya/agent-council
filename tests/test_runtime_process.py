@@ -99,6 +99,15 @@ class RuntimeProcessTest(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(len(prompt), int(response))
 
+    async def test_unencodable_input_does_not_spawn(self):
+        for adapter_type in (ClaudeCLIAdapter, OllamaAdapter):
+            for prompt, context in (("bad \ud800", []), ("prompt", ["bad \udfff"])):
+                with self.subTest(adapter=adapter_type.__name__, prompt=repr(prompt), context=repr(context)):
+                    with patch("asyncio.create_subprocess_exec", return_value=Process()) as spawn:
+                        with self.assertRaises(UnicodeEncodeError):
+                            await adapter_type({}).invoke(prompt, context)
+                        spawn.assert_not_called()
+
     async def test_cancelling_a_real_local_child_waits_for_its_exit(self):
         create = asyncio.create_subprocess_exec
         started = asyncio.Event()

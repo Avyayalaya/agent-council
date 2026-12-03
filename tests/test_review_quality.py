@@ -85,13 +85,14 @@ class ReviewQualityTest(unittest.TestCase):
         self.assertEqual(CouncilLog.hash_artifact(brief), self.record()["review_brief_sha256"])
 
     def test_invalid_brief_fails_before_any_review(self):
-        for brief in (" ", 4):
+        for brief in (" ", 4, "Purpose: \ud800", "Purpose: \udfff"):
             with self.subTest(brief=brief):
                 adapter = ScriptedAdapter({})
                 with self.assertRaisesRegex(ValueError, "review_brief"):
                     asyncio.run(self.council(adapter).run(self.artifact, review_brief=brief))
                 self.assertEqual({}, adapter.call_count)
         self.assertFalse((self.folder / "log.jsonl").exists())
+        self.assertFalse((self.folder / "archive").exists())
 
     def test_multiline_brief_archive_preserves_exact_reviewed_bytes(self):
         for newline in ("\r\n", "\n", "\r"):

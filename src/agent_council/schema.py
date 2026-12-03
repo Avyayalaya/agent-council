@@ -30,6 +30,7 @@ top-issues list under different role conventions).
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 # Canonical role identifiers — must match council.yaml#deliberators[].id.
@@ -164,7 +165,9 @@ def validate(
             num = float(val)
         except (TypeError, ValueError):
             continue  # type error already recorded above
-        if num < lo or num > hi:
+        if not math.isfinite(num):
+            errors.append(f"key {key!r}={val} must be finite")
+        elif num < lo or num > hi:
             errors.append(f"key {key!r}={val} out of allowed range [{lo}..{hi}]")
 
     # 4. Enum checks.

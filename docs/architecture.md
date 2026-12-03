@@ -26,7 +26,7 @@ R1 preserves distinct starting perspectives. R2 can expose new questions across 
 
 The Adjudicator has no R1 position of its own to defend. It groups related findings, explains useful disagreement and recommends required changes. The runtime separately enforces its verdict policy. `rounds: 1` omits R2; a later review of a revised artifact is a new caller-initiated run.
 
-An optional review brief supplies purpose, audience, constraints and support to every reviewer and synthesis. Role-specific files remain separate; the brief does not cause extra retrieval or tool access. The prompts prioritize material concerns, preserved strengths and minimal resolution rather than a quota of criticism.
+An optional review brief supplies purpose, audience, constraints and support to every reviewer and synthesis. Supplied briefs must be non-empty UTF-8-encodable text; invalid briefs raise `ValueError` before any model calls. Role-specific files remain separate; the brief does not cause extra retrieval or tool access. The prompts prioritize material concerns, preserved strengths and minimal resolution rather than a quota of criticism.
 
 Optional structured findings carry `location`, `concern`, `basis`, `impact` and `resolution`. Both rounds' normalized findings are returned/logged without silently dropping unfamiliar headline aliases such as `violations`. Legacy missing details stay blank. A supplied R2 `findings` list describes the complete remaining set, so an explicit empty list does not revive R1 concerns in a missing-brief fallback. These are recorded model assessments, not proof that their citations or conclusions are correct.
 
@@ -36,11 +36,13 @@ The [personal workflow diagram](assets/ai-review-loop-v1.0.png), **How I use AI 
 
 Only schema-valid R1 reviews count toward `min_deliberators_for_verdict` (default 3). An invalid R1 object cannot count merely because it parsed as JSON, and valid R2 cannot repair that R1 quorum failure. For a participating reviewer, valid R2 flags/scores take precedence; missing/failed R2 uses valid R1.
 
+Scores must be finite numbers in [1, 5]. Non-finite values such as `NaN` fail schema validation in either round and follow the same reprompt, quorum and fallback rules as other malformed scores.
+
 Each malformed output gets at most one schema reprompt. Runtime errors do not trigger extra retries. An initial synthesis timeout/runtime failure, a runtime failure during its schema retry, or exhausted synthesis schema validation returns `INCOMPLETE` with an error and available review transcripts. No strict all-four/all-round completeness rule is added.
 
 The verdict exposes R1 `error`, `r1_schema_failed`, `r2_error`, `r2_schema_failed`, and top-level `adjudicator_error`. R2 failure does not change `succeeded` when R1 is valid. Human-readable dissent also names failures and fallback. Setup and unexpected programming errors may raise; log-write errors propagate and archive-write errors produce the existing warning rather than a false archive-success claim.
 
-The built-in subprocess adapters normalize expected process-launch errors and drain the directly launched child after killing it on timeout/cancellation. Cleanup is bounded to five seconds; failure is warned on stderr. Cancellation still propagates. This does not promise termination of every descendant a provider may launch, restrict its tools, or add retries.
+The built-in subprocess adapters encode stdin text before launch, so unencodable input raises `UnicodeEncodeError` without starting a child. They normalize expected process-launch errors and drain the directly launched child after killing it on timeout/cancellation. Cleanup is bounded to five seconds; failure is warned on stderr. Cancellation still propagates. This does not promise termination of every descendant a provider may launch, restrict its tools, or add retries.
 
 ## Recommendation versus enforced policy
 

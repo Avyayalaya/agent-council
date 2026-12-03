@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Reject non-finite reviewer scores through schema validation so they cannot count toward quorum or replace a valid first-round score/block.
+- Reject unencodable review briefs before model calls and encode subprocess input before launching a child, avoiding late hash failures and stranded processes.
 - Archive the exact captured artifact text rather than rereading an edited file after review; expose its hash in returned verdicts.
 - Preserve supplied review briefs' UTF-8 bytes and line endings when archiving, including Windows CRLF, so the archive matches the reviewed input hash.
 - Preserve known `violations` output alongside older finding aliases instead of losing it from structured summaries.

@@ -86,12 +86,13 @@ class RuntimeAdapter(ABC):
     async def run_subprocess(self, args: list[str], prompt: str | None = None) -> str:
         """Run a CLI with bounded communication and cleanup; never invoke a shell.
 
-        A supplied prompt uses UTF-8 stdin. Without one, stdin is closed.
+        A supplied prompt is UTF-8 encoded before launch. Without one, stdin is closed.
         Adapters using argument transport must keep their full command within
         platform limits; this helper rejects oversized Windows commands.
         """
         if not math.isfinite(self.timeout_seconds) or self.timeout_seconds <= 0:
             raise ValueError("runtime.timeout_seconds must be finite and positive")
+        input_bytes = prompt.encode("utf-8") if prompt is not None else None
         if sys.platform == "win32":
             units = len(subprocess.list2cmdline(args).encode("utf-16-le")) // 2 + 1
             if units > 32767:
@@ -114,9 +115,7 @@ class RuntimeAdapter(ABC):
                 f"{type(e).__name__}: {e.strerror or 'process creation failed'}"
             ) from e
 
-        communication = asyncio.create_task(
-            proc.communicate(prompt.encode("utf-8") if prompt is not None else None)
-        )
+        communication = asyncio.create_task(proc.communicate(input_bytes))
         try:
             stdout_b, stderr_b = await asyncio.wait_for(
                 asyncio.shield(communication), timeout=self.timeout_seconds

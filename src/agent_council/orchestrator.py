@@ -136,7 +136,8 @@ class Council:
                 If None, derived from the configured TierClassifier — this is
                 what wires the prior-verdicts compounding loop (D6).
             review_brief: optional purpose, audience, constraints and supplied
-                support for this run. Shared with each reviewer and synthesis.
+                support for this run. Must be non-empty UTF-8-encodable text.
+                Shared with each reviewer and synthesis.
 
         Returns:
             Verdict with full deliberator records and Adjudicator synthesis.
@@ -145,6 +146,12 @@ class Council:
             not isinstance(review_brief, str) or not review_brief.strip()
         ):
             raise ValueError("review_brief must be non-empty text when supplied")
+        try:
+            review_brief_sha = (
+                CouncilLog.hash_artifact(review_brief) if review_brief is not None else None
+            )
+        except UnicodeEncodeError as e:
+            raise ValueError("review_brief must be UTF-8-encodable text") from e
         artifact_path = Path(artifact_path)
         if not artifact_path.exists():
             raise FileNotFoundError(f"Artifact not found: {artifact_path}")
@@ -328,7 +335,7 @@ class Council:
             span_id=span_id,
             adjudicator_error=adj_error,
             artifact_sha256=artifact_sha,
-            review_brief_sha256=CouncilLog.hash_artifact(review_brief) if review_brief is not None else None,
+            review_brief_sha256=review_brief_sha,
             strengths=list(dict.fromkeys((adj_payload or {}).get("strengths") or [])) if not adj_error else [],
             optional_suggestions=(
                 list(dict.fromkeys((adj_payload or {}).get("optional_suggestions") or []))
