@@ -94,6 +94,19 @@ class SchemaValidatorTest(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(any("expected type number" in e for e in errs))
 
+    def test_nonfinite_scores_rejected_in_both_review_rounds(self) -> None:
+        for role in (ROLE_SKEPTIC, ROLE_VOICE, ROLE_EVIDENCE, ROLE_STRATEGY):
+            for round_num in (1, 2):
+                for score in (float("nan"), float("inf"), float("-inf")):
+                    with self.subTest(role=role, round_num=round_num, score=score):
+                        ok, errors = validate(
+                            {"score": score, "would_block": False, "irreducible": False},
+                            role,
+                            round_num,
+                        )
+                        self.assertFalse(ok)
+                        self.assertTrue(any("score" in error for error in errors))
+
     def test_bool_not_accepted_as_score(self) -> None:
         """Python bool is a subclass of int; we explicitly reject it as a score."""
         ok, errs = validate(

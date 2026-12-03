@@ -227,6 +227,48 @@ class SchemaEnforcementTest(unittest.TestCase):
         self.assertFalse(verdict.deliberators["skeptic"].succeeded)
         self.assertIsNotNone(verdict.deliberators["skeptic"].raw_r2)
 
+    def test_nan_r1_scores_do_not_count_toward_quorum(self) -> None:
+        roles = ("skeptic", "voice_identity", "evidence", "strategy")
+        malformed = _wrap({"score": float("nan"), "would_block": False})
+        valid_r2 = _wrap({"score": 3, "would_block": False, "irreducible": False})
+        for invalid_count in (1, 2, 4):
+            with self.subTest(invalid_count=invalid_count):
+                adapter = ScriptedAdapter({})
+                for role in roles[:invalid_count]:
+                    adapter.set_script(role, [malformed, malformed, valid_r2])
+                verdict = asyncio.run(_build_council_with_scripted(adapter).run(self.artifact_path))
+                self.assertEqual("SHIP" if invalid_count == 1 else "INCOMPLETE", verdict.verdict)
+                self.assertEqual(4 - invalid_count, sum(
+                    result.succeeded for result in verdict.deliberators.values()
+                ))
+                record = json.loads(self.log_path.read_text(encoding="utf-8").splitlines()[-1])
+                for role in roles[:invalid_count]:
+                    result = verdict.deliberators[role]
+                    self.assertTrue(result.r1_schema_failed)
+                    self.assertIsNone(result.r1_score)
+                    self.assertIsNotNone(result.raw_r2)
+                    self.assertEqual(3, adapter.call_count[role])
+                    self.assertIn("score", record["deliberators"][role]["error"])
+                    transcript = self.archive_dir / verdict.span_id / f"r1_{role}.md"
+                    self.assertIn("NaN", transcript.read_text(encoding="utf-8"))
+
+    def test_nan_r2_score_cannot_erase_a_valid_r1_block(self) -> None:
+        for score, would_block in ((2, False), (3, True)):
+            with self.subTest(score=score, would_block=would_block):
+                adapter = ScriptedAdapter({})
+                r1 = _wrap({"score": score, "would_block": would_block})
+                malformed = _wrap({"score": float("nan"), "would_block": False, "irreducible": False})
+                adapter.set_script("skeptic", [r1, malformed, malformed])
+                verdict = asyncio.run(_build_council_with_scripted(adapter).run(self.artifact_path))
+                self.assertEqual("REVISE", verdict.verdict)
+                result = verdict.deliberators["skeptic"]
+                self.assertTrue(result.succeeded)
+                self.assertTrue(result.r2_schema_failed)
+                self.assertIsNone(result.raw_r2)
+                self.assertEqual(score, result.r1_score)
+                self.assertEqual(3, adapter.call_count["skeptic"])
+                self.assertIn("using valid R1", verdict.dissent_summary)
+
     def test_one_round_configuration_does_not_report_r2_failure(self) -> None:
         adapter = ScriptedAdapter({})
         config = load_config(HERE / "council.example.yaml")
