@@ -14,10 +14,14 @@ Exposes the Council quality gate to MCP-aware clients (Claude Desktop, Cursor, C
 
 ```bash
 pip install -e .
-pip install mcp>=1.0
+python -m pip install "mcp>=1.0"
 ```
 
 The `mcp` package is required for the FastMCP server runtime. It is NOT a direct dependency of agent-council itself — only the MCP server needs it.
+
+For the Claude Code plugin, the installed server imports its bundled `src/` directly; no separate Council package installation is needed. `${CLAUDE_PLUGIN_ROOT}` resolves script and default-config paths inside the installed plugin. `${PLUGIN_ROOT}` is not the documented Claude Code variable. See the root [installation guide](../README.md#install) for the marketplace coordinate and update commands.
+
+For manual MCP registration, keep the clone available and choose the exact Python interpreter with `mcp` installed (an absolute interpreter path avoids PATH ambiguity). Copy `council.yaml.example` to your project, adjust its prompt/context paths to the clone or your own files, and set writable logging/archive paths. Relative paths in that config resolve against its directory. The shipped voice/goals templates are examples, not your personal context. Inputs go to the configured runtime; logs and archives retain artifact snapshots and any supplied brief locally. A plugin update is not a substitute for keeping your own configuration and records outside the plugin cache.
 
 `council_review(artifact_path, tier=1, artifact_type=None, config=None, review_brief=None)` accepts an optional text brief describing purpose, audience, constraints and supplied support. It reaches both review rounds and synthesis. Results retain each round's normalized findings and expose `strengths`, `artifact_sha256` and `review_brief_sha256`. Missing brief is allowed; a supplied brief must be nonempty. Explicit review calls record the tier but do not skip/sample the requested artifact.
 
@@ -77,4 +81,5 @@ The server starts and waits on stdio. Press Ctrl+C to exit.
 
 - `council.yaml` must be resolvable — either via the `COUNCIL_CONFIG` env var, the `config` argument on each tool call, or by running from a directory containing `council.yaml`.
 - Real Council runs are not fast — `council_review` on a 1,500-word artifact via `claude_cli` takes 5–7 minutes. Set generous client timeouts.
+- That timing is a historical estimate, not a guarantee or a measurement of this release. Some clients enforce shorter tool-call limits; registering a local stdio server does not establish a qualified end-to-end workflow on every listed client.
 - For CI / smoke testing, point `council.yaml#runtime.type` at `mock_cli` so verdicts come back instantly with canned responses.

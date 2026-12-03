@@ -2,7 +2,7 @@
 # Agent Council
 
 title: Agent Council
-description: A runtime-portable 5-agent council that adjudicates text artifacts before they ship
+description: Text review with four reviewer roles and separate synthesis
 url: https://avyayalaya.github.io
 baseurl: /agent-council
 

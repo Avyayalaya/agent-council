@@ -21,12 +21,29 @@ No required SDK or API key in the core package. Runtime adapters use a configure
 
 ### Claude Code (plugin)
 
+Requires Python on `PATH` and the MCP dependency installed into that same interpreter:
+
 ```bash
-claude plugin marketplace add Avyayalaya/agent-council
-claude plugin install agent-council@avyayalaya
+python -m pip install "mcp>=1.0"
 ```
 
-Then in any Claude Code session: `/council-review path/to/artifact.md` or `/council-sweep`.
+```bash
+claude plugin marketplace add Avyayalaya/agent-council
+claude plugin install agent-council@agent-council
+```
+
+Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md`. The command calls the bundled `council_review` MCP tool; the server imports the Python source from the installed plugin, not an unrelated global Council installation.
+
+The bundled configuration selects `claude_cli` with the `sonnet` model alias. It requires a working, authenticated Claude CLI and sends review inputs to that provider. It still references example voice/goals templates, **not your preferences**; pass your own configuration to the tool for a personal review. Reviews write logs and captured inputs beside the selected configuration by default. See [MCP setup](mcp/README.md) for configuration, storage and an offline check.
+
+To update an existing installation after a release:
+
+```bash
+claude plugin marketplace update agent-council
+claude plugin update agent-council@agent-council
+```
+
+Restart Claude Code after updating. Plugin `0.1.5` and Python package `0.1.0` are independent versions. This checkout is a release candidate until its changes are published; installing from GitHub retrieves the published repository, not a local worktree.
 
 ### Python (pip from source)
 
@@ -88,7 +105,7 @@ Use cases per surface:
 | Run full automated Council on an artifact with parallel deliberators + 2-round cross-read + JSONL audit | `python -m agent_council review path/to/artifact.md --tier=1 --config=council.yaml` or MCP `council_review` tool |
 | Apply one deliberator role to a doc I am editing right now (Copilot, Claude, Cursor) | Load the matching Skill |
 | Compose 2 or 3 deliberators ad-hoc for a multi-angle ad-hoc review | Load multiple Skills sequentially, then optionally load `adjudicator-synthesis` |
-| Use slash commands in Claude Code | `/council-review path/to/artifact.md` (Claude Code only) |
+| Use slash commands in Claude Code | `/agent-council:council-review path/to/artifact.md` (Claude Code only) |
 
 ### Skills vs CLI — what you get on each path
 

@@ -2,7 +2,7 @@
 title: Agent Council
 layout: default
 nav_order: 1
-description: A runtime-portable 5-agent council that adjudicates text artifacts before they ship
+description: Text review with four reviewer roles and separate synthesis
 permalink: /
 ---
 
@@ -34,12 +34,15 @@ A single judge can cover multiple criteria. Council makes the responsibilities e
 
 ### Claude Code (plugin)
 
+Requires Python on `PATH`, the MCP dependency in that interpreter, and an authenticated Claude CLI for the bundled `claude_cli` runtime.
+
 ```bash
+python -m pip install "mcp>=1.0"
 claude plugin marketplace add Avyayalaya/agent-council
-claude plugin install agent-council@avyayalaya
+claude plugin install agent-council@agent-council
 ```
 
-Then in any Claude Code session: `/council-review path/to/artifact.md`.
+Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md`. The bundled server uses source inside the installed plugin. Its example voice/goals templates are not your preferences; use your own configuration for personal review. See the [README installation guide](https://github.com/Avyayalaya/agent-council#install) for storage, updates and release-candidate limitations.
 
 ### Python (pip from source)
 

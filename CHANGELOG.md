@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Planned for 0.2.0
+
+- Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals
+- Recursive Council-on-Council validation study
+- Cross-model sanity check (one deliberator on a different model family)
+- Companion paper released to arXiv
+- BibTeX appendix with verified citations
+
+## [0.1.5] - 2026-12-03
+
+Plugin release candidate; the Python package remains `0.1.0`. No tag or marketplace publication is implied by this entry.
+
 ### Added
 
 - Optional per-run review brief across Python, CLI (`--brief-file`) and MCP, shared with reviewers and synthesis and archived with a content hash.
@@ -22,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Use the actual `agent-council@agent-council` marketplace coordinate and the documented `${CLAUDE_PLUGIN_ROOT}` variable for cached plugin paths.
+- Remove APM-only named skill objects from the Claude marketplace entry; the plugin manifest discovers the five bundled Skills. The previous entry failed Claude Code's marketplace schema validation.
+- Align plugin/APM release versions and describe four reviewers plus separate synthesis, INCOMPLETE, runtime prerequisites and provider authentication accurately.
+- Route the plugin review command through its bundled MCP server rather than an unrelated globally installed Council. Document namespaced commands, updates, example-context and local-storage limitations.
+- Include packaging regressions in the existing unittest discovery path.
 - Fail closed with INCOMPLETE when optional reviewer detail cannot be repaired after the existing schema retry despite valid decision fields, so discarding a malformed explanation cannot erase a blocking decision.
 - Reject non-finite reviewer scores through schema validation so they cannot count toward quorum or replace a valid first-round score/block.
 - Reject unencodable review briefs before model calls and encode subprocess input before launching a child, avoiding late hash failures and stranded processes.
@@ -32,14 +49,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show valid-R1 fallback blocking flags correctly in human-readable CLI output.
 
 These changes have offline contract/regression coverage; improved real-model judgment is not established by scripted tests.
-
-### Planned for 0.2.0
-
-- Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals
-- Recursive Council-on-Council validation study
-- Cross-model sanity check (one deliberator on a different model family)
-- Companion paper released to arXiv
-- BibTeX appendix with verified citations
 
 ## [0.1.4] — 2026-07-15
 

@@ -14,10 +14,12 @@ Use the Council from Claude Desktop, Cursor, Cline, or any MCP-aware client.
 ## Install
 
 ```bash
-pip install mcp>=1.0
+python -m pip install "mcp>=1.0"
 ```
 
 The `mcp` package is required for the FastMCP server runtime. It is NOT a direct dependency of agent-council itself — only the MCP server needs it.
+
+Keep a source clone available for manual registration. Use the Python interpreter where `mcp` is installed, an absolute server path, and your own configuration with prompt/context paths adjusted to that clone and writable logging/archive paths. Relative configuration paths resolve against the configuration's directory. The Claude Code plugin instead imports its bundled source using `${CLAUDE_PLUGIN_ROOT}`; see the [installation guide](https://github.com/Avyayalaya/agent-council#install) for prerequisites and updates. Example voice/goals files are not personal preferences. Inputs go to the configured runtime; local archives retain the reviewed artifact and supplied brief.
 
 ## Configure your client
 
@@ -93,4 +95,5 @@ The server starts and waits on stdio. Press Ctrl+C to exit.
 
 - `council.yaml` must be resolvable — either via the `COUNCIL_CONFIG` env var, the `config` argument on each tool call, or by running from a directory containing `council.yaml`.
 - Real Council runs are not fast — `council_review` on a 1,500-word artifact via `claude_cli` takes 5–7 minutes. Set generous client timeouts.
+- This is a historical estimate, not a measurement of the current release. Some clients have shorter tool-call limits; configuration compatibility alone does not qualify every client/runtime pairing.
 - For CI / smoke testing, point `council.yaml#runtime.type` at `mock_cli` so verdicts come back instantly with canned responses.

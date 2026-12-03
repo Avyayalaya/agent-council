@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agent_council"
 version = "0.1.0"
-description = "A runtime-portable 5-agent adjudicator council for universal quality gating of text artifacts."
+description = "Text review with four reviewer roles, one cross-read round, separate synthesis and code-enforced verdicts."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

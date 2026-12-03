@@ -1,34 +1,31 @@
 ---
-description: Run the 5-agent Council on the current file or a specified path. Returns SHIP / REVISE / HOLD plus a revision brief.
+description: Review a text file with four reviewers and separate synthesis. Returns SHIP / REVISE / HOLD / INCOMPLETE.
 ---
 
 # Council Review
 
-Run the Agent Council against a text artifact. Five role-conditioned deliberators (Skeptic, Voice & Identity, Evidence & Calibration, Strategy & Stakes, Adjudicator) review the artifact in a 2-round async protocol with cross-read rebuttal, then synthesize a single verdict.
+Run the Agent Council against a text artifact using `council_review` from this plugin's MCP server, `plugin:agent-council:agent-council`. Do not select an identically named tool from another server. Four reviewers read independently, cross-read once, and pass their findings to a separate Adjudicator. Code enforces the verdict.
 
 ## Pre-conditions
 
-Before running this command, confirm:
-
-- The `agent-council` Python package is installed (`pip install agent-council` or `pip install -e <local-clone>`).
-- A `council.yaml` exists in the working directory or a parent. If not, copy from `council.yaml.example` and edit:
-  - Set `runtime.type` to your installed LLM CLI (`claude_cli`, `lmstudio`, `ollama`, `mock_cli`).
-  - Point `context_refs` at your voice corpus and goals doc (templates in `examples/`).
+The bundled MCP server needs Python on PATH and `mcp>=1.0` installed in that interpreter. The plugin supplies its own Council source; a global Council package is not required. Its default configuration selects authenticated `claude_cli` / `sonnet` and references example context, not the user's preferences. Use a user-supplied configuration when available. Do not silently switch providers, install dependencies, or change credentials.
 
 ## Invocation
 
-If the user mentions a file path: run `python -m agent_council review <path> --tier=1 --config=council.yaml`.
+If the user mentions a file path, resolve it to an absolute path and call `council_review(artifact_path=<absolute path>, tier=1)`. Pass the user's selected `config` path if supplied. Pass relevant supplied purpose, audience, constraints and support as `review_brief`; do not invent missing support or personal preferences.
 
 If they say "this file" or "current artifact" without naming one: ask which file they mean. Do not assume.
 
-Always run with `--tier=1` unless the user explicitly says otherwise — that's the tier this command is for.
+Use tier 1 unless the user explicitly says otherwise. If the MCP tool is unavailable, report the missing server/dependency and refer to `mcp/README.md`; do not substitute a standalone Skill or an ambient Council executable and present it as this run.
 
 ## Output
 
-Print the verdict (`SHIP` / `REVISE` / `HOLD`), the adjudicator's reasoning, and each deliberator's specific concerns. If `REVISE`, surface the revision brief as a numbered list the user can act on.
+Print the verdict (`SHIP` / `REVISE` / `HOLD` / `INCOMPLETE`), the adjudicator's returned reasoning, and each deliberator's submitted findings. If `REVISE`, surface the revision brief as a numbered list the user can act on. Keep optional suggestions and choices to preserve separate. These are submitted review records, not hidden thinking.
 
 If the verdict is `HOLD`, do NOT propose fixes — the Council blocked for a reason; surface the blockers and let the user decide.
 
 If the verdict is `SHIP` with concerns, list the concerns inline but make clear the artifact passed.
 
-A full structured verdict has been appended to `council_log.jsonl`. Mention this once for the user's records.
+For `INCOMPLETE`, explain the returned failure and do not imply approval. A verdict does not authorise publishing or edits.
+
+After a returned verdict, mention that review records were written to the configured logging/archive paths. Do not claim persistence if the tool failed before returning.
