@@ -29,6 +29,7 @@ from agent_council.runtimes.base import RuntimeAdapter
 from agent_council.schema import (
     MAX_REPROMPTS,
     ROLE_ADJUDICATOR,
+    review_decision_is_valid,
     stricter_format_instruction,
     validate as schema_validate,
 )
@@ -293,6 +294,14 @@ class Council:
             adj_schema_failed=adj_schema_failed or bool(adj_error),
             results=results,
         )
+        unresolved_details = [
+            f"{did} R{round_num}"
+            for round_num, round_results in ((1, r1_results), (2, r2_results))
+            for did, result in round_results.items()
+            if result.get("detail_validation_failed")
+        ]
+        if unresolved_details:
+            final_verdict = "INCOMPLETE"
 
         reasoning, revision_brief = explain_verdict(
             final_verdict, policy_verdict, policy_reason, adj_payload, results
@@ -307,6 +316,16 @@ class Council:
                 "Adjudicator output failed schema validation after one re-prompt. "
                 "Verdict cannot be rendered. See council_log.jsonl for errors."
             )
+        if unresolved_details:
+            reasoning = (
+                "Final verdict INCOMPLETE overrides the Adjudicator recommendation "
+                f"{adj_verdict or 'unavailable'}: unresolved optional review details for "
+                f"{', '.join(unresolved_details)} after one schema re-prompt. "
+                "An otherwise valid review decision cannot be discarded because its "
+                "explanatory fields are malformed. Inspect the archived attempts and retry the review."
+            )
+            if adj_error:
+                reasoning += f" Adjudicator also failed: {adj_error}."
         dissent_summary = "" if adj_error else (adj_payload or {}).get("dissent_summary") or ""
         failures: list[str] = []
         for did, result in results.items():
@@ -381,7 +400,8 @@ class Council:
         schema. On schema failure, a single re-prompt is fired with a stricter
         format instruction. If the second attempt also fails, the result is
         flagged schema_failed=True. Invalid R1 does not count toward quorum;
-        invalid R2 falls back to a valid R1, if available.
+        invalid R2 falls back to a valid R1, if available. Unrepaired optional
+        detail accompanying valid decision fields makes the run INCOMPLETE.
 
         Args:
             delibs_cfg: list of deliberator config dicts.
@@ -486,6 +506,7 @@ class Council:
                 "raw_retry": None,
             }
 
+        detail_validation_failed = review_decision_is_valid(payload, role, round_num)
         # Schema failure — log to stderr (operator-visible) and re-prompt once.
         print(
             f"[schema] {role}/R{round_num} failed validation; re-prompting once. "
@@ -498,6 +519,7 @@ class Council:
             # Preserve evidence for fan-out's failure path without catching programming errors.
             partial_result.update(
                 raw=raw, payload=payload, schema_errors=errors, reprompts=MAX_REPROMPTS,
+                detail_validation_failed=detail_validation_failed,
             )
         try:
             raw_retry = await adapter.invoke(retry_prompt, context)
@@ -514,6 +536,7 @@ class Council:
                 "error": error,
                 "runtime_error": error,
                 "schema_failed": True,
+                "detail_validation_failed": detail_validation_failed,
                 "schema_errors": errors,
                 "reprompts": MAX_REPROMPTS,
                 "raw_retry": None,
@@ -541,6 +564,9 @@ class Council:
             "raw": raw,
             "error": "Schema validation failed after one re-prompt: " + "; ".join(errors2),
             "schema_failed": True,
+            "detail_validation_failed": (
+                detail_validation_failed or review_decision_is_valid(payload_retry, role, round_num)
+            ),
             "schema_errors": errors + errors2,
             "reprompts": MAX_REPROMPTS,
             "raw_retry": raw_retry,

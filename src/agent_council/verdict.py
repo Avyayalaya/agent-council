@@ -126,7 +126,8 @@ class Verdict:
 
     Verdict values: SHIP | REVISE | HOLD | INCOMPLETE.
     INCOMPLETE means fewer than ``min_deliberators_for_verdict`` produced valid
-    R1 output, or synthesis failed. R2 failures permit valid-R1 fallback.
+    R1 output, synthesis failed, or optional review detail remains invalid after
+    its retry despite valid decision fields. Other R2 failures permit valid-R1 fallback.
     """
 
     verdict: str

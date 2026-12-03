@@ -197,15 +197,106 @@ class ReviewQualityTest(unittest.TestCase):
         self.assertFalse(validate({**base, "strengths": [False]}, "skeptic", 1)[0])
 
     def test_malformed_findings_get_only_the_existing_schema_retry(self):
-        adapter = ScriptedAdapter({})
         valid = {"score": 3, "would_block": False, "irreducible": False, "findings": []}
+        malformed = _wrap({**valid, "score": 1, "would_block": True,
+                           "findings": [{"concern": "vague"}]})
+        for round_num in (1, 2):
+            with self.subTest(round_num=round_num):
+                adapter = ScriptedAdapter({})
+                script = (
+                    [malformed, _wrap(valid), _wrap(valid)] if round_num == 1
+                    else [_wrap(valid), malformed, _wrap(valid)]
+                )
+                adapter.set_script("evidence", script)
+                result = asyncio.run(self.council(adapter).run(self.artifact))
+                self.assertEqual("SHIP", result.verdict)
+                self.assertEqual(3, adapter.call_count["evidence"])
+                self.assertEqual(1, self.record()["deliberators"]["evidence"]["reprompts"])
+
+    def test_unrepaired_review_details_return_incomplete(self):
+        valid = _wrap({"score": 4, "would_block": False, "irreducible": False})
+        for round_num in (1, 2):
+            for field, value in (
+                ("findings", [{"concern": "The conclusion is unsupported."}]),
+                ("strengths", "not a list"),
+                ("optional_suggestions", [""]),
+            ):
+                with self.subTest(round_num=round_num, field=field):
+                    adapter = ScriptedAdapter({})
+                    malformed = _wrap({
+                        "score": 1, "would_block": True, "irreducible": False, field: value,
+                    })
+                    script = (
+                        [malformed, malformed, valid] if round_num == 1
+                        else [valid, malformed, malformed]
+                    )
+                    adapter.set_script("evidence", script)
+                    result = asyncio.run(self.council(adapter).run(self.artifact))
+                    self.assertEqual("INCOMPLETE", result.verdict)
+                    self.assertEqual(3, result.exit_code)
+                    self.assertIn(f"evidence R{round_num}", result.reasoning)
+                    self.assertIn("optional review details", result.reasoning)
+                    self.assertIn("SHIP", result.reasoning)
+                    self.assertIsNone(result.revision_brief)
+                    self.assertIsNone(result.adjudicator_error)
+                    self.assertEqual(3, adapter.call_count["evidence"])
+                    record = self.record()
+                    self.assertEqual("INCOMPLETE", record["verdict"])
+                    self.assertEqual(result.reasoning, record["adjudicator_reasoning"])
+                    self.assertTrue(any(
+                        field in error for error in record["deliberators"]["evidence"]["schema_errors"]
+                    ))
+                    transcript = self.folder / "archive" / result.span_id / f"r{round_num}_evidence.md"
+                    self.assertIn(malformed, transcript.read_text(encoding="utf-8"))
+                    self.assertIn("=== SCHEMA_RETRY ===", transcript.read_text(encoding="utf-8"))
+
+    def test_detail_failure_is_not_lost_when_retry_fails_differently(self):
+        valid = _wrap({"score": 4, "would_block": False, "irreducible": False})
+        malformed = _wrap({
+            "score": 1, "would_block": True, "irreducible": False,
+            "findings": [{"concern": "The conclusion is unsupported."}],
+        })
+        for round_num in (1, 2):
+            for retry in (RuntimeError("unavailable"), ValueError("adapter bug"), "not JSON"):
+                with self.subTest(round_num=round_num, retry=retry):
+                    adapter = ScriptedAdapter({})
+                    script = [malformed, retry, valid] if round_num == 1 else [valid, malformed, retry]
+                    adapter.set_script("evidence", script)
+                    result = asyncio.run(self.council(adapter).run(self.artifact))
+                    self.assertEqual("INCOMPLETE", result.verdict)
+                    self.assertIn(f"evidence R{round_num}", result.reasoning)
+                    self.assertEqual(3, adapter.call_count["evidence"])
+                    self.assertEqual(1, self.record()["deliberators"]["evidence"]["reprompts"])
+                    transcript = self.folder / "archive" / result.span_id / f"r{round_num}_evidence.md"
+                    self.assertIn(malformed, transcript.read_text(encoding="utf-8"))
+
+    def test_detail_failure_first_appearing_on_retry_returns_incomplete(self):
+        adapter = ScriptedAdapter({})
         adapter.set_script("evidence", [
-            _wrap({**valid, "findings": [{"concern": "vague"}]}), _wrap(valid), _wrap(valid),
+            "not JSON",
+            _wrap({"score": 4, "would_block": False, "findings": [{}]}),
+            _wrap({"score": 4, "would_block": False, "irreducible": False}),
         ])
         result = asyncio.run(self.council(adapter).run(self.artifact))
-        self.assertEqual("SHIP", result.verdict)
+        self.assertEqual("INCOMPLETE", result.verdict)
+        self.assertIn("evidence R1", result.reasoning)
         self.assertEqual(3, adapter.call_count["evidence"])
-        self.assertEqual(1, self.record()["deliberators"]["evidence"]["reprompts"])
+
+    def test_detail_failures_in_each_enabled_round_remain_incomplete(self):
+        for rounds in (1, 2):
+            with self.subTest(rounds=rounds):
+                self.config["protocol"]["rounds"] = rounds
+                adapter = ScriptedAdapter({})
+                adapter.set_script("evidence", [_wrap({
+                    "score": 1, "would_block": True, "irreducible": False, "findings": [{}],
+                })])
+                result = asyncio.run(self.council(adapter).run(self.artifact))
+                self.assertEqual("INCOMPLETE", result.verdict)
+                self.assertEqual(3, sum(review.succeeded for review in result.deliberators.values()))
+                self.assertEqual(5 * rounds + 1, sum(adapter.call_count.values()))
+                self.assertEqual("SHIP", result.adjudicator_raw["verdict"])
+                for round_num in range(1, rounds + 1):
+                    self.assertIn(f"evidence R{round_num}", result.reasoning)
 
     def test_optional_suggestions_and_strengths_are_separate_and_exact_duplicates_removed(self):
         adapter = ScriptedAdapter({})

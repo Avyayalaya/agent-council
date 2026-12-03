@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fail closed with INCOMPLETE when optional reviewer detail cannot be repaired after the existing schema retry despite valid decision fields, so discarding a malformed explanation cannot erase a blocking decision.
 - Reject non-finite reviewer scores through schema validation so they cannot count toward quorum or replace a valid first-round score/block.
 - Reject unencodable review briefs before model calls and encode subprocess input before launching a child, avoiding late hash failures and stranded processes.
 - Archive the exact captured artifact text rather than rereading an edited file after review; expose its hash in returned verdicts.

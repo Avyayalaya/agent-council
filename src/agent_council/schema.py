@@ -43,6 +43,7 @@ ROLE_ADJUDICATOR = "adjudicator"
 # Single re-prompt only — design §9 F2 + RW4-2 mitigation.
 MAX_REPROMPTS = 1
 FINDING_FIELDS = ("location", "concern", "basis", "impact", "resolution")
+REVIEW_DETAIL_FIELDS = ("findings", "strengths", "optional_suggestions")
 
 
 # ---------------------------------------------------------------------------
@@ -200,6 +201,14 @@ def validate(
                     errors.append(f"{key}[{index}] must be a non-empty string")
 
     return (not errors), errors
+
+
+def review_decision_is_valid(payload: Any, role: str, round_num: int) -> bool:
+    """Check reviewer decision fields without accepting malformed optional detail."""
+    if round_num not in (1, 2) or not isinstance(payload, dict):
+        return False
+    decision = {key: value for key, value in payload.items() if key not in REVIEW_DETAIL_FIELDS}
+    return validate(decision, role, round_num)[0]
 
 
 def stricter_format_instruction(

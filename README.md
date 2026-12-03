@@ -124,14 +124,14 @@ The default is two review rounds plus one synthesis, not a continuous debate or 
 
 | Default policy | Result |
 |---|---|
-| Fewer than three schema-valid R1 reviews, or unusable synthesis | `INCOMPLETE` |
+| Fewer than three schema-valid R1 reviews, unusable synthesis, or unrepaired optional review details accompanying valid decision fields | `INCOMPLETE` |
 | Any participating valid-R2 irreducible flag, or at least three hard/soft blocks | Policy `HOLD` |
 | No hard/soft blocks and every present score is at least 3 | Policy `SHIP` |
 | Remaining cases, including a score of 2 or one/two blocks | Policy `REVISE` |
 
 `would_block` is a hard block; a score at or below 1 counts as a soft block when that reviewer has no hard block. Valid R2 takes precedence; failed or disabled R2 falls back to valid R1. Failed R1 never counts toward quorum, even if R2 succeeds. The stricter of model recommendation and policy wins, except policy `HOLD` may become `REVISE` when the model recommends it and there is no participating irreducible dissent.
 
-Schema failure triggers one reprompt; there are no additional runtime-error retries. Synthesis timeouts/runtime failures return audited `INCOMPLETE`. Review failures and R1 fallback are visible in the returned record and dissent summary. Missing actionable briefs are explicitly reported with available reviewer findings rather than invented fixes. See [architecture](docs/architecture.md) for the output and failure contract.
+Schema failure triggers one reprompt; there are no additional runtime-error retries. Synthesis timeouts/runtime failures return audited `INCOMPLETE`. If otherwise valid reviewer decision fields accompany malformed optional findings, strengths or suggestions and the retry fails, the run also returns `INCOMPLETE`: a formatting failure must not discard a possible blocking decision. A fully valid retry clears this failure. Review failures and ordinary R1 fallback are visible in the returned record and dissent summary. Missing actionable briefs are explicitly reported with available reviewer findings rather than invented fixes. See [architecture](docs/architecture.md) for the output and failure contract.
 
 ### My review workflow
 

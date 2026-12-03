@@ -98,7 +98,7 @@ python -m agent_council validate-config <path>
 | 0 | SHIP | Policy and synthesis permit shipping; no participating hard/soft blocks and all present scores clear the configured bar. |
 | 1 | REVISE | Changes needed; includes below-bar scores, blocks below the HOLD threshold, or the permitted non-irreducible HOLD downgrade. |
 | 2 | HOLD | Enforced blocking/irreducible concern or stricter synthesis recommendation. |
-| 3 | INCOMPLETE | Fewer than the minimum valid R1 reviews, or synthesis runtime/schema failure. |
+| 3 | INCOMPLETE | Fewer than the minimum valid R1 reviews, synthesis runtime/schema failure, or unrepaired optional review detail accompanying valid decision fields. |
 | 4 | NOT_FOUND | Artifact path does not exist. |
 | 5 | CONFIG_ERROR | Council YAML invalid. |
 
@@ -109,6 +109,8 @@ These are verdict/handled CLI statuses, not a guarantee that every setup or prog
 Default quorum is **three schema-valid R1 reviews**, not all four. Valid R2 takes precedence; failed or disabled R2 falls back to valid R1. Valid R2 cannot rescue an invalid R1 for quorum. Invalid payloads remain in the archive but do not become approvals. The returned `error` reports R1 failure; `r2_error` reports R2 failure without disqualifying valid R1.
 
 Each malformed response gets one schema reprompt. Runtime failures get no additional retries. Initial synthesis timeout/runtime failure, retry runtime failure, or exhausted synthesis schema validation yields persisted INCOMPLETE with `adjudicator_error` and available transcripts. Setup, unexpected programming and log-write failures are not silently converted to success; archive-write errors retain the existing stderr warning behavior.
+
+Malformed optional `findings`, `strengths` or `optional_suggestions` accompanying valid reviewer decision fields also yields INCOMPLETE if the single retry cannot produce a fully valid response. This includes a retry that fails differently, and applies in R1 or R2. The response remains schema-invalid; no partial review is accepted and quorum is unchanged. The final reasoning identifies the affected reviewer/round, with schema errors and raw attempts retained. A fully valid retry clears this failure.
 
 Policy uses `ship_min_score=3`, `soft_block_score=1`, `hold_block_count=3` by default. A hard block and low-score soft block count only once per reviewer. Only participating valid-R2 irreducible flags are used. The stricter of policy and model recommendation wins except that policy HOLD may become REVISE when the model recommends REVISE and there is no participating irreducible dissent. The runtime explains enforcement differences and reports missing actionable briefs rather than inventing repairs. See [architecture](docs/architecture.md).
 
