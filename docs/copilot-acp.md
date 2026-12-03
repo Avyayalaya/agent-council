@@ -57,6 +57,18 @@ No automatic inference probe is made.
   Cleanup failure is explicit. No arbitrary child-created process tree is
   certified by this implementation.
 
+The pinned native launcher can emit `Package extraction took 6368ms` on
+**stderr before ACP initialization**; this is a package-unpacking timing line,
+not an ACP event or a tool-filter/authentication notice. One complete ASCII
+line matching `Package extraction took <duration>ms` is accepted per child:
+the duration is an unsigned decimal integer (0 or up to nine digits without
+leading zeros), terminated by LF or CRLF. Split reads and delayed pipe delivery
+use the same rule, including delivery during cleanup after the response.
+Receipts expose only `launcher_package_extraction_notices` (0 or 1), not raw
+diagnostics. Every other stderr line, duplicate notice, unterminated fragment,
+prefix/suffix or control sequence still fails closed. Unknown-tool, permission,
+authentication and arbitrary informational messages are **not** exempted.
+
 The adapter consumes only `agent_message_chunk` text. It never collects or
 returns thought chunks or raw diagnostic/error text. Council archives therefore
 contain submitted responses, not ACP hidden-thinking channels. CLI state is

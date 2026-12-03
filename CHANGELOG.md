@@ -31,6 +31,7 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 
 ### Changed
 
+- Accept only the pinned Copilot launcher's exact package-extraction timing line on stderr, including fragmented/delayed delivery; other diagnostics remain fail-closed and receipts report only a notice count.
 - Reviewer prompts and standalone skills ground feedback in supplied purpose, evidence and voice requirements; permit sound work to pass without invented criticism; require reasons for changes of view.
 - Require faithful quotation and scope before criticism, distinguish evidence provenance and prevent cross-read/synthesis from upgrading unsupported reviewer inferences to facts. Uninspectable visual relationships remain unassessed.
 - Replace personal/executive/banned-pattern defaults with a labelled neutral bundled brief and opt-in personal context. Configured user context is retained; missing personal material permits a bounded clarity/purpose review rather than a setup error.

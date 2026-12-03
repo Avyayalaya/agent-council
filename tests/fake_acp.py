@@ -40,6 +40,8 @@ for line in sys.stdin:
     method = request["method"]
     result = {}
     if method == "initialize":
+        if scenario == "notice_early":
+            print("Package extraction took 6368ms", file=sys.stderr, flush=True)
         if scenario == "startup_hang":
             time.sleep(20)
         if scenario == "bad_json":
@@ -56,6 +58,15 @@ for line in sys.stdin:
             "configOptions": [{"id": "allow_all", "currentValue": "on" if scenario == "allow_all" else "off"}],
         }
     elif method == "tools/list":
+        if scenario in {"notice_delayed", "stderr_delayed"}:
+            send({"id": request["id"], "result": {"tools": []}})
+            release = Path(__file__).with_suffix(".release")
+            while not release.exists():
+                time.sleep(0.01)
+            print("Package extraction took 7036ms" if scenario == "notice_delayed"
+                  else "Authentication failed SECRET", file=sys.stderr, flush=True)
+            Path(__file__).with_suffix(".notified").touch()
+            continue
         if scenario == "inventory_missing":
             send({"id": request["id"], "error": {"code": -32601, "message": "not found"}})
             continue

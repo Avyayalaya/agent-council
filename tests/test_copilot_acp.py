@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from agent_council.runtimes import build_adapter
-from agent_council.runtimes.copilot_acp import CopilotACPAdapter
+from agent_council.runtimes.copilot_acp import CopilotACPAdapter, _Connection
 
 
 class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
@@ -68,6 +68,71 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(receipt["prompt_sent"])
         self.assertFalse(receipt["tool_inventory_observed"])
         self.assertIn("not supported", receipt["tool_inventory_limit"])
+
+    async def test_exact_native_notice_is_accepted_before_initialize_response(self):
+        self.scenario = "notice_early"
+        with patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn):
+            receipt = await self.adapter().preflight()
+        self.assertEqual(1, receipt["launcher_package_extraction_notices"])
+        self.assertFalse(receipt["prompt_sent"])
+
+    async def test_delayed_stderr_is_checked_after_protocol_response(self):
+        original_close = _Connection.close
+
+        async def close_after_delivery(connection):
+            script = self.root / f"fake_acp_{self.scenario}.py"
+            script.with_suffix(".release").touch()
+            async def delivered():
+                while not script.with_suffix(".notified").exists():
+                    await asyncio.sleep(0.01)
+            try:
+                await asyncio.wait_for(delivered(), 3)
+            finally:
+                await original_close(connection)
+
+        for scenario in ("notice_delayed", "stderr_delayed"):
+            self.scenario = scenario
+            with self.subTest(scenario=scenario), \
+                 patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn), \
+                 patch.object(_Connection, "close", close_after_delivery):
+                if scenario == "notice_delayed":
+                    receipt = await self.adapter().preflight()
+                    self.assertEqual(1, receipt["launcher_package_extraction_notices"])
+                else:
+                    with self.assertRaises(RuntimeError) as raised:
+                        await self.adapter().preflight()
+                    self.assertNotIn("SECRET", str(raised.exception))
+
+    async def test_stderr_rule_is_exact_bounded_and_fragmentation_independent(self):
+        cases = [
+            (b"Package extraction took 6368ms\n", False),
+            (b"Package extraction took 0ms\r\n", False),
+            (b"Package extraction took 1ms\n" * 2, True),
+            (b"Package extraction took 01ms\n", True),
+            (b"Package extraction took 1ms", True),
+            (b" Package extraction took 1ms\n", True),
+            (b"Package extraction took 1ms SECRET\n", True),
+            (b"Package extraction took 1ms\nUnknown tool: view\n", True),
+            (b"Permission denied SECRET\n", True),
+            (b"Authentication failed SECRET\n", True),
+            (b"Informational filter notice: view\n", True),
+            (b"SECRET" * 2000 + b"\n", True),
+            (b"\x1b[0mPackage extraction took 1ms\n", True),
+        ]
+        for payload, rejected in cases:
+            for fragmented in (False, True):
+                with self.subTest(payload=payload[:50], fragmented=fragmented):
+                    connection = _Connection()
+                    reader = asyncio.StreamReader()
+                    connection.process = types.SimpleNamespace(stderr=reader)
+                    drain = asyncio.create_task(connection._drain_stderr())
+                    for piece in ([payload] if not fragmented else
+                                  [payload[i:i + 3] for i in range(0, len(payload), 3)]):
+                        reader.feed_data(piece)
+                        await asyncio.sleep(0)
+                    reader.feed_eof()
+                    await drain
+                    self.assertEqual(rejected, connection.stderr_seen)
 
     async def test_public_mcp_uses_configured_adapter_without_injected_runtime(self):
         import runpy

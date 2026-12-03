@@ -24,6 +24,7 @@ _QUALIFIED_VERSION = "1.0.74-0"
 _TOKENS = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
 _SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}\Z")
 _MAX_MESSAGE = 16 * 1024 * 1024
+_EXTRACTION_NOTICE = re.compile(rb"Package extraction took (?:0|[1-9][0-9]{0,8})ms\r?\n\Z")
 
 
 def _positive_timeout(value: object, name: str) -> float:
@@ -158,7 +159,7 @@ class CopilotACPAdapter(RuntimeAdapter):
                 await connection.close()
             if connection.stderr_seen:
                 raise RuntimeError("copilot_acp emitted diagnostics; response withheld for inspection")
-            return result
+            return connection.receipt() if text is None else result
 
 
 class _Connection:
@@ -173,10 +174,27 @@ class _Connection:
         self.messages: list[str] = []
         self.output_bytes = 0
         self.stderr_seen = False
+        self.extraction_notices = 0
 
     async def _drain_stderr(self) -> None:
         # Never retain raw diagnostics: they can contain credentials or thoughts.
+        pending = b""
         while chunk := await self.process.stderr.read(8192):
+            pending += chunk
+            while b"\n" in pending:
+                line, pending = pending.split(b"\n", 1)
+                self._stderr_line(line + b"\n")
+            if len(pending) > 80:
+                self.stderr_seen = True
+                pending = b""
+        if pending:
+            self.stderr_seen = True
+
+    def _stderr_line(self, line: bytes) -> None:
+        # The pinned native launcher reports package extraction outside ACP.
+        if self.extraction_notices == 0 and _EXTRACTION_NOTICE.fullmatch(line):
+            self.extraction_notices = 1
+        else:
             self.stderr_seen = True
 
     async def start(self, args: list[str], cwd: Path, env: dict, model: str) -> None:
@@ -237,6 +255,7 @@ class _Connection:
             "tool_inventory_observed": self.inventory_observed,
             "tool_inventory_limit": None if self.inventory_observed else "ACP tools/list not supported",
             "auth_route": "inherited token; no saved-account import",
+            "launcher_package_extraction_notices": self.extraction_notices,
         }
 
     async def rpc(self, method: str, params: dict, *, allow_missing: bool = False):
