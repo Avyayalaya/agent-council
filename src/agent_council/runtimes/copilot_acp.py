@@ -25,6 +25,21 @@ _TOKENS = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
 _SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}\Z")
 _MAX_MESSAGE = 16 * 1024 * 1024
 _EXTRACTION_NOTICE = re.compile(rb"Package extraction took (?:0|[1-9][0-9]{0,8})ms\r?\n\Z")
+_KNOWN_TOOL_NAMES = frozenset({
+    "view", "bash", "ask_user", "create", "edit", "glob", "grep", "list_agents",
+    "list_powershell", "powershell", "read_agent", "read_powershell",
+    "session_store_sql", "skill", "sql", "stop_powershell", "task", "web_fetch",
+    "write_agent",
+})
+_TOOL_KINDS = frozenset({
+    "read", "edit", "delete", "move", "search", "execute", "think", "fetch",
+    "switch_mode", "other",
+})
+_TOOL_STATUSES = frozenset({"pending", "in_progress", "completed", "failed"})
+
+
+def _tool_label(value: object, allowed: frozenset[str]) -> str:
+    return value if isinstance(value, str) and value in allowed else "unknown"
 
 
 def _positive_timeout(value: object, name: str) -> float:
@@ -302,7 +317,14 @@ class _Connection:
         update = params.get("update") or {}
         kind = update.get("sessionUpdate")
         if kind in {"tool_call", "tool_call_update"}:
-            raise RuntimeError("copilot_acp reported tool activity; text-only review aborted")
+            # Only bounded protocol labels survive; titles/inputs/results may be private.
+            name = _tool_label(update.get("name"), _KNOWN_TOOL_NAMES)
+            tool_kind = _tool_label(update.get("kind"), _TOOL_KINDS)
+            status = _tool_label(update.get("status"), _TOOL_STATUSES)
+            raise RuntimeError(
+                "copilot_acp reported tool activity; text-only review aborted "
+                f"[event={kind}; tool={name}; kind={tool_kind}; status={status}]"
+            )
         if kind == "agent_message_chunk":
             content = update.get("content") or {}
             text = content.get("text")

@@ -185,6 +185,21 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("HIDDEN_THOUGHT", (self.root / "log.jsonl").read_text())
         for transcript in (self.root / "archive").rglob("*.md"):
             self.assertNotIn("HIDDEN_THOUGHT", transcript.read_text(encoding="utf-8"))
+        self.scenario = "named_tool_event"
+        with patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn):
+            failed = await namespace["council_review"](str(artifact), config=str(path))
+        self.assertEqual("INCOMPLETE", failed["verdict"])
+        for review in failed["deliberators"].values():
+            self.assertIn("event=tool_call; tool=view; kind=read; status=in_progress",
+                          review["error"])
+            self.assertTrue(review["r1_schema_failed"])
+        row = json.loads((self.root / "log.jsonl").read_text().splitlines()[-1])
+        for review in row["deliberators"].values():
+            self.assertEqual(0, review["reprompts"])
+            self.assertIn("adapter raised: RuntimeError", review["schema_errors"])
+        self.assertNotIn("SECRET", json.dumps(row))
+        for transcript in (self.root / "archive" / failed["span_id"]).glob("*.md"):
+            self.assertNotIn("SECRET", transcript.read_text(encoding="utf-8"))
 
     async def test_protocol_errors_fail_closed_without_raw_remote_details(self):
         for scenario in (
@@ -199,6 +214,36 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
                     await self.adapter().invoke("text", [])
                 self.assertNotIn("SECRET", str(raised.exception))
                 self.assertNotIn("HIDDEN_THOUGHT", str(raised.exception))
+
+    async def test_tool_activity_errors_include_only_bounded_protocol_labels(self):
+        cases = (
+            ("named_tool_event", "event=tool_call; tool=view; kind=read; status=in_progress"),
+            ("tool_update_event", "event=tool_call_update; tool=powershell; kind=execute; status=completed"),
+            ("unknown_tool_event", "event=tool_call; tool=unknown; kind=unknown; status=unknown"),
+            ("thinking_tool_event", "event=tool_call; tool=unknown; kind=think; status=pending"),
+            ("tool_event", "event=tool_call; tool=unknown; kind=unknown; status=unknown"),
+        )
+        for scenario, labels in cases:
+            self.scenario = scenario
+            with self.subTest(scenario=scenario), \
+                 patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn):
+                with self.assertRaises(RuntimeError) as raised:
+                    await self.adapter().invoke("PRIVATE_PROMPT", [])
+                self.assertEqual(
+                    "copilot_acp reported tool activity; text-only review aborted "
+                    f"[{labels}]", str(raised.exception),
+                )
+                self.assertNotIn("SECRET", str(raised.exception))
+                self.assertNotIn("HIDDEN_THOUGHT", str(raised.exception))
+                self.assertNotIn("PRIVATE_PROMPT", str(raised.exception))
+        connection = _Connection()
+        for malformed in (None, [], {"secret": "SECRET"}):
+            with self.subTest(malformed=malformed), self.assertRaises(RuntimeError) as raised:
+                connection._update({"update": {
+                    "sessionUpdate": "tool_call_update",
+                    "name": malformed, "kind": malformed, "status": malformed,
+                }})
+            self.assertIn("tool=unknown; kind=unknown; status=unknown", str(raised.exception))
 
     async def test_startup_and_prompt_timeout_reap_child(self):
         for scenario, options in (

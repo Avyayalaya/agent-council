@@ -64,6 +64,11 @@ protocol, not prompt arguments or a private bridge. It is separate from Rob's
 open `copilot_cli` contribution in #3; no presets or implementation from that
 contribution are included here. The default runtime is unchanged.
 
+**Live text-only qualification is blocked:** a review reported native tool
+activity despite the configured filters. The adapter aborted that invocation,
+but this does not prove a native action had not begun. No-model health success
+does not resolve this blocker; see [the diagnostic limits](docs/copilot-acp.md#tool-activity-diagnostics).
+
 Copy the neutral `council.yaml.example` to `council.yaml` and replace only its
 `runtime` block:
 

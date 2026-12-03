@@ -14,6 +14,11 @@ Use Copilot CLI **1.0.74-0**; other versions fail pending requalification.
 This is an additive adapter, separate from the open `copilot_cli` contribution
 in [#3](https://github.com/Avyayalaya/agent-council/pull/3).
 
+**Live text-only qualification remains blocked.** One review invocation at
+candidate `29ffc586` reported tool activity despite the configured filters.
+The invocation was aborted; its tool identity and execution status were not
+retained. A no-model startup check cannot resolve that safety uncertainty.
+
 Authentication is inherited only through the supported token environment
 variables, in Copilot's normal precedence. Host settings (`COPILOT_GH_HOST`,
 `GH_HOST`) and existing proxy/certificate routing are retained. The adapter
@@ -50,7 +55,9 @@ No automatic inference probe is made.
   say `tool_inventory_observed: false`. No live tool inventory or OS-level
   sandbox guarantee is claimed. The preventative filter relies on the
   documented CLI contract; protocol guards cannot undo an already executed
-  operation. Fake subprocess tests exercise fail-closed handling.
+  operation. The live tool-activity observation below means the intended
+  no-tool combination is not qualified. Fake subprocess tests exercise
+  fail-closed handling, not native filter enforcement.
 - Startup (maximum 20 seconds), inference and direct-child cleanup are bounded.
   Timeout, cancellation, protocol errors or reported tool activity terminate
   and reap the owned child; there is no provider/runtime retry or text fallback.
@@ -78,6 +85,43 @@ no supported claim of zero native/provider persistence or zero network export:
 the selected provider necessarily receives the review input. Remote-session
 export and telemetry overrides are disabled/omitted, not all service telemetry.
 Use a different qualified route if these limits conflict with your requirements.
+
+## Tool-activity diagnostics
+
+The configured flags are still `--available-tools=view --excluded-tools=view`.
+Installed `copilot help permissions` says the former disables all other tools
+and the latter disables specified tools; these availability filters are distinct
+from permission approval rules. Copilot's ACP documentation says both filters
+apply to each new session. However, the observed assistant-text prefix
+`Info: Disabled tools: ...` omitted `view`, and one invocation emitted a native
+tool notification. This is a contradiction requiring investigation, not proof
+of flag precedence, an authoritative tool inventory or identification of the
+tool. No filter or permission guard is relaxed to work around it.
+
+Every `tool_call` and `tool_call_update` remains fatal, including `kind=think`.
+The runtime error now appends bounded labels, for example:
+
+```text
+[event=tool_call; tool=view; kind=read; status=in_progress]
+```
+
+`event` is the actual notification category. `tool` is the ACP `name` only when
+it exactly matches a small built-in identifier allowlist; absent, unrecognised
+or malformed names become `unknown`. A title is never treated as identity.
+`kind` and `status` retain only known ACP enum values, otherwise `unknown`;
+missing status is not inferred as pending. These are server-reported labels,
+not independent proof of execution or safety. No call ID, title, arguments,
+results, locations, arbitrary metadata or thought content is added to the
+error. Existing per-reviewer `error`/`r2_error` and log fields carry the error,
+so no new public verdict fields or raw-event archive are required.
+
+For historical failures, `r1_schema_failed=true` means R1 was unusable, not
+necessarily that a response failed JSON validation. The fan-out sets it when
+an adapter raises before returning text as well. Inspect `error`, log
+`schema_errors` and `reprompts` together: `adapter raised: RuntimeError` with
+zero reprompts describes a runtime abort, not a schema retry. A valid R2 never
+repairs an invalid R1 for quorum; the other three valid R1s met quorum in the
+observed run. Neither a quorum nor a final HOLD makes that transport qualified.
 
 ## Live-process provenance
 

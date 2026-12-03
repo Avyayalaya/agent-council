@@ -28,10 +28,10 @@ def send(payload):
     print(json.dumps({"jsonrpc": "2.0", **payload}), flush=True)
 
 
-def update(kind, **fields):
+def update(session_update, **fields):
     send({"method": "session/update", "params": {
         "sessionId": "wrong" if scenario == "wrong_session" else session,
-        "update": {"sessionUpdate": kind, **fields},
+        "update": {"sessionUpdate": session_update, **fields},
     }})
 
 
@@ -91,6 +91,18 @@ for line in sys.stdin:
             continue
         if scenario == "tool_event":
             update("tool_call", title="SECRET")
+        elif scenario == "named_tool_event":
+            update("tool_call", name="view", kind="read", status="in_progress",
+                   title="SECRET", rawInput={"path": "SECRET"}, rawOutput="SECRET")
+        elif scenario == "tool_update_event":
+            update("tool_call_update", name="powershell", kind="execute", status="completed",
+                   title="SECRET", content=[{"text": "HIDDEN_THOUGHT"}])
+        elif scenario == "unknown_tool_event":
+            update("tool_call", name="SECRET", kind="SECRET", status="SECRET",
+                   title="view", rawInput={"name": "view"})
+        elif scenario == "thinking_tool_event":
+            update("tool_call", name="SECRET", kind="think", status="pending",
+                   rawInput="HIDDEN_THOUGHT")
         elif scenario == "mode_change":
             update("current_mode_update", currentModeId="https://example.test#autopilot")
         elif scenario == "model_change":
