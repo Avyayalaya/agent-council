@@ -116,6 +116,13 @@ MCP `council_task_review` performs only one review, with unassessed completion
 checks and no producer. Its public report separates required/optional/preserve,
 model dissent and deterministic participation facts. See
 [task workflow and storage](docs/task-workflow.md).
+New task review views separate base code policy outcome/reason, submitted model
+recommendation/explanation and final code-enforced verdict; old records are not
+backfilled. [Operator auditing](docs/auditing-output.md) checks objections,
+proposed repairs and strengths against the captured version and supplied
+context, keeping the original verdict and a separate host assessment visible.
+The bundled review command uses this guidance without adding a Council round,
+provider or edit/publication authority.
 
 Default quorum is **three schema-valid R1 reviews**, not all four. Valid R2 takes precedence; failed or disabled R2 falls back to valid R1. Valid R2 cannot rescue an invalid R1 for quorum. Invalid payloads remain in the archive but do not become approvals. The returned `error` reports R1 failure; `r2_error` reports R2 failure without disqualifying valid R1.
 

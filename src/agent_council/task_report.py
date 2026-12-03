@@ -6,10 +6,10 @@ import json
 import re
 from typing import Any
 
-from agent_council.verdict import Verdict
+from agent_council.verdict import Verdict, VerdictPolicy
 
 
-def review_result(verdict: Verdict, minimum: int) -> dict[str, Any]:
+def review_result(verdict: Verdict, minimum: int, policy: VerdictPolicy) -> dict[str, Any]:
     """Keep actual participation separate from synthesis, including typed R2 data."""
     data = verdict.to_dict()
     participants = {}
@@ -39,6 +39,9 @@ def review_result(verdict: Verdict, minimum: int) -> dict[str, Any]:
         "quorum_met": count >= minimum, "reviewers": participants,
     }
     data["model_recommendation"] = (verdict.adjudicator_raw or {}).get("verdict")
+    data["model_reasoning"] = (verdict.adjudicator_raw or {}).get("reasoning")
+    policy_verdict, policy_reason = policy.apply(verdict.deliberators, min_deliberators=minimum)
+    data["base_policy"] = {"verdict": policy_verdict, "reasoning": policy_reason}
     data["dissent_summary"] = (verdict.adjudicator_raw or {}).get("dissent_summary") or ""
     return data
 
@@ -131,12 +134,25 @@ def render_task_report(record: dict[str, Any]) -> str:
                 f"schema-failure flags {facts['r1_schema_failed']}/{facts['r2_schema_failed']}."
             )
         lines += ["", "A valid R2 never repairs invalid R1 for quorum. Failure flags are not exclusive error categories."]
-    lines += ["", "## Council reasoning (synthesis and enforcement commentary, not completion evidence)"]
+    lines += ["", "## Base code policy (before synthesis merge and final failure enforcement)"]
+    policy = review.get("base_policy")
+    if policy is None:
+        lines.append("Not recorded; not recomputed from an old saved record.")
+    else:
+        lines += [
+            f"Base policy outcome: **{_literal(policy['verdict'])}**.",
+            _literal(policy["reasoning"]),
+        ]
+    lines += ["", "## Model explanation (submitted synthesis, not policy computation or completion evidence)"]
     lines += [
         f"Model recommendation: {_literal(review.get('model_recommendation') or 'not available')}.",
         "",
     ]
+    lines.append(_literal(review.get("model_reasoning") or "Not recorded; no model explanation inferred."))
+    lines += ["", "## Final code-enforced verdict and explanation"]
+    lines.append(f"Final Council verdict: **{_literal(review.get('verdict') or 'not available')}**.")
     lines.append(_literal(review.get("reasoning") or "No completed synthesis."))
+    lines.append("The final explanation may include model prose; the base policy computation is reported separately above.")
     lines += ["", "## Model dissent summary (submitted assessment, not independently verified facts)"]
     lines.append(_literal(review.get("dissent_summary") or "Not supplied; this does not establish consensus."))
     lines += ["", "## Reviewer R2 changes (submitted assessments, not independently verified facts)"]

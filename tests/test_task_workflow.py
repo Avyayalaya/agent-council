@@ -356,6 +356,63 @@ class TaskWorkflowTest(unittest.IsolatedAsyncioTestCase):
         result["artifact_versions"][0]["review"]["dissent_summary"] = ""
         self.assertIn("Not supplied; this does not establish consensus.", render_task_report(result))
 
+    async def test_base_ship_is_separate_from_stricter_model_and_wrong_policy_prose(self):
+        invoke = self.runtime.invoke
+        wrong_reason = "Policy otherwise-REVISE applies. <b>A model cannot be stricter.</b>"
+        async def stricter_model(prompt, context, model=None):
+            payload = json.loads(await invoke(prompt, context, model))
+            if prompt.startswith("ROLE:adjudicator"):
+                payload.update(verdict="REVISE", reasoning=wrong_reason, revision_brief="A submitted concern.")
+            return json.dumps(payload)
+        self.runtime.invoke = stricter_model
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        self.assertEqual("SHIP", review["base_policy"]["verdict"])
+        self.assertIn("No participating deliberator blocked", review["base_policy"]["reasoning"])
+        self.assertEqual("REVISE", review["model_recommendation"])
+        self.assertEqual("REVISE", review["verdict"])
+        self.assertEqual(wrong_reason, review["model_reasoning"])
+        self.assertEqual(result, self.persisted())
+        report = render_task_report(result)
+        self.assertIn("Base policy outcome: **SHIP**", report)
+        self.assertIn("Final Council verdict: **REVISE**", report)
+        self.assertIn("&lt;b&gt;A model cannot be stricter.&lt;/b&gt;", report)
+        self.assertIn("not policy computation", report)
+        self.assertFalse(self.producer_calls)
+
+    async def test_base_policy_uses_configured_threshold_and_preserves_hold_softening(self):
+        # One fixture blocker reaches this configured HOLD threshold.
+        self.council.policy.config = {"hold_block_count": 1}
+        self.artifact.write_text(FIXTURE["flawed"])
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        self.assertEqual("HOLD", review["base_policy"]["verdict"])
+        self.assertIn("1 blocking signals", review["base_policy"]["reasoning"])
+        self.assertEqual("REVISE", review["model_recommendation"])
+        self.assertEqual("REVISE", review["verdict"])
+        report = render_task_report(result)
+        self.assertIn("Base policy outcome: **HOLD**", report)
+        self.assertIn("Final Council verdict: **REVISE**", report)
+
+    async def test_base_ship_does_not_hide_synthesis_failure_or_backfill_old_records(self):
+        self.runtime.fail_roles = {"adjudicator"}
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        self.assertEqual("SHIP", review["base_policy"]["verdict"])
+        self.assertIsNone(review["model_recommendation"])
+        self.assertIsNone(review["model_reasoning"])
+        self.assertEqual("INCOMPLETE", review["verdict"])
+        report = render_task_report(result)
+        self.assertIn("Base policy outcome: **SHIP**", report)
+        self.assertIn("Final Council verdict: **INCOMPLETE**", report)
+        for key in ("base_policy", "model_reasoning"):
+            del review[key]
+        before = json.dumps(result, sort_keys=True)
+        report = render_task_report(result)
+        self.assertIn("Not recorded; not recomputed from an old saved record.", report)
+        self.assertIn("Not recorded; no model explanation inferred.", report)
+        self.assertEqual(before, json.dumps(result, sort_keys=True))
+
     async def test_changed_text_without_changed_assessment_stops_after_recheck(self):
         self.artifact.write_text(FIXTURE["flawed"])
         async def unrelated_change(request):
@@ -412,6 +469,10 @@ class TaskWorkflowTest(unittest.IsolatedAsyncioTestCase):
         facts = result["artifact_versions"][0]["review"]["participation"]
         self.assertEqual(2, facts["valid_r1_count"])
         self.assertFalse(facts["quorum_met"])
+        review = result["artifact_versions"][0]["review"]
+        self.assertEqual("INCOMPLETE", review["base_policy"]["verdict"])
+        self.assertEqual("SHIP", review["model_recommendation"])
+        self.assertEqual("INCOMPLETE", review["verdict"])
 
     async def test_valid_r2_never_rescues_failed_r1_in_readable_report(self):
         original_invoke = self.runtime.invoke

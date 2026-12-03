@@ -209,6 +209,17 @@ separately. Missing source detail is not invented.
 The saved model dissent summary is rendered separately with literal escaping.
 An absent summary is labelled not supplied, not proof of consensus.
 
+New review views record `base_policy` (the configured `VerdictPolicy.apply`
+outcome/reason), `model_recommendation` and intact `model_reasoning` separately
+from final code-enforced `verdict` and `reasoning`. Base policy is before
+synthesis merge/final failure enforcement: it can be SHIP while the final result
+is stricter REVISE or failed INCOMPLETE. The existing permitted non-irreducible
+HOLD-to-REVISE exception is unchanged. Final reasoning may include model prose;
+it is not the base computation. Old saved records without these fields render
+them as not recorded, without reconstruction. See
+[auditing Council output](auditing-output.html) for the separate host assessment
+of objections, suggested repairs and strengths; no additional review round is added.
+
 Declared adapter/model and a config hash identify the selected profile, not
 provider-reported model/effort/usage. Those per-invocation observations are
 unavailable here. Artifact-type prior verdicts still reach core synthesis under

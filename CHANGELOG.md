@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Task review views/reports separate the configured base policy computation,
+  submitted model recommendation/explanation and final enforced verdict.
+  Existing saved records are not backfilled; core decision behavior is unchanged.
+- Public operator-audit guidance, used by the bundled review command's final
+  handoff, checks objections, repairs and strengths against captured context.
+  Original verdict and host assessment remain separate; no extra inference,
+  source retrieval or editing authority is added.
+
 ### Planned for 0.2.0
 
 - Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals

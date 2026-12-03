@@ -136,6 +136,12 @@ requirements and editing authority remain separate; this engineering candidate
 is not an internal-host migration or cohort-quality qualification. See
 [task records and bounded handoffs](docs/task-workflow.md).
 
+Before acting on returned advice, [audit the Council output](docs/auditing-output.md):
+keep its original verdict visible and assess objections, repairs and strengths
+against the captured artifact and supplied context. New task reports separate
+base code policy, model explanation and final verdict; this host audit adds no
+default round, editing permission or quality guarantee.
+
 ### GitHub Copilot CLI, Cursor, Cline, OpenCode (via APM Skills)
 
 Plugin release `v0.1.1` introduced the standalone Skills under [`skills/`](skills/), so any APM-compatible harness gets the methodology inline — no Python CLI required for single-perspective review. Plugin releases and the Python package are versioned independently; the Python package remains at `0.1.0`. See the [CHANGELOG](CHANGELOG.md) for plugin release history.

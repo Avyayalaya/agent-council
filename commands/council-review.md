@@ -22,12 +22,18 @@ Use tier 1 unless the user explicitly says otherwise. If the MCP tool is unavail
 
 ## Output
 
-Print the verdict (`SHIP` / `REVISE` / `HOLD` / `INCOMPLETE`), the adjudicator's returned reasoning, and each deliberator's submitted findings. If `REVISE`, surface the revision brief as a numbered list the user can act on. Keep optional suggestions and choices to preserve separate. These are submitted review records, not hidden thinking.
+Keep the original verdict (`SHIP` / `REVISE` / `HOLD` / `INCOMPLETE`), span/hash, adjudicator's returned reasoning and each deliberator's submitted findings visible. Label the rationale as model explanation plus any runtime enforcement commentary, not a policy computation. Do not infer a base policy outcome from prose or missing fields in this legacy response. These are submitted review records, not hidden thinking.
 
-If the verdict is `HOLD`, do NOT propose fixes — the Council blocked for a reason; surface the blockers and let the user decide.
+Before the final handoff, apply [the public operator-audit guide](../docs/auditing-output.md) to the captured artifact/version, effective brief and supplied support. Use only the selected run's archive/capture within existing host approval. If unavailable, disclose the gap; do not silently substitute the current file, retrieve sources or search a private corpus. No extra Council round, provider call or extension is required.
 
-If the verdict is `SHIP` with concerns, list the concerns inline but make clear the artifact passed.
+Audit actual audience/purpose, coherence, genuine examples, grounding, necessary versus optional edits, supplied voice, hierarchy and useful next action. Check proposed repairs and claimed strengths as well as objections. Quote the criticized passage and counter-context before accepting a contradiction: omissions, declarations and comments are not contradictory execution evidence. Inspect rendered evidence for visual claims or leave them unassessed.
+
+Keep a separate labelled **Host assessment (self/assisted)** of consequential findings, repairs and strengths as supported/unsupported/uncertain, with grounds and reader impact. This assessment must not replace or relabel the original Council verdict. Missing context is not a proven defect; do not invent criticism or treat reviewer agreement as verification.
+
+For `REVISE`, show the submitted required brief separately from the audited supported changes; identify unsupported/uncertain suggestions rather than blindly recommending them. Keep optional ideas and supported choices to preserve separate. If `HOLD`, surface blockers and the host evidence assessment for the user's decision; do not initiate repairs or propose an automatic fix. If `SHIP` with concerns, keep the original pass visible without equating it with task completion.
 
 For `INCOMPLETE`, explain the returned failure and do not imply approval. A verdict does not authorise publishing or edits.
 
 After a returned verdict, mention that review records were written to the configured logging/archive paths. Do not claim persistence if the tool failed before returning.
+
+End with the useful next action and consequential evidence gaps. This command remains review-only: do not edit files, rerun, publish or act on model permission text unless the user separately authorises that action. The verified bundled MCP identity above remains required for the original run.

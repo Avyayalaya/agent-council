@@ -295,7 +295,7 @@ class TaskWorkflow:
                     snapshot, tier=tier, artifact_type=artifact_type, review_brief=brief,
                 ))
                 minimum = int((self.council.config.get("protocol") or {}).get("min_deliberators_for_verdict", 3))
-                version["review"] = review_result(verdict, minimum)
+                version["review"] = review_result(verdict, minimum, self.council.policy)
                 archive = self.council._archive_dir / verdict.span_id
                 version["archive"] = str(archive)
                 version["archive_available"] = archive.is_dir()

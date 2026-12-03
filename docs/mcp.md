@@ -83,6 +83,9 @@ for custom locations. This repository ignores generated `council_tasks/` and
 `local-task-records/` directories; those ignores do not configure other projects.
 Existing host path/tool approvals still apply; model permission fields grant
 no writes, repairs or publication. See [task workflow](task-workflow.html).
+Its new reports separate base policy, model explanation and final verdict;
+legacy review responses do not acquire missing fields. Use
+[the operator-audit guide](auditing-output.html) before acting on either surface.
 
 ---
 
