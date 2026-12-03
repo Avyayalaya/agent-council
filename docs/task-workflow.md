@@ -101,7 +101,9 @@ decision; a model writing the same string cannot establish it. Its exact target
 and explicit one/two-cycle allowance must match. A task's optional
 `permission_scope` is only a declared reference and must match that host object.
 
-Only an actionable REVISE can reach the producer. `RepairRequest` contains the
+Only REVISE with a nonempty repair brief supplied by accepted synthesis can
+reach the producer. A generated missing-brief limitation is not a repair
+instruction: it stops at `needs_decision`. `RepairRequest` contains the
 same task/context, captured text/hash, required repair brief, cycle and authority
 reference, not the optional suggestion list. Findings remain data and are never
 executed. The callback returns a proposed full text. The wrapper preserves it
@@ -117,8 +119,9 @@ producer rewrite; existing per-response schema retry rules remain unchanged.
 
 Stops are explicit: `complete`, `requirements_unmet`, `awaiting_authority`,
 `needs_decision`, `incomplete`, `stale`, `cancelled`, `budget_exhausted`,
-`repair_limit`, or `no_progress`. Identical/repeated/whitespace-only proposals
-stop without a second review. A recheck with unchanged essential status and
+`repair_limit`, or `no_progress`. Exact-byte identical/repeated proposals
+stop without a second review. Formatting changes, including paragraph breaks,
+are rechecked rather than presumed meaningless. A recheck with unchanged essential status and
 required brief also stops. These are conservative deterministic nonprogress
 signals, not a semantic proof of usefulness.
 
@@ -163,6 +166,10 @@ become a user requirement. These original MIT-licensed summaries claim no extern
 endorsement. They never supply factual evidence. Explicit task constraints and
 the effective brief take precedence; the wrapper appends task context to the
 explicit brief (or config fallback), without discarding role context.
+An explicit empty `review_brief=""` suppresses the configured fallback while
+retaining appended task context; invalid types and non-UTF-8 text are rejected
+before reviewer calls. This empty-override behavior belongs to the task wrapper;
+it does not change validation in the legacy review entry points.
 
 ## Durable versions and the public report
 
@@ -193,6 +200,8 @@ R1 quorum, R2 participation/fallback and failures; and keeps typed R2
 concessions/escalations as structured JSON rather than Python-dict strings.
 If the latest proposal was not reviewed, the last reviewed version is named
 separately. Missing source detail is not invented.
+The saved model dissent summary is rendered separately with literal escaping.
+An absent summary is labelled not supplied, not proof of consensus.
 
 Declared adapter/model and a config hash identify the selected profile, not
 provider-reported model/effort/usage. Those per-invocation observations are

@@ -250,7 +250,9 @@ class TaskWorkflow:
         try:
             base_brief = self.council.config.get("review_brief") if review_brief is None else review_brief
             if base_brief is not None:
-                _text(base_brief, "review_brief")
+                if not isinstance(base_brief, str):
+                    raise ValueError("review_brief must be UTF-8-encodable text")
+                base_brief.encode("utf-8")
             brief = (
                 (base_brief + "\n\n" if base_brief is not None else "")
                 + "Task context (declared requirements/support, not tool authority):\n"
@@ -281,10 +283,9 @@ class TaskWorkflow:
                 record["artifact_versions"].append(version)
                 persist()
                 checkpoint()
-                normalised = " ".join(text.split())
-                if normalised in seen:
-                    raise _Stop("no_progress", "Producer returned identical, repeated or whitespace-only changed content")
-                seen.add(normalised)
+                if version["bytes_sha256"] in seen:
+                    raise _Stop("no_progress", "Producer returned identical or repeated content")
+                seen.add(version["bytes_sha256"])
                 if len([a for a in record["attempts"] if a["kind"] == "review"]) >= budget.max_reviews:
                     raise _Stop("budget_exhausted", "Review budget exhausted")
                 current_attempt = {"kind": "review", "version_id": version_id, "state": "started"}
@@ -343,11 +344,12 @@ class TaskWorkflow:
                         raise _Stop("requirements_unmet", "SHIP does not complete missing, unassessed or unmet essential criteria")
                     record.update(state="complete", complete=True, reason="SHIP and all explicit essential criteria met within host-observed scope")
                     break
-                if verdict.verdict != "REVISE" or not (verdict.revision_brief or "").strip():
+                repair_brief = (verdict.adjudicator_raw or {}).get("revision_brief")
+                if verdict.verdict != "REVISE" or not isinstance(repair_brief, str) or not repair_brief.strip():
                     raise _Stop("needs_decision", "No actionable REVISE; producer repair is not implied")
                 progress = (
                     tuple((r.id, checks[r.id]["status"]) for r in essential),
-                    verdict.revision_brief,
+                    repair_brief,
                 )
                 if repairs and progress == previous_progress:
                     raise _Stop("no_progress", "Recheck found unchanged criteria status and required repair brief")
@@ -371,7 +373,7 @@ class TaskWorkflow:
                 record["attempts"].append(current_attempt)
                 persist()
                 repair = RepairRequest(
-                    task, version_id, sha, text, verdict.revision_brief,
+                    task, version_id, sha, text, repair_brief,
                     self.authority.reference, repairs + 1,
                 )
                 revised = await bounded(lambda: self.producer(repair))

@@ -137,6 +137,8 @@ def render_task_report(record: dict[str, Any]) -> str:
         "",
     ]
     lines.append(_literal(review.get("reasoning") or "No completed synthesis."))
+    lines += ["", "## Model dissent summary (submitted assessment, not independently verified facts)"]
+    lines.append(_literal(review.get("dissent_summary") or "Not supplied; this does not establish consensus."))
     lines += ["", "## Reviewer R2 changes (submitted assessments, not independently verified facts)"]
     changes = 0
     for role, result in review.get("deliberators", {}).items():
