@@ -77,6 +77,34 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeError, "1.0.119.*unsupported"):
                 await self.adapter().preflight()
 
+    async def test_timeout_identifies_safe_phase_and_elapsed_without_provider_text(self):
+        for method, phase in (
+            ("initialize", "initialize"),
+            ("session/new", "session_new"),
+            ("tools/list", "tools_list"),
+            ("session/prompt", "prompt"),
+        ):
+            async def fail_at(connection, called, params, **kwargs):
+                if called == method:
+                    raise asyncio.TimeoutError
+                return {
+                    "protocolVersion": 1, "agentInfo": {"version": "1.0.119"},
+                    "sessionId": "fake-session", "models": {"currentModelId": "chosen-model"},
+                    "tools": [],
+                }
+            with self.subTest(method=method), \
+                 patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn), \
+                 patch.object(_Connection, "rpc", fail_at):
+                with self.assertRaises(asyncio.TimeoutError) as raised:
+                    await self.adapter().invoke("PRIVATE_TEXT", [])
+                message = str(raised.exception)
+                self.assertIn(f"phase={phase};", message)
+                self.assertRegex(message, r"elapsed_seconds=[0-9]+\.[0-9]{3};")
+                self.assertIn("startup_limit_seconds=4", message)
+                self.assertIn("invoke_limit_seconds=4", message)
+                self.assertNotIn("PRIVATE_TEXT", message)
+                self.assertNotIn("SECRET", message)
+
     async def test_exact_native_notice_is_accepted_before_initialize_response(self):
         self.scenario = "notice_early"
         with patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn):
@@ -273,10 +301,15 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
             async def prompted():
                 while not (self.root / "fake_acp_hang.prompted").exists():
                     await asyncio.sleep(0.01)
-            await asyncio.wait_for(prompted(), 3)
-            task.cancel()
-            with self.assertRaises(asyncio.CancelledError):
-                await task
+            try:
+                await asyncio.wait_for(prompted(), 3)
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+            finally:
+                if not task.done():
+                    task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
 
     async def test_missing_auth_or_custom_provider_fails_without_launch(self):
         for environment in ({}, {"GH_TOKEN": "fake", "COPILOT_PROVIDER_BASE_URL": "not-used"}):

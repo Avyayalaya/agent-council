@@ -175,6 +175,14 @@ class CopilotACPAdapter(RuntimeAdapter):
                     if remaining <= 0:
                         raise asyncio.TimeoutError
                     result = await asyncio.wait_for(connection.prompt(text), remaining)
+            except asyncio.TimeoutError:
+                elapsed = asyncio.get_running_loop().time() - started
+                raise asyncio.TimeoutError(
+                    "copilot_acp deadline exceeded "
+                    f"[phase={connection.phase}; elapsed_seconds={elapsed:.3f}; "
+                    f"startup_limit_seconds={self.startup_timeout:g}; "
+                    f"invoke_limit_seconds={self.timeout_seconds:g}]"
+                ) from None
             finally:
                 await connection.close()
             if connection.stderr_seen:
@@ -195,6 +203,7 @@ class _Connection:
         self.output_bytes = 0
         self.stderr_seen = False
         self.extraction_notices = 0
+        self.phase = "process_start"
 
     async def _drain_stderr(self) -> None:
         # Never retain raw diagnostics: they can contain credentials or thoughts.
@@ -228,6 +237,7 @@ class _Connection:
         except OSError as error:
             raise RuntimeError("copilot_acp could not start the configured executable") from error
         self.stderr_task = asyncio.create_task(self._drain_stderr())
+        self.phase = "initialize"
         init = await self.rpc("initialize", {
             "protocolVersion": 1,
             "clientCapabilities": {
@@ -240,6 +250,7 @@ class _Connection:
         self.version = info.get("version")
         if init.get("protocolVersion") != 1 or self.version != _QUALIFIED_VERSION:
             raise RuntimeError("copilot_acp requires ACP v1 and qualified CLI 1.0.119; older/unqualified versions are unsupported")
+        self.phase = "session_new"
         session = await self.rpc("session/new", {"cwd": str(cwd), "mcpServers": []})
         self.session_id = session.get("sessionId")
         if not isinstance(self.session_id, str) or not self.session_id:
@@ -250,12 +261,14 @@ class _Connection:
         self._check_options(session.get("configOptions", []))
         # Standard ACP has no tools/list. Do not send a slash command that could
         # fall through to inference on another version.
+        self.phase = "tools_list"
         response = await self.rpc("tools/list", {"sessionId": self.session_id}, allow_missing=True)
         if response is not None and response.get("tools") != []:
             raise RuntimeError("copilot_acp tool inventory was nonempty or unrecognised")
         self.inventory_observed = response is not None
         if self.stderr_seen:
             raise RuntimeError("copilot_acp emitted startup diagnostics; safety configuration needs inspection")
+        self.phase = "ready"
 
     def _check_options(self, options: list) -> None:
         for option in options:
@@ -348,6 +361,7 @@ class _Connection:
         # In particular, agent_thought_chunk is neither collected nor persisted.
 
     async def prompt(self, text: str) -> str:
+        self.phase = "prompt"
         self.messages = []
         self.output_bytes = 0
         result = await self.rpc("session/prompt", {
@@ -379,4 +393,4 @@ class _Connection:
         except (asyncio.TimeoutError, OSError) as error:
             if self.stderr_task is not None:
                 self.stderr_task.cancel()
-            raise RuntimeError("copilot_acp child cleanup failed; inspect the owned child process") from error
+            raise RuntimeError("copilot_acp child cleanup failed [phase=cleanup]; inspect the owned child process") from error

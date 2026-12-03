@@ -79,6 +79,26 @@ No automatic inference probe is made.
   Cleanup failure is explicit. No arbitrary child-created process tree is
   certified by this implementation.
 
+Timeouts retain `TimeoutError` but include only bounded phase/elapsed/limit
+metadata, for example `phase=session_new; elapsed_seconds=20.012`.
+Phases distinguish process creation, initialize/version response, session
+creation, tools-list inspection and prompting; cleanup failures identify
+`phase=cleanup`. The startup deadline (default/max 20 seconds) includes all
+startup RPCs, even if the configured whole-invocation budget is 600 seconds.
+The invocation budget includes startup, leaving only its remainder for the
+prompt. Direct-child cleanup separately permits up to five seconds plus a
+one-second stderr drain. Preparation (path resolution, temporary directories
+and settings writes) is synchronous and precedes the measured startup budget;
+it does not run a separate `--version` subprocess. Version is checked from
+the asynchronous ACP initialize response.
+
+Historical empty `TimeoutError` messages cannot identify their phase after
+the fact. In a subsequent 1.0.119 cohort one case completed all nine slots;
+another had four R1 timeouts while R2 and synthesis returned. This is a
+reliability blocker, not proof of a 600-second inference timeout or of an
+event-loop stall. The diagnostic change neither increases limits nor retries
+failed invocations. No new provider probe is implied.
+
 The pinned native launcher can emit `Package extraction took 6368ms` on
 **stderr before ACP initialization**; this is a package-unpacking timing line,
 not an ACP event or a tool-filter/authentication notice. One complete ASCII
