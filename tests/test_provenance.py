@@ -60,11 +60,20 @@ class ProvenanceTest(unittest.TestCase):
         self.assertEqual(sys.executable, first["process"]["interpreter"])
         self.assertTrue(first["module_files_unchanged"])
         self.assertTrue(first["loaded_function_code_unchanged"])
+        self.assertTrue(second["loaded_function_code_unchanged"])
         self.assertEqual(hashlib.sha256(self.path.read_bytes()).hexdigest(),
                          first["selected_configuration"]["sha256"])
         self.assertEqual(5, len(first["selected_configuration"]["prompts"]))
         self.assertNotIn("SECRET", json.dumps(first))
         self.assertNotIn(str(self.path), json.dumps(first))
+
+    def test_active_frame_references_do_not_change_loaded_fingerprints(self):
+        describe = ProcessProvenance.describe
+        code = describe.__code__
+        for _ in range(3):
+            receipt = describe(self.provenance, self.path)
+            self.assertTrue(receipt["loaded_function_code_unchanged"])
+        self.assertIs(code, describe.__code__)
 
     def test_changed_disk_is_not_presented_as_changed_loaded_code(self):
         self.module_path.write_text("def identity():\n    return 'changed on disk'\n")

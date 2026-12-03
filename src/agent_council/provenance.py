@@ -32,7 +32,8 @@ def _code_hash(module: types.ModuleType) -> str:
                 member = member.__func__
             if isinstance(member, types.FunctionType) and member.__module__ == module.__name__:
                 digest.update(key.encode("utf-8"))
-                digest.update(marshal.dumps(member.__code__))
+                # Reference-sharing flags depend on live reference counts.
+                digest.update(marshal.dumps(member.__code__, 2))
     return digest.hexdigest()
 
 
