@@ -138,7 +138,7 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
     async def test_startup_and_prompt_timeout_reap_child(self):
         for scenario, options in (
             ("startup_hang", {"startup_timeout_seconds": 0.1}),
-            ("hang", {"timeout_seconds": 1}),
+            ("hang", {"timeout_seconds": 5}),
         ):
             self.scenario = scenario
             with self.subTest(scenario=scenario), \
