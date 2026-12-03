@@ -208,7 +208,13 @@ provider-reported model/effort/usage. Those per-invocation observations are
 unavailable here. Artifact-type prior verdicts still reach core synthesis under
 its existing rules, but are **not** task history or completion evidence.
 Records/archives retain selected text/context locally; choose storage consistent
-with your privacy requirements. No automatic publication is implemented.
+with your privacy requirements. Task records contain raw artifact versions and
+supplied evidence: use private storage outside version control, or explicitly
+ignore custom locations in the consuming project. This repository ignores
+generated directories named `council_tasks/` and `local-task-records/`; these
+rules do not configure other projects, protect already tracked files or secure
+the storage itself. Existing paths are not relocated.
+No automatic publication is implemented.
 
 ## Offline contract proof
 

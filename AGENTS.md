@@ -24,7 +24,7 @@ This file declares the Council to other AI systems and orchestrators. Three laye
 - It is not a writing tool. It does not produce artifacts; it gates them.
 - It has four reviewer roles and a separate synthesis role. Runtime validation checks common output fields, not every role-specific finding or prompt-level context requirement.
 - It does not browse or retrieve sources. Evidence review assesses supplied support and identifies gaps; a cited URL alone is not verified source content.
-- It is not continuous debate or an automatic edit/review loop. The default runs two review rounds plus synthesis; `rounds: 1` skips R2.
+- Core Council is not continuous debate or an automatic edit/review loop. The default runs two review rounds plus synthesis; `rounds: 1` skips R2. The opt-in `TaskWorkflow` can hand off at most two host-authorised producer repairs and recheck captured versions; it never applies edits or publishes.
 - It is not a replacement for the operator's own review. It is the gate before the operator's review, not after.
 
 **When to invoke:**
@@ -106,6 +106,17 @@ These are verdict/handled CLI statuses, not a guarantee that every setup or prog
 
 ### Completion and stopping contract
 
+These are core review rules. The opt-in Python `TaskWorkflow` adds durable
+task/requirement/version/check records without changing them. SHIP cannot alone
+complete unassessed or unmet essential requirements. Repair requires host-owned
+callbacks and scoped authority, plus an actual synthesis-supplied repair brief;
+findings and model permission fields grant no authority. The wrapper preserves
+originals and proposals, with no automatic application or publication.
+MCP `council_task_review` performs only one review, with unassessed completion
+checks and no producer. Its public report separates required/optional/preserve,
+model dissent and deterministic participation facts. See
+[task workflow and storage](docs/task-workflow.md).
+
 Default quorum is **three schema-valid R1 reviews**, not all four. Valid R2 takes precedence; failed or disabled R2 falls back to valid R1. Valid R2 cannot rescue an invalid R1 for quorum. Invalid payloads remain in the archive but do not become approvals. The returned `error` reports R1 failure; `r2_error` reports R2 failure without disqualifying valid R1.
 
 Each malformed response gets one schema reprompt. Runtime failures get no additional retries. Initial synthesis timeout/runtime failure, retry runtime failure, or exhausted synthesis schema validation yields persisted INCOMPLETE with `adjudicator_error` and available transcripts. Setup, unexpected programming and log-write failures are not silently converted to success; archive-write errors retain the existing stderr warning behavior.
@@ -159,7 +170,7 @@ Reviewers can additionally return `findings`, a list of objects with nonempty st
 
 `optional_suggestions` is also an optional list of nonempty strings in reviewer/synthesis output. The final list is returned and logged separately from the required `revision_brief` and preserved `strengths`. It does not affect code-enforced policy. Exact duplicate final suggestions/strengths are removed, with raw synthesis retained; semantic grouping and faithful replacement wording remain model responsibilities, not enforced guarantees.
 
-`r2_findings` is null if R2 supplied no finding list or did not succeed, and `[]` if an empty list was explicitly supplied. This distinguishes omitted legacy detail from withdrawal of all remaining findings. No automatic resolution or selective follow-up loop is added.
+`r2_findings` is null if R2 supplied no finding list or did not succeed, and `[]` if an empty list was explicitly supplied. This distinguishes omitted legacy detail from withdrawal of all remaining findings. Core Council adds no automatic resolution or selective follow-up loop; the separate opt-in task wrapper bounds whole-artifact producer repair/review cycles as described above.
 
 `Council.run(..., review_brief="...")` accepts an optional per-run purpose, audience, constraints and supplied support. CLI `review --brief-file=<UTF-8 path>` and MCP `council_review(review_brief=...)` expose the same input. A per-run brief replaces optional config `review_brief`; omitted/None uses that default, absent/null preserves no brief. The effective brief reaches every round and is archived/hashed. Configured role-specific context still reaches its reviewers. The bundled config supplies a labelled neutral default with no personal templates; personal voice/goals remain optional and unassessed when absent.
 
@@ -201,7 +212,7 @@ Prompts require faithful quotation/scope and distinguish author-reported, docume
 | Adapter | When to use | Health check | Notes |
 |---------|-------------|--------------|-------|
 | `claude_cli` | Reviews using Anthropic's CLI | CLI version check | Provider authentication required |
-| `copilot_acp` | Text-only configured Copilot ACP v1 subprocess | No-model initialize/session check | Qualified CLI 1.0.74-0; inherited-token auth only; see docs/copilot-acp.md for isolation/retention limits |
+| `copilot_acp` | Configured Copilot ACP v1 subprocess with text-only controls | No-model initialize/session check | Exact CLI 1.0.119 profile; inherited-token auth only; live qualification remains blocked. See [runtime controls and limits](docs/copilot-acp.md). |
 | `lmstudio` | Local model server | See adapter health check | OpenAI-compatible HTTP, not a CLI invocation |
 | `ollama` | Local model runtime | See adapter health check | Requires Ollama and an available model |
 | `mock_cli` | Tests, demos, offline development | Always True | Deterministic canned output |
@@ -211,7 +222,16 @@ For a configured adapter, subclass `RuntimeAdapter`, implement `invoke(prompt, c
 
 Claude/Ollama subprocess adapters report expected launch errors as runtime failures and terminate/drain the direct child on timeout or cancellation, with up to five seconds of cleanup and an explicit warning if it fails. `RuntimeAdapter.run_subprocess` supports stdin or closed-stdin invocation and rejects oversized Windows command lines without truncating input. It does not restrict tool permissions inside a provider CLI. Claude's explicit per-call model override takes precedence over model flags; omission preserves configured selection. Invalid timeout values fail before subprocess creation.
 
-`copilot_acp` uses full UTF-8 ACP stdin, fixed no-tool filters, disposable CLI/home/workspace state and no advertised client filesystem/terminal capabilities. It rejects custom flags/provider overrides, missing inherited tokens, unqualified versions and explicit-model mismatches. Thought chunks and raw errors/diagnostics are not collected into Council records. Native/provider retention is not certified. ACP tools/list is unsupported in qualified CLI 1.0.74-0; no observed empty-inventory or OS-sandbox guarantee is claimed.
+`copilot_acp` uses full UTF-8 ACP stdin, the documented explicit-empty tool
+declaration, disposable CLI/home/workspace state and no advertised client
+filesystem/terminal capabilities. It rejects custom flags/provider overrides,
+missing inherited tokens, versions other than exact 1.0.119 (including the old
+1.0.74-0 profile), and explicit-model mismatches. Thought chunks and raw
+errors/diagnostics are not collected into Council records. ACP tools/list is
+unsupported; no observed empty-inventory, OS-sandbox or native/provider-retention
+guarantee is claimed. No-model startup success is not live review qualification.
+See the [runtime guide](docs/copilot-acp.md) for the controls, historical tool
+activity, timeout diagnosis and remaining qualification limits.
 
 MCP `council_provenance` is bound to the serving process, with PID/instance, interpreter/module paths, startup/current disk hashes, loaded-function fingerprints and selected config/prompt hashes plus declared adapter/model. It returns no credentials, corpus, raw flags/env or full config. Checkout revision and disk hashes are not loaded-source attestation; config hashes describe current selected files, not a prior review. Optional `check_runtime=True` performs only the configured Copilot ACP no-model preflight.
 
