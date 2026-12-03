@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  {% seo %}
+  <link rel="icon" href="{{ '/docs/assets/council/mark.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/docs/assets/council/council.css' | relative_url }}">
+  <script src="{{ '/docs/assets/council/council.js' | relative_url }}" defer></script>
+</head>
+<body class="council-site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include council-icons.html %}
+  <header class="masthead">
+    <a class="wordmark" href="{{ '/' | relative_url }}" aria-label="Agent Council home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#mark"></use></svg>
+      <span>Agent Council</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="{{ '/walkthrough/' | relative_url }}"{% if page.permalink == '/walkthrough/' %} aria-current="page"{% endif %}>Walkthrough</a>
+      <a href="{{ '/docs/architecture.html' | relative_url }}">How it works</a>
+      <a href="{{ '/' | relative_url }}#install">Install</a>
+      <a href="https://github.com/Avyayalaya/agent-council">GitHub</a>
+    </nav>
+    <button class="icon-button" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#moon"></use></svg>
+    </button>
+  </header>
+  <main id="main" tabindex="-1">
+    {{ content }}
+  </main>
+  <footer class="page-footer">
+    <div><strong>Agent Council</strong><span>Working identity candidate. Not approved final branding.</span></div>
+    <nav aria-label="Documentation">
+      <a href="{{ '/docs/architecture.html' | relative_url }}">Architecture</a>
+      <a href="{{ '/docs/mcp.html' | relative_url }}">MCP guide</a>
+      <a href="{{ '/docs/task-workflow.html' | relative_url }}">Task workflow</a>
+      <a href="{{ '/docs/demo.html' | relative_url }}">Recorded demo</a>
+      <a href="{{ '/PRODUCT.html' | relative_url }}">Product scope</a>
+      <a href="{{ '/DESIGN.html' | relative_url }}">Design &amp; assets</a>
+      <a id="license" href="https://github.com/Avyayalaya/agent-council/blob/main/LICENSE">MIT licence</a>
+    </nav>
+  </footer>
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+</body>
+</html>

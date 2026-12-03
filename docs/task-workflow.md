@@ -1,3 +1,9 @@
+---
+title: Task workflow
+layout: default
+nav_order: 4
+---
+
 # Task records and bounded producer handoffs
 
 **Engineering candidate, not an internally migrated or cohort-qualified release.**
@@ -225,7 +231,7 @@ $env:PYTHONPATH = "$PWD\src"
 python -m unittest tests.test_task_workflow -v
 ```
 
-The explicitly fictional [fixture](../tests/fixtures/vendor_comparison.json)
+The explicitly fictional [fixture](https://github.com/Avyayalaya/agent-council/blob/main/tests/fixtures/vendor_comparison.json)
 compares Aster ($20/month), Birch (price unavailable), and Cobalt ($40/month)
 against a $25 budget, using dated supplied snapshots. Fake reviewers and a
 caller-owned fake producer exercise the real Council protocol, log and archive.

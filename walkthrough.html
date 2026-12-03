@@ -1,0 +1,104 @@
+---
+title: Fictional walkthrough
+layout: council
+nav_order: 5
+description: An interactive fictional example of a review and a proposed repair workflow. No live Council run.
+permalink: /walkthrough/
+image: /docs/assets/council/social-preview.png
+---
+<!--
+THESIS: Make two unsupported decisions inspectable and preserve the useful comparison.
+OWN-WORLD: Inherit the supplied cool-paper/ink/yellow candidate, Barlow and flat ruled surfaces.
+STORY: Read the assignment, inspect the supplied information, switch between prewritten drafts.
+FIRST VIEWPORT: A fictional-workflow notice, task pass and recommendation lead into a document and decision board.
+FORM: Adapt the existing task-pass/change-board prototype, preserving its narrow-screen decisions-first order. No live inference, repair or execution.
+-->
+<div class="example-notice"><strong>Fictional walkthrough</strong><span>Proposed workflow, not a live Council run. Controls only change this example. No file edits, model calls, uploads or model comparisons.</span></div>
+<noscript><p class="inline-panel">JavaScript is off. You can still read the original example and open its supplied information below. Enable JavaScript only to switch between the prewritten states.</p></noscript>
+<div class="task-pass">
+  <div class="task-purpose"><span class="field-label">Example assignment</span><strong>Choose a tool within the supplied budget.</strong><p>Compare all three options. Use only supplied prices. Make no rollout commitment.</p></div>
+  <div class="task-datum"><span class="field-label">Budget</span><strong>$30</strong><span>per user / month</span></div>
+  <div class="task-datum"><span class="field-label">Review basis</span><strong id="review-basis-label">Decision brief</strong><button class="text-button" id="standards-toggle" aria-expanded="false" aria-controls="standards-panel" hidden>View example criteria</button></div>
+  <div class="task-datum version-datum"><span class="field-label">Example text</span><strong id="version-name">Draft v1</strong><span>Prewritten fixture</span></div>
+</div>
+<div class="review-heading">
+  <div>
+    <div class="decision-line" id="decision-line"><svg class="icon" aria-hidden="true"><use href="#change"></use></svg><span id="decision-label">Changes needed</span></div>
+    <h1 id="review-title" tabindex="-1">The recommendation goes beyond the evidence.</h1>
+    <p class="lead" id="review-summary">Two targeted changes bring it back to the brief. The useful comparison can stay.</p>
+  </div>
+  <div class="scenario-control" id="scenario-control" hidden>
+    <label for="scenario">Fictional example state</label>
+    <select id="scenario">
+      <option value="original">Changes needed</option>
+      <option value="repaired">After a repair</option>
+      <option value="incomplete">Review incomplete</option>
+      <option value="reviewing">Review in progress</option>
+      <option value="empty">No work selected</option>
+    </select>
+  </div>
+</div>
+<section class="inline-panel" id="standards-panel" hidden aria-labelledby="standards-title">
+  <div class="panel-heading"><h2 id="standards-title">The example criteria</h2><button class="icon-button" data-close="standards-panel" aria-label="Close criteria"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button></div>
+  <p>Project-authored criteria for this fictional assignment, not a certification or personal profile.</p>
+  <ul class="criteria-list"><li>Every requested option is accounted for.</li><li>Prices and recommendations stay within supplied evidence.</li><li>Missing information remains explicit.</li><li>A recommendation does not invent an execution commitment.</li></ul>
+  <p class="small-text">In the current engine, the caller can supply a review brief. This proposed criteria panel is not a live configuration editor.</p>
+</section>
+<div class="work-surface" id="work-surface">
+  <aside class="decision-pane" aria-labelledby="actions-title">
+    <div class="pane-heading"><h2 id="actions-title">What needs to change</h2><span id="action-count">2 issues</span></div>
+    <div id="findings">
+      <article class="finding"><div class="finding-heading"><span class="finding-number">1</span><h3>Don&rsquo;t turn an unknown price into a fact.</h3></div><p>Tool B&rsquo;s $19 price was never supplied. Recommend a price-confirmed option instead of making the evidence fit the answer.</p><p class="basis"><a href="#source-details" data-source-link>Source set: Tool B&rsquo;s price is not supplied.</a></p></article>
+      <article class="finding"><div class="finding-heading"><span class="finding-number">2</span><h3>Keep the rollout decision with the user.</h3></div><p>The assignment asks for a recommendation, not a new commitment. Remove the promised Monday rollout.</p><p class="basis">Original brief: make no rollout commitment.</p></article>
+    </div>
+    <div class="preserve-section" id="preserve-section"><h3><svg class="icon" aria-hidden="true"><use href="#check"></use></svg> Keep what works</h3><p>Coverage of all three options, the explicit budget and the direct recommendation structure.</p></div>
+    <button class="primary-button repair-button" id="repair-button" hidden>Show the repaired example <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></button>
+    <p class="action-boundary" id="action-boundary">A scripted preview, not an agent editing your files.</p>
+  </aside>
+  <section class="document-pane" aria-labelledby="document-title">
+    <div class="pane-heading"><h2 id="document-title">The work</h2><span id="document-status">Original draft</span></div>
+    <article class="document-sheet">
+      <div class="document-meta"><span>Vendor comparison</span><span>Fictional example</span></div>
+      <h3>A recommendation for the team</h3>
+      <div id="draft-content"><p>Tool A is $24 per user per month. <mark>Tool B is $19.</mark> Tool C is $38.</p><p>Choose Tool B: it is the lowest-priced option within our $30 limit. <mark>We&rsquo;ll start the rollout next Monday.</mark></p></div>
+      <div class="document-rule"></div>
+      <p class="document-footnote">These tools and prices are invented demonstration data. They are not market research or a Council execution record.</p>
+    </article>
+    <details class="source-details" id="source-details">
+      <summary><svg class="icon" aria-hidden="true"><use href="#source"></use></svg> Inspect the supplied information</summary>
+      <div class="source-content"><table>
+        <caption>Fictional source set supplied with the assignment</caption>
+        <thead><tr><th scope="col">Option</th><th scope="col">Supplied monthly price</th><th scope="col">What it establishes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Tool A</th><td>$24 / user</td><td>Within the stated budget</td></tr>
+          <tr id="source-b"><th scope="row">Tool B</th><td>Not supplied</td><td>No price comparison is justified</td></tr>
+          <tr><th scope="row">Tool C</th><td>$38 / user</td><td>Above the stated budget</td></tr>
+        </tbody>
+      </table><p>No rollout date or permission to act was supplied. This page performs no external actions.</p></div>
+    </details>
+  </section>
+</div>
+<section class="incomplete-panel" id="incomplete-panel" hidden aria-labelledby="incomplete-title">
+  <svg class="large-icon" aria-hidden="true"><use href="#incomplete"></use></svg>
+  <div><h2 id="incomplete-title">An explanation could not be validated.</h2><p>In this scripted failure example, a reviewer supplies valid decision fields but malformed optional detail. The allowed retry does not repair it, so the review is INCOMPLETE.</p><p><strong>No readiness decision. The original stays unchanged.</strong></p><p class="small-text">This illustrates one current failure rule, not an observed failure or a receipt. <a href="{{ '/docs/architecture.html' | relative_url }}#completion-failures-and-stopping">Read all failure and fallback rules.</a></p></div>
+  <button class="secondary-button" id="return-example">Return to the complete example</button>
+</section>
+<section class="inline-panel phase-panel" id="phase-panel" hidden aria-labelledby="phase-title">
+  <h2 id="phase-title">Start with the work.</h2><p id="phase-description"></p>
+  <ol class="phase-list" id="phase-list"><li>Prepare supplied context</li><li>Review independently</li><li>Cross-read findings</li><li>Return a decision</li></ol>
+  <button class="primary-button" id="phase-example">Open the fictional example <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></button>
+  <p class="small-text">A proposed interface state, not a live process. No progress percentages or model activity are simulated.</p>
+</section>
+<section class="adjustment-row" id="adjustment-row" aria-label="Illustrative adjustments" hidden>
+  <div><h2>Explore the proposed controls.</h2><p>These choices only change the illustration, not a real review.</p></div>
+  <div class="adjustment-buttons"><button class="secondary-button" id="exploration-toggle" aria-pressed="false">Treat as early exploration</button><button class="secondary-button" id="compare-toggle" aria-expanded="false" aria-controls="compare-panel"><svg class="icon" aria-hidden="true"><use href="#compare"></use></svg> Model comparison concept</button></div>
+</section>
+<p class="inline-feedback" id="lens-feedback" role="status" hidden></p>
+<section class="inline-panel" id="compare-panel" hidden aria-labelledby="compare-title">
+  <div class="panel-heading"><h2 id="compare-title">A proposed comparison, not a result</h2><button class="icon-button" data-close="compare-panel" aria-label="Close comparison concept"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button></div>
+  <p>A future comparison would need the same artifact, brief and criteria for each model, plus appropriate data-sharing permission. A local orchestration process does not guarantee local inference.</p>
+  <table class="comparison-table"><thead><tr><th scope="col">Route</th><th scope="col">Prerequisite</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">Local model</th><td>An approved local connection</td><td>Not run</td></tr><tr><th scope="row">Hosted model</th><td>Permission to send this work</td><td>Not run</td></tr></tbody></table>
+  <p class="small-text">No model is connected. Opening this panel uploads nothing and runs no comparison.</p>
+</section>
+<div class="review-boundary"><span>Prewritten drafts and findings</span><span>Project-authored example criteria</span><span>No execution receipt or measured quality claim</span></div>
+<section class="walkthrough-next"><h2>Try a real text review.</h2><p>This page illustrates a proposed interface, not the connected MCP client. The current engine returns a review; the opt-in <a href="{{ '/docs/task-workflow.html' | relative_url }}">task workflow</a> adds host-owned accounting and bounded repair handoffs. Neither applies the repaired text or publishes it. This page runs none of them.</p><a class="secondary-button" href="{{ '/' | relative_url }}#install">Choose a setup route <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a></section>
