@@ -13,10 +13,16 @@ sys.stdout.reconfigure(encoding="utf-8")
 args = sys.argv[1:]
 model = args[args.index("--model") + 1]
 home = Path(os.environ["COPILOT_HOME"])
-cfg = json.loads((home / "config.json").read_text())
+cfg = json.loads((home / "settings.json").read_text())
 assert cfg["disableAllHooks"] and not cfg["memory"]
-assert "--available-tools=view" in args and "--excluded-tools=view" in args
-assert "--no-custom-instructions" in args and "--no-remote-export" in args
+assert "--available-tools=" in args
+assert not any(arg.startswith("--excluded-tools") for arg in args)
+assert "--no-custom-instructions" in args and "--sync-session=off" in args
+assert "--no-remote" not in args and "--disallow-temp-dir" in args
+assert "--stdio" in args and "--disable-client-telemetry" in args
+assert "--no-bash-env" in args and "--no-eager-powershell-resolution" in args
+assert Path(os.environ["TEMP"]).parent == home.parent
+assert os.environ["TEMP"] == os.environ["TMP"]
 assert "OTEL_EXPORTER_OTLP_ENDPOINT" not in os.environ
 assert "COPILOT_CUSTOM_INSTRUCTIONS_DIRS" not in os.environ
 assert Path(os.environ["HOME"]) == home.parent
@@ -49,7 +55,10 @@ for line in sys.stdin:
             continue
         result = {
             "protocolVersion": 2 if scenario == "bad_protocol" else 1,
-            "agentInfo": {"version": "future" if scenario == "bad_version" else "1.0.74-0"},
+            "agentInfo": {"version": (
+                "future" if scenario == "bad_version" else
+                "1.0.74-0" if scenario == "old_version" else "1.0.119"
+            )},
         }
     elif method == "session/new":
         result = {

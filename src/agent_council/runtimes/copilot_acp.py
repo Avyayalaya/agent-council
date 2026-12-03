@@ -1,6 +1,6 @@
 """Text-only Copilot ACP v1 transport; no SDK, shell or prompt argv.
 
-Qualified against Copilot CLI 1.0.74-0. Authentication must already be supplied
+Version-qualified for Copilot CLI 1.0.119. Authentication must already be supplied
 through a supported token environment variable. Native saved-account settings
 are deliberately not imported into the isolated, disposable CLI home.
 """
@@ -20,7 +20,7 @@ from typing import Iterable
 from agent_council.runtimes.base import RuntimeAdapter
 
 
-_QUALIFIED_VERSION = "1.0.74-0"
+_QUALIFIED_VERSION = "1.0.119"
 _TOKENS = ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
 _SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}\Z")
 _MAX_MESSAGE = 16 * 1024 * 1024
@@ -124,16 +124,18 @@ class CopilotACPAdapter(RuntimeAdapter):
             root = Path(directory)
             home = root / "state"
             workspace = root / "workspace"
+            scratch = root / "scratch"
             home.mkdir()
             workspace.mkdir()
-            (home / "config.json").write_text(json.dumps({
+            scratch.mkdir()
+            (home / "settings.json").write_text(json.dumps({
                 "disableAllHooks": True, "memory": False,
                 "ide": {"autoConnect": False},
                 "customAgents": {"defaultLocalOnly": True},
             }), encoding="utf-8")
             inherited = {
                 "PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC",
-                "TEMP", "TMP", "LANG", "LC_ALL",
+                "LANG", "LC_ALL",
                 "COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN",
                 "GH_HOST", "COPILOT_GH_HOST", "HTTP_PROXY", "HTTPS_PROXY",
                 "ALL_PROXY", "NO_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR",
@@ -145,14 +147,17 @@ class CopilotACPAdapter(RuntimeAdapter):
                 COPILOT_ALLOW_ALL="false", COPILOT_OTEL_ENABLED="false",
                 GH_PROMPT_DISABLED="1", HOME=str(root), USERPROFILE=str(root),
                 APPDATA=str(home), LOCALAPPDATA=str(home), XDG_CONFIG_HOME=str(home),
+                TEMP=str(scratch), TMP=str(scratch),
             )
-            # A real, documented tool is both allowlisted and excluded. An empty
-            # allowlist can mean "default tools"; an unknown name is not a guard.
+            # Explicit-empty means no tools since 1.0.115; older versions are refused.
+            # Remote control is documented opt-in; no native preferences are imported.
             args = [
-                binary, "--acp", "--model", model,
-                "--available-tools=view", "--excluded-tools=view",
+                binary, "--acp", "--stdio", "--model", model,
+                "--available-tools=", "--disallow-temp-dir",
                 "--no-custom-instructions", "--disable-builtin-mcps",
-                "--no-auto-update", "--no-remote-export", "--no-remote",
+                "--no-auto-update", "--sync-session=off",
+                "--disable-client-telemetry", "--no-bash-env",
+                "--no-eager-powershell-resolution",
                 "--no-ask-user", "--no-color", "--log-level", "none",
             ]
             connection = _Connection()
@@ -234,7 +239,7 @@ class _Connection:
         info = init.get("agentInfo") or {}
         self.version = info.get("version")
         if init.get("protocolVersion") != 1 or self.version != _QUALIFIED_VERSION:
-            raise RuntimeError("copilot_acp requires ACP v1 and qualified CLI 1.0.74-0; requalification required")
+            raise RuntimeError("copilot_acp requires ACP v1 and qualified CLI 1.0.119; older/unqualified versions are unsupported")
         session = await self.rpc("session/new", {"cwd": str(cwd), "mcpServers": []})
         self.session_id = session.get("sessionId")
         if not isinstance(self.session_id, str) or not self.session_id:
@@ -266,7 +271,8 @@ class _Connection:
         return {
             "transport": "ACP v1 NDJSON stdin/stdout", "cli_version": self.version,
             "session_created": True, "current_model": self.current_model,
-            "prompt_sent": False, "tool_policy": "available=view; excluded=view; no client capabilities",
+            "prompt_sent": False, "tool_policy": "explicit-empty available-tools; no client capabilities",
+            "remote_policy": "documented opt-in default; isolated preferences; history sync disabled",
             "tool_inventory_observed": self.inventory_observed,
             "tool_inventory_limit": None if self.inventory_observed else "ACP tools/list not supported",
             "auth_route": "inherited token; no saved-account import",

@@ -68,6 +68,14 @@ class CopilotACPTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(receipt["prompt_sent"])
         self.assertFalse(receipt["tool_inventory_observed"])
         self.assertIn("not supported", receipt["tool_inventory_limit"])
+        self.assertIn("explicit-empty", receipt["tool_policy"])
+        self.assertIn("opt-in", receipt["remote_policy"])
+
+    async def test_old_overlapping_filter_version_is_refused_before_session_or_prompt(self):
+        self.scenario = "old_version"
+        with patch("asyncio.create_subprocess_exec", side_effect=self.fake_spawn):
+            with self.assertRaisesRegex(RuntimeError, "1.0.119.*unsupported"):
+                await self.adapter().preflight()
 
     async def test_exact_native_notice_is_accepted_before_initialize_response(self):
         self.scenario = "notice_early"

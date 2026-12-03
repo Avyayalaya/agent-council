@@ -81,7 +81,7 @@ runtime:
   timeout_seconds: 300
 ```
 
-Requires the qualified **Copilot CLI 1.0.74-0** and an **already inherited**
+Requires the version-qualified **Copilot CLI 1.0.119** and an **already inherited**
 `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` authorised for your chosen
 GitHub host. Do not copy tokens into YAML. Saved-account/keychain-only login
 cannot currently be combined with this adapter's isolated home: it fails
@@ -89,6 +89,8 @@ explicitly rather than importing account files or switching accounts/providers.
 Custom-provider settings and arbitrary CLI flags are rejected. An explicit
 per-call model overrides the configured model; a mismatched session is refused.
 `auto` is an explicit choice of Copilot routing, not a reproducible model pin.
+Older versions, including `1.0.74-0`, are unsupported: their tool-filter behavior
+cannot support this profile. The adapter does not install or update the CLI.
 
 From the clone, first run a **no-model** check:
 

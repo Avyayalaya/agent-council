@@ -10,14 +10,15 @@ remain Council responsibilities.
 
 Start at the [README runtime block](../README.md#copilot-acp-opt-in-configured-runtime).
 Keep the clone, prompt paths and writable Council log/archive paths available.
-Use Copilot CLI **1.0.74-0**; other versions fail pending requalification.
+Use Copilot CLI **1.0.119**; other versions fail pending requalification.
 This is an additive adapter, separate from the open `copilot_cli` contribution
 in [#3](https://github.com/Avyayalaya/agent-council/pull/3).
 
 **Live text-only qualification remains blocked.** One review invocation at
 candidate `29ffc586` reported tool activity despite the configured filters.
 The invocation was aborted; its tool identity and execution status were not
-retained. A no-model startup check cannot resolve that safety uncertainty.
+retained. That old filter profile is now rejected. The replacement below has
+one successful no-prompt initialization, not a live inference qualification.
 
 Authentication is inherited only through the supported token environment
 variables, in Copilot's normal precedence. Host settings (`COPILOT_GH_HOST`,
@@ -39,24 +40,38 @@ No automatic inference probe is made.
 
 - Each call uses disposable workspace, CLI home and home-directory settings;
   no repository/custom instructions, installed personal plugins or private MCP
-  configuration are intentionally imported. Hooks, memory and IDE autoconnect
+  configuration are intentionally imported. Memory and IDE autoconnect
   are disabled in that temporary configuration.
-- Documented server flags set `--available-tools=view` and
-  `--excluded-tools=view`: a known real tool is both the sole allowlisted tool
-  and excluded. An empty allowlist or unknown tool name is not used as a guard.
-  Built-in MCP servers, ask_user, custom instructions, remote control/export,
-  automatic updates and CLI logging are disabled.
+- `--available-tools=` explicitly selects no tools. This exact empty-list
+  meaning is documented in release 1.0.115; it must not be used on older CLI
+  versions that interpreted empty as all tools. No overlapping exclusion or
+  invented tool name is used. Built-in MCP servers, ask_user, custom
+  instructions, automatic updates, client telemetry and CLI logging are disabled.
+- The new CLI removed `--no-remote`. Its official remote-control guide states
+  that incoming control is **disabled by default**, enabled by interactive
+  `/environments` and `/remote on` choices. The adapter imports no saved
+  preferences, connects no IDE, invokes no slash commands and starts explicit
+  ACP `--stdio`, not a TCP listener. Separately, `--sync-session=off` disables
+  read-only account-history sync. This relies on the documented opt-in default,
+  not an observed remote-service inventory or a universal network prohibition.
+- `--disallow-temp-dir` removes automatic shared-temp path access; TEMP/TMP
+  point into the disposable invocation directory. This is a path-grant
+  restriction, not an OS sandbox. BASH_ENV and eager PowerShell resolution are
+  disabled. Temporary `settings.json` disables memory and IDE autoconnect;
+  no existing user/project hooks or plugins are imported. Managed policies
+  are not overridden or certified absent.
 - ACP advertises no client filesystem/terminal/auth capabilities and passes
   `mcpServers: []`. Any server request for a client capability, reported tool
   activity, allow-all/autopilot transition or explicit-model mismatch aborts
   the call. No permission is approved.
-- Installed 1.0.74-0 accepts these filters without the old unknown-ask_user
-  notice. Its ACP `tools/list` returns method-not-found, so receipts truthfully
+- The isolated official 1.0.119 portable executable initialized one ACP v1
+  session with the explicit `claude-sonnet-5` selector and no prompt.
+  Its ACP `tools/list` returns method-not-found, so receipts truthfully
   say `tool_inventory_observed: false`. No live tool inventory or OS-level
   sandbox guarantee is claimed. The preventative filter relies on the
   documented CLI contract; protocol guards cannot undo an already executed
-  operation. The live tool-activity observation below means the intended
-  no-tool combination is not qualified. Fake subprocess tests exercise
+  operation. The historical failure is not a test of the replacement profile,
+  which remains live-inference unqualified. Fake subprocess tests exercise
   fail-closed handling, not native filter enforcement.
 - Startup (maximum 20 seconds), inference and direct-child cleanup are bounded.
   Timeout, cancellation, protocol errors or reported tool activity terminate
@@ -88,15 +103,14 @@ Use a different qualified route if these limits conflict with your requirements.
 
 ## Tool-activity diagnostics
 
-The configured flags are still `--available-tools=view --excluded-tools=view`.
-Installed `copilot help permissions` says the former disables all other tools
-and the latter disables specified tools; these availability filters are distinct
-from permission approval rules. Copilot's ACP documentation says both filters
-apply to each new session. However, the observed assistant-text prefix
+The historical 1.0.74-0 flags were
+`--available-tools=view --excluded-tools=view`. The observed assistant-text prefix
 `Info: Disabled tools: ...` omitted `view`, and one invocation emitted a native
-tool notification. This is a contradiction requiring investigation, not proof
-of flag precedence, an authoritative tool inventory or identification of the
-tool. No filter or permission guard is relaxed to work around it.
+tool notification. Official 1.0.107 release notes now explain that exclusions
+had been ignored when an allowlist was also set; exclusions now remove even
+allowlisted tools. This is a documented mechanism consistent with the failure,
+not identification of which tool ran. The 1.0.119 profile instead uses the
+documented explicit-empty declaration. All tool-activity guards remain fatal.
 
 Every `tool_call` and `tool_call_update` remains fatal, including `kind=think`.
 The runtime error now appends bounded labels, for example:
@@ -159,8 +173,16 @@ initialization and the honest missing-tools-list result. They do not establish
 real review quality, internal Agent Prime parity or a successful inference call.
 Live cohort calls belong to the separately authorised coordinator audit.
 
-Protocol/CLI references (consulted for this candidate):
+Protocol/CLI references (checked 2026-12-03):
 [Copilot ACP](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server),
+[remote-control opt-in/default](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/steer-remotely#preventing-remote-control),
+[overlap fix, 1.0.107](https://github.com/github/copilot-cli/releases/tag/v1.0.107),
+[explicit-empty fix, 1.0.115](https://github.com/github/copilot-cli/releases/tag/v1.0.115),
 `copilot --help`, `copilot help config`, `copilot help environment`.
+The 1.0.119 Windows x64 portable ZIP matched published SHA-256
+`48fb079c4c86b14aa7670cf7e53dd16ce2d84719574bcf47e0a2ce23d56de06d`;
+the extracted executable had a valid GitHub Inc. Authenticode signature and
+SHA-256 `919215f03373b5c03fda173216e821036cc585adb8f2e79e59b5ec055a6cb2af`.
+It was qualified side by side, without replacing the installed CLI.
 ACP is preview; new CLI versions need requalification rather than relaxing the
 version guard or silently dropping safety flags.

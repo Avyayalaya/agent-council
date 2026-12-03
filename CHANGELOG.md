@@ -21,7 +21,7 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 
 ### Added
 
-- Additive `copilot_acp` stdlib runtime with full stdin JSON-RPC prompts, explicit model selection, disposable state, bounded lifecycle and fixed text-only controls. Qualified against CLI 1.0.74-0 with inherited-token auth; see documented isolation and native/provider-retention limits. Separate from the open `copilot_cli` contribution in #3.
+- Additive `copilot_acp` stdlib runtime with full stdin JSON-RPC prompts, explicit model selection, disposable state, bounded lifecycle and fixed text-only controls. Version-qualified against CLI 1.0.119 with inherited-token auth; live inference qualification remains pending. See documented isolation and native/provider-retention limits. Separate from the open `copilot_cli` contribution in #3.
 - Read-only MCP `council_provenance` from the serving process, distinguishing checkout/disk declarations from loaded-function fingerprints and current config/prompt hashes; optional no-model ACP startup check.
 - Optional per-run review brief across Python, CLI (`--brief-file`) and MCP, shared with reviewers and synthesis and archived with a content hash.
 - Optional config `review_brief` fallback, archived/hashed as the effective brief. An explicit per-run brief replaces it; legacy configs without it keep no brief.
@@ -31,6 +31,7 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 
 ### Changed
 
+- Replace the rejected 1.0.74-0 overlapping filters with the documented 1.0.119 explicit-empty tool declaration. Restrict shared-temp grants, disable history sync and use isolated documented opt-in remote defaults after removal of `--no-remote`. One isolated no-prompt initialization succeeded; no provider prompt or native filter-enforcement claim.
 - Keep all Copilot ACP tool activity fatal while adding only bounded event, known tool-name, kind and status labels to errors. Document the live text-only qualification blocker and the non-exclusive meaning of reviewer schema-failure flags; no filter or policy change.
 - Accept only the pinned Copilot launcher's exact package-extraction timing line on stderr, including fragmented/delayed delivery; other diagnostics remain fail-closed and receipts report only a notice count.
 - Reviewer prompts and standalone skills ground feedback in supplied purpose, evidence and voice requirements; permit sound work to pass without invented criticism; require reasons for changes of view.
