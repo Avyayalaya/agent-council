@@ -10,6 +10,8 @@ Tools:
       The audit row is also appended to council_log.jsonl.
   - council_provenance(config=None, check_runtime=False)
       Read-only live-process/source/config receipt; optional no-model ACP preflight.
+  - council_task_review(artifact_path, intent=None, requirements=None, ...)
+      One captured task review/report; no producer/check authority deserialization.
 
 Future tools (v0.1.2+):
   - council_sweep: bulk review over watch paths
@@ -61,6 +63,8 @@ try:
     from agent_council.orchestrator import Council
     from agent_council.config import load_config
     from agent_council.provenance import ProcessProvenance
+    from agent_council.task import Requirement, RunBudget, SuppliedSource, TaskSpec, TaskWorkflow
+    from agent_council.task_report import render_task_report
 except ImportError as e:
     print(
         f"ERROR: agent_council package not found. Install with: pip install -e .\n"
@@ -141,6 +145,49 @@ async def council_review(
         artifact, tier=tier, artifact_type=artifact_type, review_brief=review_brief
     )
     return _verdict_to_dict(verdict)
+
+
+@mcp.tool()
+async def council_task_review(
+    artifact_path: str,
+    intent: str | None = None,
+    requirements: list[dict[str, Any]] | None = None,
+    constraints: list[dict[str, Any]] | None = None,
+    evidence: list[dict[str, Any]] | None = None,
+    config: str | None = None,
+    review_brief: str | None = None,
+) -> dict[str, Any]:
+    """Capture one task review and a readable report, never grant producer authority.
+
+    Requirements/constraints: id, text, origin, criterion, optional essential
+    (boolean, defaults true) and kind (content/action). Evidence: id, passage,
+    origin, reference. Origins are caller declarations, not authenticated grants.
+    No supplied assessment/permission boolean can complete criteria or enable
+    writes/repairs. The trusted Python host must provide check/producer callbacks
+    and actual scoped authority for repair cycles. This MCP entry only reviews.
+
+    Records use the host's COUNCIL_TASK_DIR or the configured Council log
+    directory's council_tasks subdirectory. Existing host tool/path approval is
+    still required; this function adds no filesystem or publication permission.
+    """
+    path = _resolve_config(config)
+    cfg = load_config(path)
+    task = TaskSpec(
+        intent=intent if intent is not None else "Review the supplied artifact against its stated purpose",
+        intent_origin="caller-declared" if intent is not None else "default",
+        requirements=tuple(Requirement(**item) for item in (requirements or [])),
+        constraints=tuple(Requirement(**item) for item in (constraints or [])),
+        evidence=tuple(SuppliedSource(**item) for item in (evidence or [])),
+    )
+    council = Council(cfg, config_dir=path.parent)
+    directory = Path(os.environ["COUNCIL_TASK_DIR"]) if os.environ.get("COUNCIL_TASK_DIR") else (
+        council.log.log_path.parent / "council_tasks"
+    )
+    record = await TaskWorkflow(council, directory).run(
+        Path(artifact_path).expanduser(), task,
+        budget=RunBudget(max_reviews=1, max_repairs=0), review_brief=review_brief,
+    )
+    return {"task": record, "report": render_task_report(record)}
 
 
 @mcp.tool()

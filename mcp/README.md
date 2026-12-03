@@ -7,6 +7,7 @@ Exposes the Council quality gate to MCP-aware clients (Claude Desktop, Cursor, C
 | Tool | Purpose | Status |
 |---|---|---|
 | `council_review` | Run four reviewers and separate synthesis. Returns SHIP/REVISE/HOLD/INCOMPLETE, reasons, findings and reviewed-version identity. | Available |
+| `council_task_review` | Capture one task/version review and Markdown report; no model-provided completion checks or repair authority. | Opt-in engineering candidate |
 | `council_sweep` | Sweep eligible artifacts under configured watch paths. | Not exposed; use the CLI |
 | `council_audit` | Summarize the append-only log. | Not exposed; use the CLI |
 
@@ -37,6 +38,16 @@ The configured adapter is used directly by `council_review`; no private bridge
 or parent-injected runtime is required.
 
 The result's `optional_suggestions` list is separate from required changes in `revision_brief` and choices to retain in `strengths`. Empty or omitted model suggestions do not alter the verdict policy.
+
+`council_task_review(artifact_path, intent=None, requirements=None,
+constraints=None, evidence=None, config=None, review_brief=None)` uses the same
+configured Council and returns a durable task record plus a readable report.
+It performs one review, never a producer repair or external action. Without
+trusted host checks, essential criteria remain unassessed even on SHIP.
+The host sets `COUNCIL_TASK_DIR`, or records use `council_tasks` beside the
+configured log. Existing host path/tool approvals still apply; model-supplied
+permission booleans cannot authorise writes or repairs.
+See [the Python callback boundary, schema and offline proof](../docs/task-workflow.md).
 
 ## Configure your client
 

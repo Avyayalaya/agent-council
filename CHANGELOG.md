@@ -21,6 +21,8 @@ Plugin release candidate; the Python package remains `0.1.0`. No tag or marketpl
 
 ### Added
 
+- Opt-in durable `TaskWorkflow` with stable declared requirements/origins, version/span/check accounting and at most two host-authorised producer repair/review cycles. Completion, Council verdict and action authority remain separate; original inputs are not overwritten.
+- Review-only MCP `council_task_review`, original labelled standards packs and reusable JSON/Markdown task report with deterministic participation facts and typed R2 changes. Fictional three-tool offline fixtures cover repair, missing criteria and explicit stopping; no internal migration or real-model quality claim.
 - Additive `copilot_acp` stdlib runtime with full stdin JSON-RPC prompts, explicit model selection, disposable state, bounded lifecycle and fixed text-only controls. Version-qualified against CLI 1.0.119 with inherited-token auth; live inference qualification remains pending. See documented isolation and native/provider-retention limits. Separate from the open `copilot_cli` contribution in #3.
 - Read-only MCP `council_provenance` from the serving process, distinguishing checkout/disk declarations from loaded-function fingerprints and current config/prompt hashes; optional no-model ACP startup check.
 - Optional per-run review brief across Python, CLI (`--brief-file`) and MCP, shared with reviewers and synthesis and archived with a content hash.

@@ -129,6 +129,13 @@ Add to your client's MCP config:
 
 Tool exposed: `council_review(artifact_path, tier=1)`. Full setup: [mcp/README.md](mcp/README.md). Use the Python CLI for sweep and audit.
 
+For opt-in task/version accounting, `council_task_review` adds one captured
+review and a reusable readable report. The Python `TaskWorkflow` can also hand
+off at most two scoped repairs to a caller-owned producer. SHIP, completed
+requirements and editing authority remain separate; this engineering candidate
+is not an internal-host migration or cohort-quality qualification. See
+[task records and bounded handoffs](docs/task-workflow.md).
+
 ### GitHub Copilot CLI, Cursor, Cline, OpenCode (via APM Skills)
 
 Plugin release `v0.1.1` introduced the standalone Skills under [`skills/`](skills/), so any APM-compatible harness gets the methodology inline — no Python CLI required for single-perspective review. Plugin releases and the Python package are versioned independently; the Python package remains at `0.1.0`. See the [CHANGELOG](CHANGELOG.md) for plugin release history.
