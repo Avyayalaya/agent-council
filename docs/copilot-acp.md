@@ -14,11 +14,11 @@ Use Copilot CLI **1.0.119**; other versions fail pending requalification.
 This is an additive adapter, separate from the open `copilot_cli` contribution
 in [#3](https://github.com/Avyayalaya/agent-council/pull/3).
 
-**Live text-only qualification remains blocked.** One review invocation at
-candidate `29ffc586` reported tool activity despite the configured filters.
-The invocation was aborted; its tool identity and execution status were not
-retained. That old filter profile is now rejected. The replacement below has
-one successful no-prompt initialization, not a live inference qualification.
+**The pinned 1.0.119 profile has completed bounded live cohorts**, not broad
+reliability, safety or review-quality qualification. The earlier 1.0.74-0
+profile reported tool activity despite its filters and is now rejected.
+The current profile also has an unexplained four-R1 timeout case; later
+successful cohorts do not establish a fix. See [the evidence boundary](#evidence-boundary).
 
 Authentication is inherited only through the supported token environment
 variables, in Copilot's normal precedence. Host settings (`COPILOT_GH_HOST`,
@@ -70,9 +70,9 @@ No automatic inference probe is made.
   say `tool_inventory_observed: false`. No live tool inventory or OS-level
   sandbox guarantee is claimed. The preventative filter relies on the
   documented CLI contract; protocol guards cannot undo an already executed
-  operation. The historical failure is not a test of the replacement profile,
-  which remains live-inference unqualified. Fake subprocess tests exercise
-  fail-closed handling, not native filter enforcement.
+  operation. The historical failure is not a test of the replacement profile.
+  Its later completed live cohorts do not certify native filter enforcement;
+  fake subprocess tests exercise fail-closed handling only.
 - Startup (maximum 20 seconds), inference and direct-child cleanup are bounded.
   Timeout, cancellation, protocol errors or reported tool activity terminate
   and reap the owned child; there is no provider/runtime retry or text fallback.
@@ -189,9 +189,29 @@ or failed startup produce an error, not success-shaped provenance.
 Fake ACP subprocess checks cover large Unicode stdin payloads, model selection,
 protocol/tool rejection, hidden-chunk exclusion, timeout/cancellation cleanup,
 and the public configured MCP path. Installed-client checks cover no-prompt
-initialization and the honest missing-tools-list result. They do not establish
-real review quality, internal Agent Prime parity or a successful inference call.
-Live cohort calls belong to the separately authorised coordinator audit.
+initialization and the honest missing-tools-list result.
+
+The coordinating operator subsequently confirmed two bounded live cohorts
+through the actual public `council_task_review` entry with the pinned 1.0.119
+profile. Each used the same three real artifacts, with supplied briefs/support
+and disclosed task context, and completed 27 submitted responses with zero
+logged errors or schema reprompts:
+
+| Frozen source | Three final verdicts |
+|---|---|
+| `8f8336b6e2a18f661bdb9172582e008e070215bd` | SHIP / SHIP / REVISE |
+| `cdb569f423c1e27cb6ff46342d0416176f71cba1` | REVISE / SHIP / REVISE |
+
+These are observed completions, not independent correctness judgments,
+comparative quality results or evidence across six distinct artifacts.
+Artifact/context limitations remain; these review-only runs supplied no host
+completion checks or producer authority. The earlier current-profile four-R1
+timeout remains unexplained, not fixed by later success. `tools/list` remains
+unsupported; no OS sandbox or native/provider-retention certification follows.
+Completion metadata for actual model, effort and usage was unavailable.
+The active Agent Prime route remains unknown; these public runs do not establish
+internal-host parity. No additional inference is performed by these docs or by
+the no-prompt health check.
 
 Protocol/CLI references (checked 2026-12-03):
 [Copilot ACP](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server),

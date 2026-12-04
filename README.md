@@ -64,10 +64,11 @@ protocol, not prompt arguments or a private bridge. It is separate from Rob's
 open `copilot_cli` contribution in #3; no presets or implementation from that
 contribution are included here. The default runtime is unchanged.
 
-**Live text-only qualification is blocked:** a review reported native tool
-activity despite the configured filters. The adapter aborted that invocation,
-but this does not prove a native action had not begun. No-model health success
-does not resolve this blocker; see [the diagnostic limits](docs/copilot-acp.md#tool-activity-diagnostics).
+**The pinned CLI 1.0.119 profile has completed two bounded live cohorts, not
+broad reliability, safety or quality qualification.** The old tool-event profile
+is rejected; a current-profile four-R1 timeout remains unexplained despite later
+success. No-model health checks are not inference evidence. See
+[the runtime evidence and limits](docs/copilot-acp.md#evidence-boundary).
 
 Copy the neutral `council.yaml.example` to `council.yaml` and replace only its
 `runtime` block:

@@ -219,7 +219,7 @@ Prompts require faithful quotation/scope and distinguish author-reported, docume
 | Adapter | When to use | Health check | Notes |
 |---------|-------------|--------------|-------|
 | `claude_cli` | Reviews using Anthropic's CLI | CLI version check | Provider authentication required |
-| `copilot_acp` | Configured Copilot ACP v1 subprocess with text-only controls | No-model initialize/session check | Exact CLI 1.0.119 profile; inherited-token auth only; live qualification remains blocked. See [runtime controls and limits](docs/copilot-acp.md). |
+| `copilot_acp` | Configured Copilot ACP v1 subprocess with text-only controls | No-model initialize/session check | Exact CLI 1.0.119 profile; inherited-token auth only; bounded live cohorts completed, not broad reliability/safety/quality qualification. See [runtime evidence and limits](docs/copilot-acp.md#evidence-boundary). |
 | `lmstudio` | Local model server | See adapter health check | OpenAI-compatible HTTP, not a CLI invocation |
 | `ollama` | Local model runtime | See adapter health check | Requires Ollama and an available model |
 | `mock_cli` | Tests, demos, offline development | Always True | Deterministic canned output |
