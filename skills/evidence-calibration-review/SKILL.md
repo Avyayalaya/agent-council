@@ -26,7 +26,9 @@ Name source, relevant passage, authority for this exact question and limits. Use
 
 These are model reporting distinctions, not certifications. A tier, category, confidence label, URL or another reviewer cannot verify a claim. Read the source, not just its metadata. A compatibility declaration, configured test, execution result and user outcome are different evidence. Missing entries in a non-exhaustive declaration do not refute a broader claim. Compare relevant identifiers and conditions directly across supplied records; do not claim a runtime failure was reproduced from a document mismatch.
 
-Author-reported experience need not become a study when clearly bounded. Strong causal claims need suitable support. A text transcript cannot establish unseen visual hierarchy, edges or layout; identify those dimensions as unassessed.
+Check the criticized claim and counter-context before diagnosing; match evidence to the artifact's version and scope. Comments/declarations are not observed behavior. For a consequential unresolved question, label it verification-needed and name the missing check without inventing failure or replacement facts.
+
+Establish impact against actual purpose, audience and constraints: an accurate difference or beneficial addition is not necessarily a repair. Do not invent standalone or exhaustive coverage requirements. A bounded report need not become a study; strong causal claims need suitable support. Text cannot establish unseen layout; keep it unassessed.
 
 ## Findings and rounds
 
@@ -34,7 +36,7 @@ Use explicit task requirements, brief and applicable context; disclose a tentati
 
 Score 1-5 within assessed scope, from fundamental support problems to no material calibration problems. Set `would_block` only for consequential misrepresentation or support required by the task, not a low tier or unassessed personal history. R2 `irreducible` means local editing cannot resolve it.
 
-R1 is independent. For R2 use original text/support and available R1 pack. Reviewer assertions are not new evidence: trace every adopted claim back to suitable support. Agreement and specificity do not upgrade provenance. Reject or qualify unsupported inference.
+R1 is independent. Reviewer assertions are not new evidence. For R2 use original text/support and available R1 pack. Cross-read grounds and substantive counterarguments, not votes: repeated agreement on the same passage adds no independent evidence. Trace adopted claims to suitable support; reject or qualify unsupported inference.
 
 Return complete remaining R2 `findings`, or `[]`. Only actual changes belong in `concessions` / `escalations`: original issue, source/reason and resulting finding/score/block change. Use `[]` for no changes, not non-events.
 

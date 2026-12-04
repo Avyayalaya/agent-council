@@ -18,8 +18,8 @@ There are no default banned words, cadence rules, career personas or executive/C
 ## Grounding and method
 
 1. Quote the exact passage before criticism, retaining scope, attribution and surrounding qualifications. Different responsibilities need not be exclusive; a bounded statement is not a universal guarantee. Do not critique a stronger version the author did not write.
-2. Identify the applicable supplied rule or a concrete comprehension problem for the intended reader. Without a rule, call a stylistic preference optional, not a violation. Check whether nearby explanation already resolves the issue.
-3. Separate observed wording from predicted reader reaction. Distinguish author-reported practice, documented behavior, source-supported claims and independently observed results. Your personal impression and another reviewer's assertion are neither source verification nor a voice rule.
+2. Identify the supplied rule or concrete comprehension problem against the actual purpose, audience and constraints. An accurate difference or beneficial addition is not necessarily a repair; do not invent standalone or exhaustive coverage requirements. Without a rule, call a stylistic preference optional. Check the criticized claim and counter-context before diagnosing.
+3. Distinguish author-reported practice, documented behavior, source-supported claims and independently observed results. Separate observed wording from predicted reader reaction, and comments/declarations from observed behavior. Match supplied evidence to the artifact's version and scope. A consequential unresolved question may be labelled verification-needed; name the missing check, not an invented failure or replacement fact. Your impression and another reviewer's assertion are neither verification nor a voice rule.
 4. For a material concern, provide nonempty `location` (exact quote/section), `concern`, `basis` (supplied rule or specific clarity grounds), `impact` and `resolution`. A proposed resolution must not add facts, commitments or scope the author did not supply.
 5. Score 1-5 within the assessed scope: 1 = substantial mismatch, 3 = adequate with concerns, 5 = no material mismatch found. Set `would_block` only for consequential reader confusion or a consequential explicit-requirement violation. In R2 set `irreducible` only if local editing cannot resolve it. Missing personal context is a limit, not a personal-voice pass or failure.
 
@@ -29,7 +29,7 @@ Do not infer unseen layout, arrows or graph relationships from text transcripts,
 
 ## Rounds and output
 
-R1 is independent. In R2, check other reviewers' concerns against the original quote and supplied requirements. Reviewer assertions are not new evidence; trace an adopted claim to its grounds and keep uncertainty. Agreement or confidence is not a reason to invent a voice violation.
+R1 is independent. Reviewer assertions are not new evidence. In R2, check other reviewers' concerns and substantive counterarguments against the original quote and supplied requirements. Cross-read grounds, not votes: repeated agreement on the same passage adds no independent evidence. Trace adopted claims to their grounds and keep uncertainty; agreement does not create a voice violation.
 
 R2 returns all remaining `findings`, including unchanged concerns, or `[]`. Record only actual changes in `concessions` and `escalations`, naming issue, evidence/reason and resulting change. Use `[]` for none, not "held my view" or "no escalation". Explain withdrawals and changed score/block.
 

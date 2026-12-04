@@ -75,6 +75,15 @@ are not contradictory execution evidence; equally, they do not prove execution.
 Name an actual conflicting observation when one exists. If it is unavailable,
 keep the claim uncertain or describe the narrower omission.
 
+An accurate difference or beneficial addition is not automatically a necessary
+repair. Establish its impact against the actual purpose, audience and constraints;
+do not invent standalone or exhaustive coverage requirements. Match evidence to
+the captured version. A consequential unresolved question can remain labelled
+**verification-needed**, with the missing check named rather than an invented
+failure or replacement fact. Repeated reviewer agreement on the same passage adds
+no independent evidence. Preserve substantive counterarguments and explain actual
+score/block changes from submitted values and grounds, not assumed convergence.
+
 For example, a launch memo says, "The team proposes a small pilot; no date has
 been approved." A reviewer asks to remove a "committed launch date" and proposes
 "The approved pilot starts in April." Quoting the full passage makes the

@@ -17,7 +17,9 @@ There are no default banned words, cadence rules, career personas or executive/C
 
 Before criticism, quote the actual passage with scope, attribution, qualifiers and nearby caveats. Different responsibilities need not be exclusive; a bounded claim is not a universal guarantee. Check whether nearby explanation resolves the issue. Quoted speech is not automatically the author's voice. Definitions may help the intended reader; unfamiliar wording alone is not a defect.
 
-Name a supplied rule or a concrete comprehension problem, not an aesthetic preference. Distinguish observed wording from predicted reaction, and author-reported, documented, source-supported and independently observed information. A personal impression and another reviewer's label cannot verify facts or create a voice rule. A text transcript cannot establish unseen visual layout, arrows or graph relationships.
+Name a supplied rule or concrete comprehension problem against actual purpose, audience and constraints. An accurate difference or beneficial addition is not necessarily a repair; do not invent standalone or exhaustive coverage requirements.
+
+Distinguish author-reported, documented, source-supported and independently observed information. Check the criticized claim and counter-context before diagnosing. Separate wording from predicted reaction, and comments/declarations from observed behavior. Match evidence to the artifact's version and scope. Label consequential unresolved questions verification-needed; name the missing check, not an invented failure or replacement fact. Personal impressions and reviewer labels are not verification or voice rules. Text cannot establish unseen layout.
 
 ## Findings and rounds
 
@@ -25,7 +27,7 @@ Each material finding needs nonempty `location` (quote/section), `concern`, `bas
 
 Score 1-5 within assessed scope, from substantial mismatch to no material mismatch found. `would_block` means consequential confusion or an explicit-requirement violation, not missing personal context. In R2, `irreducible` means local editing cannot resolve it.
 
-R1 is independent. In R2 recheck concerns against original text/support. Reviewer assertions are not new evidence; trace adopted claims to their grounds. Confidence or consensus does not create a violation.
+R1 is independent. Reviewer assertions are not new evidence. In R2 recheck concerns and substantive counterarguments against original text/support. Cross-read grounds, not votes: repeated agreement on the same passage adds no independent evidence. Trace adopted claims to their grounds; consensus does not create a violation.
 
 Return complete remaining R2 `findings`, including unchanged ones, or `[]`. `concessions` / `escalations` record actual changes, original issue, grounds and resulting finding/score/block change. Use `[]` for none, not "held my view".
 

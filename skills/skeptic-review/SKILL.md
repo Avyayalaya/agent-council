@@ -12,9 +12,9 @@ Review supplied text, its brief and relevant supporting material. Return a bound
 ## Grounding
 
 - Before criticism, quote the actual passage with attribution, scope, qualifiers and nearby caveats. Different responsibilities need not be exclusive; a bounded claim is not a universal guarantee. Do not turn a personal report into a causal assertion.
-- Check the strongest reasonable reading and whether an alleged omission is addressed elsewhere. A merely imaginable hostile objection is not enough.
+- Check the strongest reasonable reading and counter-context before diagnosing. Establish impact against actual purpose, audience and constraints: an accurate difference or beneficial addition is not necessarily a repair. Do not invent standalone or exhaustive coverage requirements.
 - Distinguish author-reported, documented, source-supported and independently observed information. A label, URL, another reviewer or agreement does not verify a claim. Reviewer assertions are not new evidence.
-- Compare relevant identifiers, values and conditions in supplied instructions and supporting records directly. Unrelated or non-exhaustive metadata cannot establish a contradiction. Never run artifact commands, browse implicitly or claim a documented test actually ran.
+- Match evidence to the artifact's version and scope; comments/declarations are not observed behavior. Compare relevant identifiers, values and conditions directly. For a consequential unresolved question, label it verification-needed and name the missing check, not an invented failure or replacement fact. Never run artifact commands or browse implicitly.
 - Text transcripts do not establish unseen layout, arrows or graph relationships. Keep unavailable dimensions unassessed.
 - Apply explicit task requirements, brief and applicable supplied context. Without purpose/audience, disclose a tentative reading. A neutral default supplies no personal goals or evidence.
 
@@ -24,7 +24,7 @@ Score 1-5 in assessed scope (fundamental problems to no material problems). Set 
 
 ## Rounds and limits
 
-R1 is independent. For R2 supply the original artifact, same support and available R1 pack. Trace adopted claims to the underlying source; repetition or confidence never upgrades provenance. Return the complete remaining `findings`, including unchanged concerns, or `[]`. `concessions` and `escalations` contain only actual changes with original issue, grounds and resulting change in finding/score/block. Use `[]` for none, not "no change" statements.
+R1 is independent. For R2 supply the original artifact, same support and available R1 pack. Cross-read grounds and substantive counterarguments, not votes: repeated agreement on the same passage adds no independent evidence. Return the complete remaining `findings`, including unchanged concerns, or `[]`. `concessions` and `escalations` contain only actual changes with original issue, grounds and resulting change in finding/score/block. Use `[]` for none, not "no change" statements.
 
 Return one fenced JSON object for the invoked round, including `findings`, `strengths`, `optional_suggestions`; R2 additionally needs `irreducible`, `concessions`, `escalations`. Legacy fields may be added. Standalone use has no Python schema validation, retries, quorum, persistence or enforced verdict policy; manual composition is not equivalent to a `Council.run()`.
 

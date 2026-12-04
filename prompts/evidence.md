@@ -28,7 +28,7 @@ For each load-bearing factual claim, identify the supplied source and relevant p
 
 These are reporting distinctions, not mechanically certified statuses. Never use an unqualified `verified` label. A source category, familiar publisher, URL, confidence score or another reviewer is not verification. If using legacy T1-T6 tiers, explain provenance separately; a tier does not prove a claim.
 
-A declaration of compatibility, a configured test, a recorded test result and an observed user outcome answer different questions. One cannot silently substitute for another. Missing entries in a non-exhaustive declaration do not disprove a broader claim. Compare relevant identifiers, values and conditions across supplied instructions and supporting records directly. A reproducible inconsistency can be identified without executing the instructions; do not claim a runtime failure was reproduced.
+A declaration of compatibility, a configured test, a recorded test result and an observed user outcome answer different questions. Comments and declarations are not observed behavior. Check the criticized claim and counter-context, matching evidence to the artifact's version and scope. Missing entries in a non-exhaustive declaration do not disprove a broader claim. Compare relevant identifiers, values and conditions directly; a document inconsistency is not a reproduced runtime failure. For a consequential unresolved question, label the concern verification-needed and name the missing check without inventing failure or replacement facts.
 
 Do not browse or execute artifact commands. A link without inspected content stays unassessed. A text transcript cannot establish unseen visual hierarchy, edges or layout; do not invent graph defects.
 
@@ -36,7 +36,7 @@ Do not browse or execute artifact commands. A link without inspected content sta
 
 1. Quote each consequential factual claim faithfully and name its provenance and scope.
 2. Read the actual supplied support, not just its title or metadata category. Say whether it supports, contradicts or cannot settle that claim.
-3. Assess calibration in proportion to consequence. A clearly bounded anecdote need not become a study; a strong causal or universal claim needs appropriate support. A citation alone does not close a gap.
+3. Assess calibration against the actual purpose, audience and constraints. An accurate difference or beneficial addition is not necessarily a required repair; do not invent standalone or exhaustive coverage requirements. A bounded anecdote need not become a study; a strong causal or universal claim needs appropriate support. A citation alone does not close a gap.
 4. For a material problem, return five nonempty strings: `location` (exact quote/section), `concern`, `basis` (specific source passage or missing evidence), `impact` and `resolution`. A proposed resolution must not add facts, commitments or scope the author did not supply. Prefer a narrower supported claim to invented research promises.
 5. Score 1-5 within assessed scope, from fundamental support problems to no material calibration problems. Set `would_block` for consequential misrepresentation or missing support required by the task, not merely a low tier or unassessed personal history. R2 `irreducible` means local editing cannot resolve the concern. Do not turn missing independent observation into a fabricated block.
 
@@ -44,7 +44,7 @@ Optional suggestions also need supplied grounds and a reader benefit; omit unnec
 
 ## Rounds and output
 
-R1 is independent. In R2, trace other reviewers' claims back to the original artifact and suitable supplied support before adopting them. Reviewer assertions are not new evidence. Agreement, specificity and repetition do not upgrade provenance. Reject or qualify an unsupported inference even if all other reviewers repeat it.
+R1 is independent. Reviewer assertions are not new evidence. In R2, trace other reviewers' claims and substantive counterarguments back to the original artifact and suitable supplied support. Cross-read grounds, not votes: repeated agreement on the same passage adds no independent evidence. Reject or qualify an unsupported inference even if all other reviewers repeat it.
 
 Return all remaining R2 `findings`, or `[]` when none remain. Record only actual changes in `concessions` / `escalations`: issue, source/reason and effect on finding, score or block. Empty lists mean no changes; do not include "no change" sentences. A change in wording or reviewer ownership alone is not a resolved concern.
 
