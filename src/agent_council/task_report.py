@@ -13,6 +13,7 @@ def review_result(verdict: Verdict, minimum: int, policy: VerdictPolicy) -> dict
     """Keep actual participation separate from synthesis, including typed R2 data."""
     data = verdict.to_dict()
     participants = {}
+    changes = {}
     for role, result in verdict.deliberators.items():
         r2_valid = (
             result.raw_r2 is not None
@@ -27,6 +28,27 @@ def review_result(verdict: Verdict, minimum: int, policy: VerdictPolicy) -> dict
             "r1_schema_failed": result.r1_schema_failed,
             "r2_schema_failed": result.r2_schema_failed,
         }
+        rounds = {}
+        for number, valid, payload in (
+            (1, result.succeeded, result.raw_r1), (2, r2_valid, result.raw_r2),
+        ):
+            rounds[f"r{number}"] = {
+                "valid": valid,
+                "score": payload.get("score") if valid and payload else None,
+                "would_block": payload.get("would_block") if valid and payload else None,
+                "schema_reprompts": getattr(result, f"r{number}_reprompts"),
+                "outcome": getattr(result, f"r{number}_outcome"),
+            }
+        comparable = result.succeeded and r2_valid
+        r1_score, r2_score = rounds["r1"]["score"], rounds["r2"]["score"]
+        changes[role] = {
+            **rounds,
+            "score_delta": r2_score - r1_score if comparable and r1_score is not None and r2_score is not None else None,
+            "block_changed": (
+                rounds["r1"]["would_block"] != rounds["r2"]["would_block"]
+                if comparable and all(rounds[r]["would_block"] is not None for r in ("r1", "r2")) else None
+            ),
+        }
         # Core legacy strings remain unchanged; this view uses the typed source.
         if r2_valid:
             for name in ("concessions", "escalations"):
@@ -37,7 +59,11 @@ def review_result(verdict: Verdict, minimum: int, policy: VerdictPolicy) -> dict
     data["participation"] = {
         "valid_r1_count": count, "minimum_valid_r1": minimum,
         "quorum_met": count >= minimum, "reviewers": participants,
+        "valid_r2_count": sum(p["valid_r2"] for p in participants.values()),
+        "participating_r2_count": sum(p["participating_round"] == 2 for p in participants.values()),
+        "r1_fallback_count": sum(p["participating_round"] == 1 for p in participants.values()),
     }
+    data["round_changes"] = changes
     data["model_recommendation"] = (verdict.adjudicator_raw or {}).get("verdict")
     data["model_reasoning"] = (verdict.adjudicator_raw or {}).get("reasoning")
     policy_verdict, policy_reason = policy.apply(verdict.deliberators, min_deliberators=minimum)
@@ -134,6 +160,40 @@ def render_task_report(record: dict[str, Any]) -> str:
                 f"schema-failure flags {facts['r1_schema_failed']}/{facts['r2_schema_failed']}."
             )
         lines += ["", "A valid R2 never repairs invalid R1 for quorum. Failure flags are not exclusive error categories."]
+        for label, key in (
+            ("Valid R2", "valid_r2_count"), ("Participating R2", "participating_r2_count"),
+            ("Valid R1 fallback", "r1_fallback_count"),
+        ):
+            lines.append(f"{label}: {participation.get(key, 'not recorded')}.")
+    else:
+        lines.append("Participation counts: not recorded.")
+    lines += ["", "## Recorded round values and schema attempts (not inferred from model prose)"]
+    round_changes = review.get("round_changes")
+    if round_changes is None:
+        lines.append("Not recorded; no round deltas or retry outcomes inferred from legacy records.")
+    else:
+        for role, facts in round_changes.items():
+            lines.append(f"- {_literal(role)}:")
+            for name in ("r1", "r2"):
+                round_facts = facts[name]
+                score = round_facts["score"] if round_facts["score"] is not None else "not comparable"
+                block = round_facts["would_block"] if round_facts["would_block"] is not None else "not comparable"
+                attempts = round_facts["schema_reprompts"]
+                lines.append(
+                    f"  {name.upper()}: valid {round_facts['valid']}; score {score}; block {block}; "
+                    f"schema reprompts {attempts if attempts is not None else 'not recorded'}; "
+                    f"outcome {_literal(round_facts['outcome'] or 'not recorded')}."
+                )
+            delta = facts["score_delta"]
+            block_change = facts["block_changed"]
+            lines.append(
+                f"  Score delta (R2 minus R1): {delta if delta is not None else 'not comparable'}; "
+                f"block changed: {block_change if block_change is not None else 'not comparable'}."
+            )
+    lines.append(
+        f"Synthesis schema reprompts: {review.get('adjudicator_reprompts') if review.get('adjudicator_reprompts') is not None else 'not recorded'}; "
+        f"outcome {_literal(review.get('adjudicator_outcome') or 'not recorded')}."
+    )
     lines += ["", "## Base code policy (before synthesis merge and final failure enforcement)"]
     policy = review.get("base_policy")
     if policy is None:

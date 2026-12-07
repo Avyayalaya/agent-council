@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Task reports expose valid per-round scores/block changes, participation counts
+  and actual schema-reprompt outcomes. Missing legacy metadata is not backfilled;
+  submitted model explanations remain separate from recorded values.
 - Task review views/reports separate the configured base policy computation,
   submitted model recommendation/explanation and final enforced verdict.
   Existing saved records are not backfilled; core decision behavior is unchanged.

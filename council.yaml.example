@@ -35,7 +35,7 @@ runtime:
 # with a local model instead of Claude. Pick exactly one runtime block.
 #
 # Copilot ACP is a separate opt-in (not a local model). Replace the runtime
-# block, do not retain Claude flags. Requires qualified CLI 1.0.74-0 and an
+# block, do not retain Claude flags. Requires pinned CLI 1.0.119 and an
 # already inherited token; native saved-account-only auth is unsupported.
 # See docs/copilot-acp.md for isolation and retention limits.
 # runtime:

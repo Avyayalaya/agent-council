@@ -247,6 +247,10 @@ class Council:
                 r1_schema_failed=r1_schema_failed,
                 r2_schema_failed=r2_schema_failed,
                 r2_error=r2.get("error") if r2 else None,
+                r1_reprompts=r1.get("reprompts") if r1 else None,
+                r2_reprompts=r2.get("reprompts") if r2 else None,
+                r1_outcome=r1.get("outcome") if r1 else None,
+                r2_outcome=r2.get("outcome") if r2 else None,
             )
             if r1 and r1.get("payload") and not r1_schema_failed:
                 payload = r1["payload"]
@@ -356,6 +360,8 @@ class Council:
             adjudicator_raw=adj_payload,
             span_id=span_id,
             adjudicator_error=adj_error,
+            adjudicator_reprompts=adj_schema_meta.get("reprompts"),
+            adjudicator_outcome=adj_schema_meta.get("outcome"),
             artifact_sha256=artifact_sha,
             review_brief_sha256=review_brief_sha,
             strengths=list(dict.fromkeys((adj_payload or {}).get("strengths") or [])) if not adj_error else [],
@@ -480,6 +486,7 @@ class Council:
                     **partial,
                     "error": f"{type(outcome).__name__}: {outcome}",
                     "schema_failed": True,
+                    "outcome": "retry_runtime_failed" if partial.get("reprompts") else "runtime_failed",
                     "schema_errors": [
                         *partial.get("schema_errors", []),
                         f"adapter raised: {type(outcome).__name__}",
@@ -516,6 +523,7 @@ class Council:
                 "schema_errors": [],
                 "reprompts": 0,
                 "raw_retry": None,
+                "outcome": "valid",
             }
 
         detail_validation_failed = review_decision_is_valid(payload, role, round_num)
@@ -552,6 +560,7 @@ class Council:
                 "schema_errors": errors,
                 "reprompts": MAX_REPROMPTS,
                 "raw_retry": None,
+                "outcome": "retry_runtime_failed",
             }
 
         if ok2:
@@ -563,6 +572,7 @@ class Council:
                 "schema_errors": errors,
                 "reprompts": 1,
                 "raw_retry": raw_retry,
+                "outcome": "valid_after_retry",
             }
 
         # Still invalid after one retry — flag schema_failed for verdict policy.
@@ -582,6 +592,7 @@ class Council:
             "schema_errors": errors + errors2,
             "reprompts": MAX_REPROMPTS,
             "raw_retry": raw_retry,
+            "outcome": "schema_failed",
         }
 
     async def _invoke_adjudicator(
@@ -632,6 +643,7 @@ class Council:
                 "schema_errors": [],
                 "reprompts": 0,
                 "raw_retry": None,
+                "outcome": "runtime_failed",
             }
         result["prior_verdicts_count"] = len(prior_verdicts or [])
         return result["raw"], result["payload"], result
@@ -686,6 +698,7 @@ class Council:
             "adjudicator_error": verdict.adjudicator_error,
             "adjudicator_schema_failed": bool(adjudicator_schema.get("schema_failed")),
             "adjudicator_reprompts": int(adjudicator_schema.get("reprompts", 0)),
+            "adjudicator_outcome": verdict.adjudicator_outcome,
             "prior_verdicts_used": int(prior_verdicts_used),
             "runtime": self.adapter.adapter_name(),
             "model": getattr(self.adapter, "default_model", "") or "",

@@ -413,6 +413,81 @@ class TaskWorkflowTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Not recorded; no model explanation inferred.", report)
         self.assertEqual(before, json.dumps(result, sort_keys=True))
 
+    async def test_report_records_actual_round_values_without_false_invalid_deltas(self):
+        valid = json.dumps({"score": 4, "would_block": False, "irreducible": False})
+        scripts = {
+            "skeptic": [
+                json.dumps({"score": 2.5, "would_block": True}),
+                valid,
+            ],
+            "voice_identity": [valid, valid],
+            "evidence": ["malformed", "malformed", valid],
+            "strategy": [valid, RuntimeError("scripted R2 failure")],
+        }
+        calls = {}
+        original_invoke = self.runtime.invoke
+        async def scripted(prompt, context, model=None):
+            role = prompt.splitlines()[0].removeprefix("ROLE:")
+            if role == "adjudicator":
+                return await original_invoke(prompt, context, model)
+            index = calls.get(role, 0)
+            calls[role] = index + 1
+            response = scripts[role][index]
+            if isinstance(response, Exception):
+                raise response
+            return response
+        self.runtime.invoke = scripted
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        rounds = review["round_changes"]
+        self.assertEqual(2.5, rounds["skeptic"]["r1"]["score"])
+        self.assertEqual(1.5, rounds["skeptic"]["score_delta"])
+        self.assertTrue(rounds["skeptic"]["block_changed"])
+        self.assertEqual(0, rounds["voice_identity"]["score_delta"])
+        self.assertFalse(rounds["voice_identity"]["block_changed"])
+        for role in ("evidence", "strategy"):
+            self.assertIsNone(rounds[role]["score_delta"])
+            self.assertIsNone(rounds[role]["block_changed"])
+        self.assertIsNone(rounds["evidence"]["r1"]["would_block"])
+        self.assertTrue(rounds["evidence"]["r2"]["valid"])
+        self.assertEqual("schema_failed", rounds["evidence"]["r1"]["outcome"])
+        self.assertEqual(1, rounds["evidence"]["r1"]["schema_reprompts"])
+        self.assertIsNone(rounds["strategy"]["r2"]["would_block"])
+        self.assertEqual("runtime_failed", rounds["strategy"]["r2"]["outcome"])
+        counts = review["participation"]
+        self.assertEqual(3, counts["valid_r1_count"])
+        self.assertEqual(3, counts["valid_r2_count"])
+        self.assertEqual(2, counts["participating_r2_count"])
+        self.assertEqual(1, counts["r1_fallback_count"])
+        self.assertEqual(result, self.persisted())
+        report = render_task_report(result)
+        self.assertIn("Score delta (R2 minus R1): 1.5; block changed: True", report)
+        self.assertIn("schema reprompts 1; outcome schema\\_failed", report)
+        self.assertIn("block not comparable", report)
+
+    async def test_unrun_round_and_legacy_retry_metadata_remain_unrecorded(self):
+        self.council.config["protocol"]["rounds"] = 1
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        for facts in review["round_changes"].values():
+            self.assertFalse(facts["r2"]["valid"])
+            self.assertIsNone(facts["r2"]["outcome"])
+            self.assertIsNone(facts["r2"]["schema_reprompts"])
+            self.assertIsNone(facts["score_delta"])
+        self.assertEqual(0, review["participation"]["valid_r2_count"])
+        self.assertEqual(4, review["participation"]["r1_fallback_count"])
+        del review["round_changes"]
+        del review["adjudicator_reprompts"]
+        del review["adjudicator_outcome"]
+        for key in ("valid_r2_count", "participating_r2_count", "r1_fallback_count"):
+            del review["participation"][key]
+        before = json.dumps(result, sort_keys=True)
+        report = render_task_report(result)
+        self.assertIn("no round deltas or retry outcomes inferred from legacy records", report)
+        self.assertIn("Synthesis schema reprompts: not recorded; outcome not recorded", report)
+        self.assertIn("Valid R2: not recorded", report)
+        self.assertEqual(before, json.dumps(result, sort_keys=True))
+
     async def test_changed_text_without_changed_assessment_stops_after_recheck(self):
         self.artifact.write_text(FIXTURE["flawed"])
         async def unrelated_change(request):

@@ -41,7 +41,7 @@ FORM: Adapt the existing prototype landing composition; no new concept selection
     <div><strong>Enforce a verdict</strong><span>Return reasons and required changes or explicit limitations.</span></div>
   </div>
   <div class="verdict-key" aria-label="Public verdicts">
-    <span><svg class="icon" aria-hidden="true"><use href="#check"></use></svg><code>SHIP</code> Review permits shipping</span>
+    <span><svg class="icon" aria-hidden="true"><use href="#check"></use></svg><code>SHIP</code> Review cleared</span>
     <span><svg class="icon" aria-hidden="true"><use href="#change"></use></svg><code>REVISE</code> Changes needed</span>
     <span><svg class="icon" aria-hidden="true"><use href="#pause"></use></svg><code>HOLD</code> Blocking concern</span>
     <span><svg class="icon" aria-hidden="true"><use href="#incomplete"></use></svg><code>INCOMPLETE</code> Review incomplete</span>

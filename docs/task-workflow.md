@@ -6,7 +6,9 @@ nav_order: 4
 
 # Task records and bounded producer handoffs
 
-**Engineering candidate, not an internally migrated or cohort-qualified release.**
+**Engineering candidate; not yet published or activated in the internal host.**
+Bounded public review cohorts have completed; broader quality and reliability
+limits remain in [the runtime evidence](copilot-acp.md#evidence-boundary).
 The existing `Council.run()`, CLI `review` and MCP `council_review` behavior is
 unchanged. This opt-in Python wrapper adds task accounting and a local readable
 report. It does not give the review runtime tools or turn a verdict into permission.
@@ -212,6 +214,22 @@ If the latest proposal was not reviewed, the last reviewed version is named
 separately. Missing source detail is not invented.
 The saved model dissent summary is rendered separately with literal escaping.
 An absent summary is labelled not supplied, not proof of consensus.
+
+New records also include `round_changes`: valid R1/R2 submitted scores and block
+flags, `score_delta` (R2 minus R1) and `block_changed`. Deltas require two valid,
+comparable rounds; invalid or unrun rounds have null values, not false approval.
+Participation reports valid R1/R2 counts separately from participating R2 and
+valid-R1 fallback counts. Valid R2 still cannot rescue invalid R1 for quorum.
+
+Optional `r1_reprompts` / `r2_reprompts` and `r1_outcome` / `r2_outcome` are
+captured by the orchestrator, as are `adjudicator_reprompts` and
+`adjudicator_outcome`. A count is schema reprompts issued (zero or one), not
+whole-run retries. Outcomes are `valid`, `valid_after_retry`, `schema_failed`
+(retry exhausted), `runtime_failed` (initial call failed), or
+`retry_runtime_failed`. Unrun rounds and legacy metadata are null/not recorded.
+The report does not reread logs or infer transitions from model prose, nor does
+it backfill old records. Model reasoning/concessions/escalations remain separate
+submitted assessments; numbers alone do not prove agreement or correctness.
 
 New review views record `base_policy` (the configured `VerdictPolicy.apply`
 outcome/reason), `model_recommendation` and intact `model_reasoning` separately

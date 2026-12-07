@@ -25,6 +25,14 @@ state that limitation. Do not silently audit a changed file, browse for missing
 support, search a private corpus or treat a URL as retrieved content.
 An audit does not grant new read, write, execution or data-sharing authority.
 
+For review-input preparation, separate input modality from the requested JSON
+output schema. Text-only input cannot establish unseen visuals or execution.
+Supply directly relevant already-permitted source/test/fixture passages where
+claims depend on them, with a bounded inventory of supplied versus linked-only
+or unavailable support and its revision/date/check scope. This is not new
+retrieval or execution authority. Missing review access limits assessment, not
+automatically the accuracy of the original or a requirement to add hedges.
+
 Keep three different decision layers visible:
 
 | Layer | What it establishes |
@@ -67,6 +75,12 @@ Audit **strengths and proposed repairs as well as objections**. A persuasive
 replacement can be less accurate than the original. Preserve a strength only
 when the captured artifact actually exhibits it; do not turn generic praise
 into evidence of testing, adoption or success.
+
+Check replacement facts, versions/pins, commitments and qualifiers against
+support before applying them. Revise or withhold an unsupported replacement,
+not automatically weaken an accurate original. Dated personal goals remain
+background unless their currency and task applicability are established;
+old scores do not establish present priorities.
 
 Before accepting a contradiction, quote the criticized passage **and its
 counter-context**, including caveats, audience and time scope. A missing item

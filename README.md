@@ -45,6 +45,57 @@ claude plugin update agent-council@agent-council
 
 Restart Claude Code after updating. Plugin `0.1.5` and Python package `0.1.0` are independent versions. This checkout is a release candidate until its changes are published; installing from GitHub retrieves the published repository, not a local worktree.
 
+### Upgrade or test the unpublished changes
+
+The redesigned homepage, fictional walkthrough, design assets and public review,
+task/report and audit improvements travel together in this repository. Updating
+an installed client does not deploy the website or activate a private host.
+
+**After merge to GitHub's default branch:** plugin users run the marketplace and
+plugin update commands above, then restart the client. Python users update their
+existing clean clone on that branch (`git pull --ff-only`) and run
+`python -m pip install -e .` in their selected environment. Manual MCP users also
+install `mcp>=1.0` in that same interpreter, keep registration pointed at that
+clone's `mcp/agent_council_mcp_server.py`, and restart the server/client.
+An editable install follows that clone, not an unrelated global installation.
+
+**Before merge:** ordinary GitHub installation still gets the published branch.
+Test the PR in a separate clone/environment, not by replacing an active host:
+
+```bash
+git clone https://github.com/Avyayalaya/agent-council.git council-review
+cd council-review
+git fetch origin pull/<PR-number>/head
+git checkout --detach FETCH_HEAD
+python -m venv .venv
+```
+
+Activate that environment using your platform's venv instructions, then run
+`python -m pip install -e .` and, for MCP, `python -m pip install "mcp>=1.0"`.
+Start with the offline mock example in [Quickstart](#quickstart); its expected
+`REVISE` is protocol evidence, not judgment of your work. Manual MCP registration
+can point a separate test client at this clone/interpreter. Plugin testing uses
+`claude plugin marketplace add <absolute-review-clone>` followed by the normal
+plugin install command in an isolated client profile; do not replace an active
+marketplace/profile just to preview the PR.
+
+Keep custom configs, personal voice/goals and review records outside the clone
+and plugin cache. They are not bundled or migrated by an upgrade. Preserve their
+paths, runtime and authority choices; copying the example must not overwrite
+them. Core verdict enums, policy and rounds remain compatible. Copilot ACP
+requires exact CLI `1.0.119` and inherited-token authentication; old `1.0.74-0`
+is rejected, not silently upgraded. Plugin `0.1.5` and Python `0.1.0` are separate
+version lines; neither proves the serving source. Use the selected server's
+`council_provenance` to check its loaded paths/source and current config/prompt
+hashes after restart. Old task records remain readable without invented new
+metadata; a changed prompt may produce different judgments.
+
+Validate your config with `python -m agent_council validate-config <config-path>`
+using the same interpreter that launches MCP. Installing MCP into another Python
+does not validate this loader. Keep the indentation-based YAML subset used by
+the example, or install the existing optional extra with
+`python -m pip install -e ".[yaml]"` for richer generated YAML.
+
 ### Python (pip from source)
 
 ```bash

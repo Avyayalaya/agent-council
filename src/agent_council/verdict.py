@@ -109,6 +109,10 @@ class DeliberatorResult:
     r2_error: str | None = None
     r1_findings: list[ReviewFinding] = field(default_factory=list)
     r2_findings: list[ReviewFinding] | None = None
+    r1_reprompts: int | None = None
+    r2_reprompts: int | None = None
+    r1_outcome: str | None = None
+    r2_outcome: str | None = None
 
     @property
     def succeeded(self) -> bool:
@@ -142,6 +146,8 @@ class Verdict:
     review_brief_sha256: str | None = None
     strengths: list[str] = field(default_factory=list)
     optional_suggestions: list[str] = field(default_factory=list)
+    adjudicator_reprompts: int | None = None
+    adjudicator_outcome: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serializable representation suitable for JSON output."""
@@ -166,6 +172,10 @@ class Verdict:
                     "r1_schema_failed": v.r1_schema_failed,
                     "r2_schema_failed": v.r2_schema_failed,
                     "r2_error": v.r2_error,
+                    "r1_reprompts": v.r1_reprompts,
+                    "r2_reprompts": v.r2_reprompts,
+                    "r1_outcome": v.r1_outcome,
+                    "r2_outcome": v.r2_outcome,
                     "r1_findings": [asdict(finding) for finding in v.r1_findings],
                     "r2_findings": (
                         [asdict(finding) for finding in v.r2_findings]
@@ -176,6 +186,8 @@ class Verdict:
             },
             "span_id": self.span_id,
             "adjudicator_error": self.adjudicator_error,
+            "adjudicator_reprompts": self.adjudicator_reprompts,
+            "adjudicator_outcome": self.adjudicator_outcome,
             "artifact_sha256": self.artifact_sha256,
             "review_brief_sha256": self.review_brief_sha256,
             "strengths": self.strengths,
