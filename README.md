@@ -21,12 +21,80 @@ No required SDK or API key in the core package. Runtime adapters use a configure
 
 ### Claude Code (plugin)
 
+Requires Python on `PATH` and the MCP dependency installed into that same interpreter:
+
 ```bash
-claude plugin marketplace add Avyayalaya/agent-council
-claude plugin install agent-council@avyayalaya
+python -m pip install "mcp>=1.0"
 ```
 
-Then in any Claude Code session: `/council-review path/to/artifact.md` or `/council-sweep`.
+```bash
+claude plugin marketplace add Avyayalaya/agent-council
+claude plugin install agent-council@agent-council
+```
+
+Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md`. The command calls the bundled `council_review` MCP tool; the server imports the Python source from the installed plugin, not an unrelated global Council installation.
+
+The bundled configuration selects `claude_cli` with the `sonnet` model alias. It requires a working, authenticated Claude CLI and sends review inputs to that provider. It starts with a labelled **neutral default**, not example personal preferences: assess the stated purpose, preserve the author's register and disclose unassessed dimensions. No voice/goals files or setup questionnaire are required. Reviews write logs and captured inputs beside the selected configuration by default. See [MCP setup](mcp/README.md) for configuration, storage and an offline check.
+
+To update an existing installation after a release:
+
+```bash
+claude plugin marketplace update agent-council
+claude plugin update agent-council@agent-council
+```
+
+Restart Claude Code after updating. Plugin `0.1.5` and Python package `0.1.0` are independent versions. This checkout is a release candidate until its changes are published; installing from GitHub retrieves the published repository, not a local worktree.
+
+### Upgrade or test the unpublished changes
+
+The redesigned homepage, fictional walkthrough, design assets and public review,
+task/report and audit improvements travel together in this repository. Updating
+an installed client does not deploy the website or activate a private host.
+
+**After merge to GitHub's default branch:** plugin users run the marketplace and
+plugin update commands above, then restart the client. Python users update their
+existing clean clone on that branch (`git pull --ff-only`) and run
+`python -m pip install -e .` in their selected environment. Manual MCP users also
+install `mcp>=1.0` in that same interpreter, keep registration pointed at that
+clone's `mcp/agent_council_mcp_server.py`, and restart the server/client.
+An editable install follows that clone, not an unrelated global installation.
+
+**Before merge:** ordinary GitHub installation still gets the published branch.
+Test the PR in a separate clone/environment, not by replacing an active host:
+
+```bash
+git clone https://github.com/Avyayalaya/agent-council.git council-review
+cd council-review
+git fetch origin pull/<PR-number>/head
+git checkout --detach FETCH_HEAD
+python -m venv .venv
+```
+
+Activate that environment using your platform's venv instructions, then run
+`python -m pip install -e .` and, for MCP, `python -m pip install "mcp>=1.0"`.
+Start with the offline mock example in [Quickstart](#quickstart); its expected
+`REVISE` is protocol evidence, not judgment of your work. Manual MCP registration
+can point a separate test client at this clone/interpreter. Plugin testing uses
+`claude plugin marketplace add <absolute-review-clone>` followed by the normal
+plugin install command in an isolated client profile; do not replace an active
+marketplace/profile just to preview the PR.
+
+Keep custom configs, personal voice/goals and review records outside the clone
+and plugin cache. They are not bundled or migrated by an upgrade. Preserve their
+paths, runtime and authority choices; copying the example must not overwrite
+them. Core verdict enums, policy and rounds remain compatible. Copilot ACP
+requires exact CLI `1.0.119` and inherited-token authentication; old `1.0.74-0`
+is rejected, not silently upgraded. Plugin `0.1.5` and Python `0.1.0` are separate
+version lines; neither proves the serving source. Use the selected server's
+`council_provenance` to check its loaded paths/source and current config/prompt
+hashes after restart. Old task records remain readable without invented new
+metadata; a changed prompt may produce different judgments.
+
+Validate your config with `python -m agent_council validate-config <config-path>`
+using the same interpreter that launches MCP. Installing MCP into another Python
+does not validate this loader. Keep the indentation-based YAML subset used by
+the example, or install the existing optional extra with
+`python -m pip install -e ".[yaml]"` for richer generated YAML.
 
 ### Python (pip from source)
 
@@ -39,6 +107,55 @@ python -m agent_council review path/to/artifact.md --tier=1 --config=council.yam
 ```
 
 Python 3.11–3.13 are covered by [CI](.github/workflows/test.yml) and recommended. The [package metadata](pyproject.toml) permits Python ≥3.10, a broader range than is currently tested. A configured runtime is also needed; `mock_cli` needs no model or external service.
+
+### Copilot ACP (opt-in configured runtime)
+
+The additive `copilot_acp` adapter uses Copilot CLI's documented ACP stdio
+protocol, not prompt arguments or a private bridge. It is separate from Rob's
+open `copilot_cli` contribution in #3; no presets or implementation from that
+contribution are included here. The default runtime is unchanged.
+
+**The pinned CLI 1.0.119 profile has completed two bounded live cohorts, not
+broad reliability, safety or quality qualification.** The old tool-event profile
+is rejected; a current-profile four-R1 timeout remains unexplained despite later
+success. No-model health checks are not inference evidence. See
+[the runtime evidence and limits](docs/copilot-acp.md#evidence-boundary).
+
+Copy the neutral `council.yaml.example` to `council.yaml` and replace only its
+`runtime` block:
+
+```yaml
+runtime:
+  type: copilot_acp
+  binary: copilot
+  model: auto
+  startup_timeout_seconds: 20
+  timeout_seconds: 300
+```
+
+Requires the version-qualified **Copilot CLI 1.0.119** and an **already inherited**
+`COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` authorised for your chosen
+GitHub host. Do not copy tokens into YAML. Saved-account/keychain-only login
+cannot currently be combined with this adapter's isolated home: it fails
+explicitly rather than importing account files or switching accounts/providers.
+Custom-provider settings and arbitrary CLI flags are rejected. An explicit
+per-call model overrides the configured model; a mismatched session is refused.
+`auto` is an explicit choice of Copilot routing, not a reproducible model pin.
+Older versions, including `1.0.74-0`, are unsupported: their tool-filter behavior
+cannot support this profile. The adapter does not install or update the CLI.
+
+From the clone, first run a **no-model** check:
+
+```bash
+python -m agent_council health --config=council.yaml
+```
+
+`copilot_acp: OK` means version/protocol/session initialization succeeded, not
+that model access or review quality was demonstrated. A review command is a
+separate inference action using the selected account/model. See
+[ACP controls and limits](docs/copilot-acp.md) before running it. MCP clients
+can call `council_provenance(config=..., check_runtime=True)` for a scoped,
+no-model receipt from their actual server process.
 
 ### MCP server (Claude Desktop, Cursor, Cline, custom agents)
 
@@ -64,6 +181,19 @@ Add to your client's MCP config:
 
 Tool exposed: `council_review(artifact_path, tier=1)`. Full setup: [mcp/README.md](mcp/README.md). Use the Python CLI for sweep and audit.
 
+For opt-in task/version accounting, `council_task_review` adds one captured
+review and a reusable readable report. The Python `TaskWorkflow` can also hand
+off at most two scoped repairs to a caller-owned producer. SHIP, completed
+requirements and editing authority remain separate; this engineering candidate
+is not an internal-host migration or cohort-quality qualification. See
+[task records and bounded handoffs](docs/task-workflow.md).
+
+Before acting on returned advice, [audit the Council output](docs/auditing-output.md):
+keep its original verdict visible and assess objections, repairs and strengths
+against the captured artifact and supplied context. New task reports separate
+base code policy, model explanation and final verdict; this host audit adds no
+default round, editing permission or quality guarantee.
+
 ### GitHub Copilot CLI, Cursor, Cline, OpenCode (via APM Skills)
 
 Plugin release `v0.1.1` introduced the standalone Skills under [`skills/`](skills/), so any APM-compatible harness gets the methodology inline — no Python CLI required for single-perspective review. Plugin releases and the Python package are versioned independently; the Python package remains at `0.1.0`. See the [CHANGELOG](CHANGELOG.md) for plugin release history.
@@ -76,8 +206,8 @@ apm install agent-council --target copilot
 Then in the harness, load one Skill at a time:
 
 - [`skeptic-review`](skills/skeptic-review/) — adversarial steelman pass
-- [`voice-identity-review`](skills/voice-identity-review/) — line-level voice audit + CXO test
-- [`evidence-calibration-review`](skills/evidence-calibration-review/) — per-claim T1-T6 evidence-tier audit
+- [`voice-identity-review`](skills/voice-identity-review/) — clarity and fit to supplied style requirements
+- [`evidence-calibration-review`](skills/evidence-calibration-review/) — claim/support comparison and evidence provenance
 - [`strategy-stakes-review`](skills/strategy-stakes-review/) — goal-fit and opportunity-cost check
 - [`adjudicator-synthesis`](skills/adjudicator-synthesis/) — verdict synthesis from 2+ deliberator outputs
 
@@ -88,7 +218,7 @@ Use cases per surface:
 | Run full automated Council on an artifact with parallel deliberators + 2-round cross-read + JSONL audit | `python -m agent_council review path/to/artifact.md --tier=1 --config=council.yaml` or MCP `council_review` tool |
 | Apply one deliberator role to a doc I am editing right now (Copilot, Claude, Cursor) | Load the matching Skill |
 | Compose 2 or 3 deliberators ad-hoc for a multi-angle ad-hoc review | Load multiple Skills sequentially, then optionally load `adjudicator-synthesis` |
-| Use slash commands in Claude Code | `/council-review path/to/artifact.md` (Claude Code only) |
+| Use slash commands in Claude Code | `/agent-council:council-review path/to/artifact.md` (Claude Code only) |
 
 ### Skills vs CLI — what you get on each path
 
@@ -145,11 +275,11 @@ The author's workflow for authored, AI-generated and co-created content. The dia
 
 | Role | Concern | Reads |
 |---|---|---|
-| **Skeptic** | Adversarial review — catches premature coherence, narrative fallacy, survivorship bias, unstated assumptions | (artifact only) |
-| **Voice & Identity** | Voice DNA, banned-pattern enforcement, channel register, CXO test | Operator's voice corpus + persona DNA |
-| **Evidence & Calibration** | Assess supplied support, evidence tiers (T1–T6), confidence and base rates; identify gaps | Artifact + optional supplied source/context text |
-| **Strategy & Stakes** | Goal alignment, stake calibration, opportunity cost vs. operator's active projects | Operator's goals doc + project state |
-| **Adjudicator** | Separate synthesis, recommendation and revision brief; runtime enforces final verdict | Both review rounds + prior verdict summaries |
+| **Skeptic** | Test the actual argument, assumptions and material failure modes | Artifact + effective brief + optional context |
+| **Voice & Identity** | Clarity and stated reader fit; personal voice only against supplied requirements | Artifact + brief + optional voice examples |
+| **Evidence & Calibration** | Match exact claims to suitable supplied support and distinguish evidence provenance | Artifact + brief + optional source/context text |
+| **Strategy & Stakes** | Stated purpose and constraints; personal goals/portfolio only when supplied | Artifact + brief + optional goals/project state |
+| **Adjudicator** | Separate grounded synthesis and revision brief; runtime enforces final verdict | Artifact + brief + both review rounds + prior verdict summaries |
 
 ### Why a council, not a single judge?
 
@@ -188,9 +318,11 @@ Review output is human-readable unless `--json` is supplied. Each completed prot
 
 Council's reviewer guidance asks for consequential concerns, the supplied grounds for them, and the smallest useful change or evidence that would resolve them. It explicitly permits no findings when the work is sound. Synthesis can also return `strengths`: specific choices to preserve rather than generic praise.
 
+Reviewers must quote the actual claim with its scope and caveats before criticism. They distinguish author-reported, documented, source-supported and independently observed information; none is a blanket verification badge. Cross-read and synthesis must trace adopted concerns to supplied grounds, not turn reviewer agreement into fact. Text transcripts do not establish unseen diagram relationships. These are instructions to the model, not independently enforced truth checks.
+
 The final response separates **required changes** (`revision_brief`), **optional ideas** (`optional_suggestions`) and **what to preserve** (`strengths`). Optional ideas do not affect the code-enforced verdict policy or substitute for a missing required brief. Exact duplicate strings in the two lists are removed while original model output remains archived. Prompts ask for one action per underlying issue and forbid adding unsupplied facts or commitments to replacement wording. These are judgment instructions, not a mechanical guarantee that every suggested sentence is faithful; the operator still checks the proposal.
 
-Give the reviewers a short optional brief instead of asking them to infer your purpose:
+Run with the neutral default first, then optionally supply a more specific brief:
 
 ```text
 Purpose: share an early result, not promise a proven effect.
@@ -205,9 +337,11 @@ Save it as `review-brief.md` and pass it with the artifact:
 python -m agent_council review path/to/artifact.md --config=council.yaml --brief-file=review-brief.md
 ```
 
-Python callers can supply `await council.run(artifact, review_brief="Purpose: ...")`; MCP `council_review` accepts the same optional text argument. The brief reaches both rounds and synthesis. It supplements role-specific context without granting file/tool access or changing the configured quorum. Voice and Strategy can assess explicit style/purpose instructions in the brief without pretending to know a wider personal corpus.
+Python callers can supply `await council.run(artifact, review_brief="Purpose: ...")`; MCP `council_review` accepts the same optional text argument. A nonempty per-run brief **replaces** the optional top-level config `review_brief`; if omitted/None, that configuration value is used. Configs without the key (or with null) retain no brief. Invalid nonempty-text/UTF-8 inputs fail before review calls.
 
-The returned `artifact_sha256` identifies the captured UTF-8 text that was actually reviewed. The archive uses that same snapshot even if the on-disk file changes during review. A supplied brief is also archived and hashed as `review_brief_sha256`. Callers must compare versions before acting on a verdict; Council does not publish or apply changes for them.
+The effective brief reaches both rounds and synthesis. Configured role-specific `context_refs` still reach their reviewers; they are not removed or replaced by the brief. Explicit task requirements and applicable supplied context take precedence over neutral assumptions; conflicts must be disclosed. The neutral default invents no personal voice, banned patterns, goals or evidence. Without personal context, Voice and Strategy give bounded clarity/purpose reviews and identify unassessed personal dimensions. This grants no file/tool authority and changes no policy or quorum.
+
+The returned `artifact_sha256` identifies the captured UTF-8 text that was actually reviewed. The archive uses that same snapshot even if the on-disk file changes during review. The effective brief, including a config default, is archived and hashed as `review_brief_sha256`. Callers must compare versions before acting on a verdict; Council does not publish or apply changes for them.
 
 Reviewers may return structured `findings` with `location`, `concern`, `basis`, `impact` and `resolution`. Valid entries are retained separately as `r1_findings` and `r2_findings`, so a change of view remains inspectable. R2 `findings` is the complete remaining set, including an explicit empty list when all concerns were withdrawn. The older role-specific outputs are still accepted; known aliases such as `voice_violations` and `violations` are normalized without inventing missing details. Blank fields in normalized legacy records mean that detail was not supplied.
 
@@ -217,7 +351,7 @@ These changes establish clearer instructions and preserve their output; mock/scr
 
 ### See what a verdict looks like
 
-[`examples/demo/`](examples/demo/) ships a fictional LinkedIn post + the structured verdict the Council produced for it + the extracted revision brief. Read these first to calibrate expectations before running your first real review.
+[`examples/demo/`](examples/demo/) ships a historical fictional LinkedIn post, verdict and extracted revision brief. It illustrates the record format, not a current neutral-default judgment or evidence of review quality. The offline mock runtime likewise returns fixed fixture responses regardless of the artifact; use it for protocol checks, not substantive review.
 
 ### Tier classification
 

@@ -112,6 +112,41 @@ class SchemaEnforcementTest(unittest.TestCase):
     # ------------------------------------------------------------------
     # Tests
     # ------------------------------------------------------------------
+    def test_round_and_synthesis_attempt_metadata_matches_actual_outcomes(self):
+        reviewer = _wrap({"score": 3, "would_block": False, "irreducible": False})
+        synthesis = _wrap({"verdict": "SHIP", "reasoning": "Scripted", "revision_brief": None})
+        for round_num in (1, 2, 3):
+            valid = synthesis if round_num == 3 else reviewer
+            cases = (
+                ([valid], 0, "valid"),
+                (["malformed", valid], 1, "valid_after_retry"),
+                (["malformed", "malformed"], 1, "schema_failed"),
+                ([RuntimeError("initial scripted failure")], 0, "runtime_failed"),
+                (["malformed", RuntimeError("retry scripted failure")], 1, "retry_runtime_failed"),
+            )
+            for sequence, count, outcome in cases:
+                with self.subTest(round=round_num, outcome=outcome):
+                    adapter = ScriptedAdapter({})
+                    role = "adjudicator" if round_num == 3 else "skeptic"
+                    script = ([reviewer] if round_num == 2 else []) + sequence
+                    if round_num == 1:
+                        script += [reviewer]
+                    adapter.set_script(role, script)
+                    verdict = asyncio.run(_build_council_with_scripted(adapter).run(self.artifact_path))
+                    data = verdict.to_dict()
+                    record = json.loads(self.log_path.read_text().splitlines()[-1])
+                    if round_num == 3:
+                        self.assertEqual(count, data["adjudicator_reprompts"])
+                        self.assertEqual(outcome, data["adjudicator_outcome"])
+                        self.assertEqual(outcome, record["adjudicator_outcome"])
+                        self.assertEqual("SHIP" if outcome.startswith("valid") else "INCOMPLETE", verdict.verdict)
+                    else:
+                        facts = data["deliberators"][role]
+                        self.assertEqual(count, facts[f"r{round_num}_reprompts"])
+                        self.assertEqual(outcome, facts[f"r{round_num}_outcome"])
+                        self.assertEqual(outcome, record["deliberators"][role][f"r{round_num}_outcome"])
+                    self.assertEqual(len(script), adapter.call_count[role])
+
     def test_reprompt_success_path(self) -> None:
         """A malformed first response + valid retry yields reprompts=1, schema_failed=False."""
         adapter = ScriptedAdapter({})

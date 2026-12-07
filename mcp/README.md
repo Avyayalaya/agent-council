@@ -7,6 +7,7 @@ Exposes the Council quality gate to MCP-aware clients (Claude Desktop, Cursor, C
 | Tool | Purpose | Status |
 |---|---|---|
 | `council_review` | Run four reviewers and separate synthesis. Returns SHIP/REVISE/HOLD/INCOMPLETE, reasons, findings and reviewed-version identity. | Available |
+| `council_task_review` | Capture one task/version review and Markdown report; no model-provided completion checks or repair authority. | Opt-in engineering candidate |
 | `council_sweep` | Sweep eligible artifacts under configured watch paths. | Not exposed; use the CLI |
 | `council_audit` | Summarize the append-only log. | Not exposed; use the CLI |
 
@@ -14,14 +15,39 @@ Exposes the Council quality gate to MCP-aware clients (Claude Desktop, Cursor, C
 
 ```bash
 pip install -e .
-pip install mcp>=1.0
+python -m pip install "mcp>=1.0"
 ```
 
 The `mcp` package is required for the FastMCP server runtime. It is NOT a direct dependency of agent-council itself — only the MCP server needs it.
 
-`council_review(artifact_path, tier=1, artifact_type=None, config=None, review_brief=None)` accepts an optional text brief describing purpose, audience, constraints and supplied support. It reaches both review rounds and synthesis. Results retain each round's normalized findings and expose `strengths`, `artifact_sha256` and `review_brief_sha256`. Missing brief is allowed; a supplied brief must be nonempty. Explicit review calls record the tier but do not skip/sample the requested artifact.
+For the Claude Code plugin, the installed server imports its bundled `src/` directly; no separate Council package installation is needed. `${CLAUDE_PLUGIN_ROOT}` resolves script and default-config paths inside the installed plugin. `${PLUGIN_ROOT}` is not the documented Claude Code variable. See the root [installation guide](../README.md#install) for the marketplace coordinate and update commands.
+
+For manual MCP registration, keep the clone available and choose the exact Python interpreter with `mcp` installed (an absolute interpreter path avoids PATH ambiguity). Copy `council.yaml.example` to your project, adjust its prompt paths to the clone, and set writable logging/archive paths. Relative paths in that config resolve against its directory. The bundled config uses a labelled neutral brief and loads no personal templates; your own voice/goals `context_refs` are optional. Inputs go to the configured runtime; logs and archives retain artifact snapshots and the effective brief locally. A plugin update is not a substitute for keeping your own configuration and records outside the plugin cache.
+
+`council_review(artifact_path, tier=1, artifact_type=None, config=None, review_brief=None)` accepts an optional text brief describing purpose, audience, constraints and supplied support. It replaces config `review_brief`; omitted/None uses the config value, with no brief if that key is absent/null. The effective brief reaches both rounds and synthesis and is archived/hashed. It does not remove configured role context or grant tools; neutral assumptions yield to applicable supplied requirements/context. Results retain each round's normalized findings and expose `strengths`, `artifact_sha256` and `review_brief_sha256`. A supplied brief must be nonempty UTF-8-encodable text. Explicit review calls record the tier but do not skip/sample the requested artifact.
+
+`council_provenance(config=None, check_runtime=False)` reports the actual serving
+PID/instance, interpreter/module paths, startup/current source-file hashes,
+loaded-function fingerprints and selected config/prompt hashes plus declared
+adapter/model. No corpus, credentials, raw flags/env or full config is returned.
+This is process evidence, not proof of provider behavior or source attestation.
+`check_runtime=True` adds a no-model preflight only for configured `copilot_acp`;
+it errors for other adapters rather than invoking their health checks. See
+[Copilot ACP controls, auth constraints and retention limits](../docs/copilot-acp.md).
+The configured adapter is used directly by `council_review`; no private bridge
+or parent-injected runtime is required.
 
 The result's `optional_suggestions` list is separate from required changes in `revision_brief` and choices to retain in `strengths`. Empty or omitted model suggestions do not alter the verdict policy.
+
+`council_task_review(artifact_path, intent=None, requirements=None,
+constraints=None, evidence=None, config=None, review_brief=None)` uses the same
+configured Council and returns a durable task record plus a readable report.
+It performs one review, never a producer repair or external action. Without
+trusted host checks, essential criteria remain unassessed even on SHIP.
+The host sets `COUNCIL_TASK_DIR`, or records use `council_tasks` beside the
+configured log. Existing host path/tool approvals still apply; model-supplied
+permission booleans cannot authorise writes or repairs.
+See [the Python callback boundary, schema and offline proof](../docs/task-workflow.md).
 
 ## Configure your client
 
@@ -77,4 +103,5 @@ The server starts and waits on stdio. Press Ctrl+C to exit.
 
 - `council.yaml` must be resolvable — either via the `COUNCIL_CONFIG` env var, the `config` argument on each tool call, or by running from a directory containing `council.yaml`.
 - Real Council runs are not fast — `council_review` on a 1,500-word artifact via `claude_cli` takes 5–7 minutes. Set generous client timeouts.
+- That timing is a historical estimate, not a guarantee or a measurement of this release. Some clients enforce shorter tool-call limits; registering a local stdio server does not establish a qualified end-to-end workflow on every listed client.
 - For CI / smoke testing, point `council.yaml#runtime.type` at `mock_cli` so verdicts come back instantly with canned responses.

@@ -137,12 +137,15 @@ class Council:
                 If None, derived from the configured TierClassifier — this is
                 what wires the prior-verdicts compounding loop (D6).
             review_brief: optional purpose, audience, constraints and supplied
-                support for this run. Must be non-empty UTF-8-encodable text.
-                Shared with each reviewer and synthesis.
+                support for this run. Overrides config["review_brief"] when
+                supplied. Must be non-empty UTF-8-encodable text. The effective
+                brief is shared with every round, hashed and archived.
 
         Returns:
             Verdict with full deliberator records and Adjudicator synthesis.
         """
+        if review_brief is None:
+            review_brief = self.config.get("review_brief")
         if review_brief is not None and (
             not isinstance(review_brief, str) or not review_brief.strip()
         ):
@@ -244,6 +247,10 @@ class Council:
                 r1_schema_failed=r1_schema_failed,
                 r2_schema_failed=r2_schema_failed,
                 r2_error=r2.get("error") if r2 else None,
+                r1_reprompts=r1.get("reprompts") if r1 else None,
+                r2_reprompts=r2.get("reprompts") if r2 else None,
+                r1_outcome=r1.get("outcome") if r1 else None,
+                r2_outcome=r2.get("outcome") if r2 else None,
             )
             if r1 and r1.get("payload") and not r1_schema_failed:
                 payload = r1["payload"]
@@ -353,6 +360,8 @@ class Council:
             adjudicator_raw=adj_payload,
             span_id=span_id,
             adjudicator_error=adj_error,
+            adjudicator_reprompts=adj_schema_meta.get("reprompts"),
+            adjudicator_outcome=adj_schema_meta.get("outcome"),
             artifact_sha256=artifact_sha,
             review_brief_sha256=review_brief_sha,
             strengths=list(dict.fromkeys((adj_payload or {}).get("strengths") or [])) if not adj_error else [],
@@ -438,7 +447,16 @@ class Council:
                 # R2: inject the cross-read pack + marker.
                 cross_pack = _format_cross_read(r2_inputs, focus_id=did, cross_read=cross_read)
                 ctx = [fenced, cross_pack, *contexts[did]]
-                prompt_text = f"{prompt_text}\n\n{ROUND_2_MARKER}\n\n_See the other deliberators' Round 1 critiques in context. Produce a Round 2 rebuttal: updated score, concessions, escalations, final would_block, final irreducible. Respond ONLY with JSON inside a fenced code block._"
+                prompt_text = (
+                    f"{prompt_text}\n\n{ROUND_2_MARKER}\n\n"
+                    "Review the available R1 pack against the original artifact and supplied support. "
+                    "Reviewer assertions are not new evidence; trace any adopted claim to its source "
+                    "and preserve its uncertainty. Return score, would_block, irreducible, the complete "
+                    "remaining findings, strengths and optional_suggestions. Use concessions and "
+                    "escalations only for actual changes with the original issue and grounds; "
+                    "use [] for no change, not a sentence saying nothing changed. "
+                    "Respond ONLY with one fenced JSON object."
+                )
             prompt_text += (
                 f"\n\nThis invocation is Round {round_num} only. Return one flat JSON object "
                 f"for your Round {round_num} response, not an object containing both rounds. "
@@ -468,6 +486,7 @@ class Council:
                     **partial,
                     "error": f"{type(outcome).__name__}: {outcome}",
                     "schema_failed": True,
+                    "outcome": "retry_runtime_failed" if partial.get("reprompts") else "runtime_failed",
                     "schema_errors": [
                         *partial.get("schema_errors", []),
                         f"adapter raised: {type(outcome).__name__}",
@@ -504,6 +523,7 @@ class Council:
                 "schema_errors": [],
                 "reprompts": 0,
                 "raw_retry": None,
+                "outcome": "valid",
             }
 
         detail_validation_failed = review_decision_is_valid(payload, role, round_num)
@@ -540,6 +560,7 @@ class Council:
                 "schema_errors": errors,
                 "reprompts": MAX_REPROMPTS,
                 "raw_retry": None,
+                "outcome": "retry_runtime_failed",
             }
 
         if ok2:
@@ -551,6 +572,7 @@ class Council:
                 "schema_errors": errors,
                 "reprompts": 1,
                 "raw_retry": raw_retry,
+                "outcome": "valid_after_retry",
             }
 
         # Still invalid after one retry — flag schema_failed for verdict policy.
@@ -570,6 +592,7 @@ class Council:
             "schema_errors": errors + errors2,
             "reprompts": MAX_REPROMPTS,
             "raw_retry": raw_retry,
+            "outcome": "schema_failed",
         }
 
     async def _invoke_adjudicator(
@@ -620,6 +643,7 @@ class Council:
                 "schema_errors": [],
                 "reprompts": 0,
                 "raw_retry": None,
+                "outcome": "runtime_failed",
             }
         result["prior_verdicts_count"] = len(prior_verdicts or [])
         return result["raw"], result["payload"], result
@@ -674,6 +698,7 @@ class Council:
             "adjudicator_error": verdict.adjudicator_error,
             "adjudicator_schema_failed": bool(adjudicator_schema.get("schema_failed")),
             "adjudicator_reprompts": int(adjudicator_schema.get("reprompts", 0)),
+            "adjudicator_outcome": verdict.adjudicator_outcome,
             "prior_verdicts_used": int(prior_verdicts_used),
             "runtime": self.adapter.adapter_name(),
             "model": getattr(self.adapter, "default_model", "") or "",
@@ -1062,10 +1087,13 @@ def _format_cross_read(
 
 def _format_review_brief(brief: str) -> str:
     return (
-        "# === Review brief supplied by the caller ===\n"
+        "# === Effective review brief (per-run input or configuration default) ===\n"
         "Use this purpose, audience, constraints and support to assess the artifact. "
         "Distinguish supplied evidence from unverified assertions. Preserve the author's "
-        "intent; do not invent missing goals or require unnecessary edits.\n\n"
+        "intent; do not invent missing goals or require unnecessary edits. "
+        "A labelled neutral default is fallback guidance, not personal knowledge or evidence. "
+        "Explicit task requirements and applicable supplied context take precedence over "
+        "neutral assumptions; disclose unresolved conflicts rather than dropping context.\n\n"
         + brief
     )
 

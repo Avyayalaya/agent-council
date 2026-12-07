@@ -2,7 +2,7 @@
 # Agent Council
 
 title: Agent Council
-description: A runtime-portable 5-agent council that adjudicates text artifacts before they ship
+description: Keep your AI on track. Review supplied text against its purpose, constraints and evidence.
 url: https://avyayalaya.github.io
 baseurl: /agent-council
 
@@ -59,6 +59,8 @@ exclude:
   - "council.yaml"
   - "council_log.jsonl"
   - "council_archive/"
+  - "council_tasks/"
+  - "local-task-records/"
   - ".github/"
   - "mcp/agent_council_mcp_server.py"
   - "commands/"

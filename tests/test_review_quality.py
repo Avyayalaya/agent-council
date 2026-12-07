@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import io
 import json
+import re
 import runpy
 import sys
 import tempfile
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from agent_council.cli import main
-from agent_council.config import load_config
+from agent_council.config import _parse_mini_yaml, load_config, validate_config
 from agent_council.log import CouncilLog
 from agent_council.orchestrator import Council
 from agent_council.schema import validate
@@ -93,6 +94,86 @@ class ReviewQualityTest(unittest.TestCase):
                 self.assertEqual({}, adapter.call_count)
         self.assertFalse((self.folder / "log.jsonl").exists())
         self.assertFalse((self.folder / "archive").exists())
+
+    def test_config_brief_reaches_all_calls_without_dropping_role_context(self):
+        brief = "NEUTRAL DEFAULT: review only the supplied purpose."
+        self.config["review_brief"] = brief
+        voice = self.folder / "voice.md"
+        voice.write_text("SUPPLIED VOICE: retain the author's long-form register.", encoding="utf-8")
+        goals = self.folder / "goals.md"
+        goals.write_text("SUPPLIED GOAL: inform the local team, not recruit customers.", encoding="utf-8")
+        for role in self.config["deliberators"]:
+            if role["id"] == "voice_identity":
+                role["context_refs"] = [str(voice)]
+            elif role["id"] == "strategy":
+                role["context_refs"] = [str(goals)]
+        adapter = ScriptedAdapter({})
+        result = asyncio.run(self.council(adapter).run(self.artifact))
+        self.assertEqual(9, sum(adapter.call_count.values()))
+        for contexts in adapter.contexts.values():
+            for context in contexts:
+                self.assertIn(brief, "\n".join(context))
+        for role, source in (("voice_identity", voice), ("strategy", goals)):
+            self.assertEqual(2, len(adapter.contexts[role]))
+            for context in adapter.contexts[role]:
+                self.assertIn(source.read_text(encoding="utf-8"), "\n".join(context))
+        archived = self.folder / "archive" / result.span_id / "review_brief.md"
+        self.assertEqual(brief.encode("utf-8"), archived.read_bytes())
+        self.assertEqual(CouncilLog.hash_artifact(brief), result.review_brief_sha256)
+        self.assertEqual(result.review_brief_sha256, self.record()["review_brief_sha256"])
+
+    def test_explicit_brief_replaces_config_default_in_calls_archive_and_hash(self):
+        self.config["review_brief"] = "CONFIG DEFAULT NOT SELECTED"
+        brief = "EXPLICIT: assess this note for a specialist audience."
+        adapter = ScriptedAdapter({})
+        result = asyncio.run(self.council(adapter).run(self.artifact, review_brief=brief))
+        for contexts in adapter.contexts.values():
+            for context in contexts:
+                self.assertIn(brief, "\n".join(context))
+                self.assertNotIn(self.config["review_brief"], "\n".join(context))
+        self.assertEqual(CouncilLog.hash_artifact(brief), result.review_brief_sha256)
+        self.assertEqual(brief.encode("utf-8"), (
+            self.folder / "archive" / result.span_id / "review_brief.md"
+        ).read_bytes())
+
+    def test_no_default_keeps_legacy_absence_of_brief(self):
+        for config_value in ("omitted", None):
+            with self.subTest(config_value=config_value):
+                if config_value is None:
+                    self.config["review_brief"] = None
+                adapter = ScriptedAdapter({})
+                result = asyncio.run(self.council(adapter).run(self.artifact))
+                self.assertIsNone(result.review_brief_sha256)
+                self.assertIsNone(self.record()["review_brief_sha256"])
+                self.assertFalse((
+                    self.folder / "archive" / result.span_id / "review_brief.md"
+                ).exists())
+
+    def test_invalid_config_brief_fails_validation_and_run_before_calls(self):
+        for brief in ("", " ", 42, False, [], "\ud800"):
+            with self.subTest(brief=repr(brief)):
+                self.config["review_brief"] = brief
+                self.assertTrue(any("review_brief" in e for e in validate_config(self.config)))
+                adapter = ScriptedAdapter({})
+                with self.assertRaisesRegex(ValueError, "review_brief"):
+                    asyncio.run(self.council(adapter).run(self.artifact))
+                self.assertEqual({}, adapter.call_count)
+        self.assertFalse((self.folder / "archive").exists())
+
+    def test_bundled_default_is_neutral_and_loads_without_pyyaml(self):
+        path = ROOT / "council.yaml.example"
+        config = load_config(path)
+        minimal = _parse_mini_yaml(path.read_text(encoding="utf-8"))
+        self.assertEqual(config, minimal)
+        self.assertEqual([], validate_config(config))
+        self.assertIn("NEUTRAL DEFAULT", config["review_brief"])
+        self.assertTrue(all(not role.get("context_refs") for role in config["deliberators"]))
+        config["runtime"] = {"type": "mock_cli"}
+        config["logging"] = self.config["logging"]
+        adapter = ScriptedAdapter({})
+        result = asyncio.run(Council(config, ROOT, adapter=adapter).run(self.artifact))
+        self.assertEqual(9, sum(adapter.call_count.values()))
+        self.assertEqual(CouncilLog.hash_artifact(config["review_brief"]), result.review_brief_sha256)
 
     def test_multiline_brief_archive_preserves_exact_reviewed_bytes(self):
         for newline in ("\r\n", "\n", "\r"):
@@ -380,6 +461,10 @@ class ReviewQualityTest(unittest.TestCase):
             self.assertIn("one flat JSON object", prompt)
         for prompt in adapter.prompts[4:8]:
             self.assertIn("This invocation is Round 2 only", prompt)
+            for instruction in ("complete remaining findings", "strengths",
+                                "optional_suggestions", "only for actual changes",
+                                "Reviewer assertions are not new evidence"):
+                self.assertIn(instruction, prompt)
 
     def test_cli_displays_preserved_strengths_and_r1_fallback_block(self):
         adapter = ScriptedAdapter({})
@@ -450,6 +535,47 @@ class ReviewQualityTest(unittest.TestCase):
                 self.assertIn("author did not supply", text)
                 self.assertIn("optional_suggestions", text)
                 self.assertIn("each required change once", text)
+
+    def test_prompt_and_skill_examples_match_runtime_schemas_and_rich_contract(self):
+        pairs = {
+            "skeptic": "skeptic-review", "voice_identity": "voice-identity-review",
+            "evidence": "evidence-calibration-review", "strategy": "strategy-stakes-review",
+            "adjudicator": "adjudicator-synthesis",
+        }
+        for role, skill in pairs.items():
+            for path in (ROOT / "prompts" / f"{role}.md", ROOT / "skills" / skill / "SKILL.md"):
+                with self.subTest(path=path):
+                    examples = [
+                        json.loads(text) for text in
+                        re.findall(r"```json\s*\n(.*?)\n```", path.read_text(encoding="utf-8"), re.S)
+                    ]
+                    self.assertEqual(1 if role == "adjudicator" else 2, len(examples))
+                    for example in examples:
+                        round_num = 3 if role == "adjudicator" else example["round"]
+                        valid, errors = validate(example, role, round_num)
+                        self.assertTrue(valid, errors)
+                        self.assertIn("strengths", example)
+                        self.assertIn("optional_suggestions", example)
+                        if role != "adjudicator":
+                            self.assertIn("findings", example)
+                        if round_num == 2:
+                            self.assertIsInstance(example["concessions"], list)
+                            self.assertIsInstance(example["escalations"], list)
+                    if role != "adjudicator":
+                        self.assertEqual([1, 2], [e["round"] for e in examples])
+
+    def test_all_review_surfaces_keep_scope_and_source_provenance(self):
+        paths = list((ROOT / "prompts").glob("*.md"))
+        paths += list((ROOT / "skills").glob("*/SKILL.md"))
+        for path in paths:
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8").lower().replace("_", "-")
+                for principle in ("quote", "scope", "author-reported", "documented",
+                                  "source-supported", "independently-observed",
+                                  "reviewer assertions are not new evidence",
+                                  "unassessed"):
+                    self.assertIn(principle, text.replace("independently observed", "independently-observed"))
+        # Text/example checks prove the shipped contract, not model compliance or quality.
 
     def test_cli_brief_file_and_human_output(self):
         brief_file = self.folder / "brief.md"

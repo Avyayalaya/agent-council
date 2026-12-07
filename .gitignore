@@ -1,6 +1,8 @@
 # Council runtime state (instance-specific, never committed)
 council_log.jsonl
 council_archive/
+council_tasks/
+local-task-records/
 council.yaml
 
 # Bench run outputs — only the W2 mock milestone + W3+ official runs commit.

@@ -9,19 +9,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Task reports expose valid per-round scores/block changes, participation counts
+  and actual schema-reprompt outcomes. Missing legacy metadata is not backfilled;
+  submitted model explanations remain separate from recorded values.
+- Task review views/reports separate the configured base policy computation,
+  submitted model recommendation/explanation and final enforced verdict.
+  Existing saved records are not backfilled; core decision behavior is unchanged.
+- Public operator-audit guidance, used by the bundled review command's final
+  handoff, checks objections, repairs and strengths against captured context.
+  Original verdict and host assessment remain separate; no extra inference,
+  source retrieval or editing authority is added.
+
+### Planned for 0.2.0
+
+- Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals
+- Recursive Council-on-Council validation study
+- Cross-model sanity check (one deliberator on a different model family)
+- Companion paper released to arXiv
+- BibTeX appendix with verified citations
+
+## [0.1.5] - 2026-12-03
+
+Plugin release candidate; the Python package remains `0.1.0`. No tag or marketplace publication is implied by this entry.
+
+### Added
+
+- Opt-in durable `TaskWorkflow` with stable declared requirements/origins, version/span/check accounting and at most two host-authorised producer repair/review cycles. Completion, Council verdict and action authority remain separate; original inputs are not overwritten.
+- Review-only MCP `council_task_review`, original labelled standards packs and reusable JSON/Markdown task report with deterministic participation facts and typed R2 changes. Fictional three-tool offline fixtures cover repair, missing criteria and explicit stopping; no internal migration or real-model quality claim.
+- Additive `copilot_acp` stdlib runtime with full stdin JSON-RPC prompts, explicit model selection, disposable state, bounded lifecycle and fixed text-only controls. Pinned to CLI 1.0.119 with inherited-token auth; two bounded live cohorts later completed, not broad reliability/safety/quality qualification. See the [runtime evidence and unresolved limits](docs/copilot-acp.md#evidence-boundary). Separate from the open `copilot_cli` contribution in #3.
+- Read-only MCP `council_provenance` from the serving process, distinguishing checkout/disk declarations from loaded-function fingerprints and current config/prompt hashes; optional no-model ACP startup check.
 - Optional per-run review brief across Python, CLI (`--brief-file`) and MCP, shared with reviewers and synthesis and archived with a content hash.
+- Optional config `review_brief` fallback, archived/hashed as the effective brief. An explicit per-run brief replaces it; legacy configs without it keep no brief.
 - Structured per-round findings preserving location, concern, grounds, consequence and resolution, with legacy output compatibility and explicit empty findings.
 - Synthesis strengths identifying useful choices to preserve, surfaced in human-readable review output.
 - Separate optional suggestions from required changes and preserved strengths, with validated list entries and exact-duplicate removal.
 
 ### Changed
 
+- Replace the rejected 1.0.74-0 overlapping filters with the documented 1.0.119 explicit-empty tool declaration. Restrict shared-temp grants, disable history sync and use isolated documented opt-in remote defaults after removal of `--no-remote`. Initial no-prompt initialization and later bounded live cohorts are documented separately; no native filter-enforcement certification.
+- Keep all Copilot ACP tool activity fatal while adding only bounded event, known tool-name, kind and status labels to errors. Document historical tool activity, the unresolved current-profile timeout and the non-exclusive meaning of reviewer schema-failure flags; no filter or policy change.
+- Accept only the pinned Copilot launcher's exact package-extraction timing line on stderr, including fragmented/delayed delivery; other diagnostics remain fail-closed and receipts report only a notice count.
 - Reviewer prompts and standalone skills ground feedback in supplied purpose, evidence and voice requirements; permit sound work to pass without invented criticism; require reasons for changes of view.
+- Require faithful quotation and scope before criticism, distinguish evidence provenance and prevent cross-read/synthesis from upgrading unsupported reviewer inferences to facts. Uninspectable visual relationships remain unassessed.
+- Replace personal/executive/banned-pattern defaults with a labelled neutral bundled brief and opt-in personal context. Configured user context is retained; missing personal material permits a bounded clarity/purpose review rather than a setup error.
+- Align concrete prompt/Skill JSON examples with structured findings, strengths, optional suggestions and meaningful R2 changes. Remove misleading standalone/runtime equivalence and unsupported model-test metadata. No schema, policy, quorum, rounds or retry changes.
 - Reviewers and synthesis are instructed not to add unsupplied facts or commitments in suggested repairs, and to state each necessary change once rather than duplicating reviewer perspectives.
 - Explicit Claude model overrides now take precedence over either configured model-flag form; omission retains configured flag precedence.
 
 ### Fixed
 
+- Correct the stale CLI module description: sweep dispatches to the implemented sweep runner, not a NotImplementedError placeholder.
+- Use the actual `agent-council@agent-council` marketplace coordinate and the documented `${CLAUDE_PLUGIN_ROOT}` variable for cached plugin paths.
+- Remove APM-only named skill objects from the Claude marketplace entry; the plugin manifest discovers the five bundled Skills. The previous entry failed Claude Code's marketplace schema validation.
+- Align plugin/APM release versions and describe four reviewers plus separate synthesis, INCOMPLETE, runtime prerequisites and provider authentication accurately.
+- Route the plugin review command through its bundled MCP server rather than an unrelated globally installed Council. Document namespaced commands, updates, example-context and local-storage limitations.
+- Include packaging regressions in the existing unittest discovery path.
 - Fail closed with INCOMPLETE when optional reviewer detail cannot be repaired after the existing schema retry despite valid decision fields, so discarding a malformed explanation cannot erase a blocking decision.
 - Reject non-finite reviewer scores through schema validation so they cannot count toward quorum or replace a valid first-round score/block.
 - Reject unencodable review briefs before model calls and encode subprocess input before launching a child, avoiding late hash failures and stranded processes.
@@ -32,14 +74,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show valid-R1 fallback blocking flags correctly in human-readable CLI output.
 
 These changes have offline contract/regression coverage; improved real-model judgment is not established by scripted tests.
-
-### Planned for 0.2.0
-
-- Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals
-- Recursive Council-on-Council validation study
-- Cross-model sanity check (one deliberator on a different model family)
-- Companion paper released to arXiv
-- BibTeX appendix with verified citations
 
 ## [0.1.4] — 2026-07-15
 
