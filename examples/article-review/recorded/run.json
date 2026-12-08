@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-12-08T05:26:51.935684+00:00",
+  "engine_revision": "3f19162ec8f79f4eedc651e80d640316e18d8039",
+  "runtime": "copilot_acp",
+  "cli_version": "1.0.119",
+  "model": "claude-sonnet-5",
+  "span_id": "council-7d1a2b468988",
+  "model_calls": 10,
+  "prior_verdicts_used": 0,
+  "private_context_supplied": false,
+  "artifact_text_sha256": "ffefcbb743de39032b1db8846029abc8dad7c00a3a43999e9bd2f4d240b4e5ea",
+  "review_brief_sha256": "a6146eb4b92b16b25ee198a13919d37fa2fcca810b5f89e02e7c9933ab51d50a",
+  "voice_text_sha256": "07693245fb5cc4e3b292ff904befb5c61281278c73f3e1b15f4aa938a58352f6",
+  "shared_r1_packet_text_sha256": "a17f8472a4fcbfe436825a1c063637f2f8dba7e7ec4b9a3fc292cad28a1dc4f3",
+  "same_article_in_all_calls": true,
+  "same_full_r1_packet_in_all_r2_calls": true,
+  "adjudicator_received_both_rounds": true,
+  "initial_synthesis_errors": [
+    "key 'revision_brief' expected type str_or_null, got list"
+  ],
+  "extraction": "Exact JSON bodies from model responses; JSON fences and launcher tool-disabled notices omitted. No response fields edited. Local paths, credentials and provider session metadata are not exported.",
+  "limits": "One deliberately flawed fictional article, one real review, one permitted synthesis-schema retry. No clean-article control, causal quality comparison, edited-draft re-review or voice-learning experiment.",
+  "response_files": [
+    "r1-skeptic.json",
+    "r1-voice_identity.json",
+    "r1-evidence.json",
+    "r1-strategy.json",
+    "r2-skeptic.json",
+    "r2-voice_identity.json",
+    "r2-evidence.json",
+    "r2-strategy.json",
+    "adjudicator-initial-invalid.json",
+    "adjudicator-retry.json"
+  ],
+  "response_text_sha256": {
+    "r1-skeptic.json": "7d56ad7ee7cbb897e9866773e57a980c57610c1de95afabb3580a2913e450e7c",
+    "r1-voice_identity.json": "11cb6b7a112fbe9d2ca1bb3550b8045dc8241387119a79dfa7b6ad72a87888b2",
+    "r1-evidence.json": "a30a4c33a4c4beb22f8969a99f9d3945ce117348635157031839c094b6e0cbde",
+    "r1-strategy.json": "456a45191f75b0a7c36660dc676f7941d8c3891635659d589f9a3a4f7e7673fd",
+    "r2-skeptic.json": "efdfeefb091d081206f5dfbaafe4aea1a95b1908a5ff9f0da8592ae6c79564b4",
+    "r2-voice_identity.json": "913cd6505fc933769f0a7f8f843301f04e11a03ca315904a58d15fb4e7aa63ac",
+    "r2-evidence.json": "ab29e6b317a1103ae1b86b6fb6d1282f5b705942a1bd793a56132bec64226970",
+    "r2-strategy.json": "078f7261c2931aea9eab2f8c912e8871e16c249b19a9205fb7dbbba27df6d943",
+    "adjudicator-initial-invalid.json": "702077879a5a9ac54115f488edabd27382ad41be9592be55029e738871b74efe",
+    "adjudicator-retry.json": "d22ced9d0a93e1e607e9cee04f7a0d10ea186fee33ec3153be7a06a88506d97a"
+  }
+}

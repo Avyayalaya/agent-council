@@ -6,6 +6,11 @@ nav_order: 4
 
 # Demo
 
+**Start with [the article review trail]({{ '/walkthrough/' | relative_url }})**
+for the current full example: article, four independent reviews, shared findings,
+second-round responses, adjudication and author revision. The material below is
+the older retained demo, not that new recording.
+
 A fictional LinkedIn post + the verdict the Council produced.
 {: .fs-6 .fw-300 }
 

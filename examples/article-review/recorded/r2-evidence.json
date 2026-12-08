@@ -1,0 +1,60 @@
+{
+  "role": "evidence",
+  "round": 2,
+  "score": 2,
+  "findings": [
+    {
+      "location": "\"Average handling time fell by 40 percent, without a drop in quality.\"",
+      "concern": "Conflates 'median' with 'average' and asserts quality held when the quality signals are explicitly described as inconclusive.",
+      "basis": "S1: 'Median active handling time was 10 minutes... 6 minutes... Mean handling time was not recorded.' S2: reopens rose 4→7 of 40 ('too small... too weak to attribute'); 2 of 10 sampled assisted replies omitted a billing-policy exception; CSAT not measured.",
+      "impact": "A product-lead reader will treat the quality question as settled and misread 'median' as 'average,' understating risk before any expansion decision.",
+      "resolution": "Say 'median' handling time, and replace 'without a drop in quality' with an acknowledgment that the reopen difference and omission cases leave quality unresolved."
+    },
+    {
+      "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+      "concern": "Recommends an unauthorized, unevidenced all-queue rollout with a fixed timeline.",
+      "basis": "S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.' S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.'",
+      "impact": "This is the article's central recommendation for its stated audience; presenting it as 'straightforward' points product leads toward a decision the supplied notes say is not evidenced or authorized.",
+      "resolution": "Narrow the recommendation to S4's actual next decision: continue/extend bounded billing testing while tracking reopens, omitted exceptions and time to resolution alongside handling time."
+    },
+    {
+      "location": "\"Agents handled cases faster, so the checking cost was clearly lower than the drafting time saved.\"",
+      "concern": "Treats checking cost as directly measured and conclusively lower, resolving the 'hard to challenge a fluent answer' objection.",
+      "basis": "S3: 'Time spent checking a suggestion was not measured separately from active handling time.'",
+      "impact": "Overstates how decisively the pilot answers the stated objection; a reader could treat the net-time argument as proven rather than inferred from an unbroken aggregate figure.",
+      "resolution": "State that checking time wasn't isolated from total handling time, so the net drop is suggestive but does not independently confirm lower verification cost."
+    },
+    {
+      "location": "\"A shorter handling time means customers get their problems solved sooner.\"",
+      "concern": "Equates internal handling time with customer-facing wait/resolution outcomes that were not tracked.",
+      "basis": "S1: 'Customer waiting time and time to full resolution were not measured.'",
+      "impact": "Readers may infer a customer-experience benefit the pilot did not actually measure, weakening the credibility of the article's broader speed-equals-experience argument.",
+      "resolution": "Qualify the sentence as describing an internal efficiency measure, and note that customer wait and resolution time were not tracked in this pilot."
+    },
+    {
+      "location": "\"This is a paradigm shift in the way support teams unlock value... It is a different operating model.\"",
+      "concern": "Applies sweeping, generalized language to a two-week, 40-ticket, single-queue, unmatched comparison.",
+      "basis": "S1: 'These were not randomized or matched for difficulty'; scope limited to billing only (S1, S4).",
+      "impact": "Inflates a bounded single-queue signal into a general strategic conclusion, reinforcing the unsupported all-queue recommendation.",
+      "resolution": "Scale the language to the evidence: an encouraging early signal in one queue, not a proven operating-model shift."
+    }
+  ],
+  "strengths": [
+    "The division-of-labor description (assistant drafts, agent checks/edits/discards, no refund or subscription authority) accurately reflects S3 without overclaiming.",
+    "The 40% figure, properly understood as median handling time across two small, unmatched 40-ticket sets, is source_supported by S1."
+  ],
+  "optional_suggestions": [
+    "Consider naming the sample scope (40/40 tickets, two weeks, billing only) near the headline statistic so readers can calibrate confidence without inferring it from later paragraphs."
+  ],
+  "concessions": [],
+  "escalations": [
+    {
+      "issue": "Customer wait/resolution time was not measured, so 'customers get their problems solved sooner' is unsupported as stated.",
+      "reason": "On tracing other R1 findings (skeptic) back to S1, this is a directly source-supported gap I had not raised as a standalone finding in my own R1 pack (it appeared only implicitly in a limit field).",
+      "effect": "Added as a new finding above; does not change overall score or would_block, which were already set for the stronger rollout/quality/checking-cost issues."
+    }
+  ],
+  "would_block": true,
+  "irreducible": false,
+  "notes": "Other reviewers' R1 findings corroborate the same underlying evidence (S1-S4) rather than supplying new support; treated as confirmation, not independent proof. The core pattern persists: small, unmatched, partially measured pilot signals (median only, no mean/CSAT/wait-time/resolution/checking-time data, weak reopen signal, 2/10 caught omissions) are converted into settled, business-ready conclusions that exceed S3/S4's authorized scope."
+}

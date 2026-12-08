@@ -1,0 +1,361 @@
+{
+  "verdict": "REVISE",
+  "reasoning": "Final verdict REVISE; policy recommended HOLD. The non-irreducible HOLD-to-REVISE exception applies. Adjudicator reasoning: All four R1 reviewers (skeptic, voice_identity, evidence, strategy) independently converge on the same material problems, each traced to specific supplied source text, and all four carry would_block=true with score=2. R2 reinforces every finding without withdrawal; no irreducible flags were raised, so policy HOLD (would trigger at hold_block_count=3 hard blocks) steps down to REVISE per the configured non-irreducible exception, consistent with the model recommendation. The core issue is a repeated pattern: a small, unmatched, partially-measured two-week billing pilot (S1-S4) is converted into settled, business-ready conclusions that exceed what the notes authorize (all-queue rollout with a timeline; 'no drop in quality'; checking cost 'clearly lower'; customer-outcome claims from an unmeasured proxy), plus one explicit voice-file violation ('paradigm shift'/'unlock value').",
+  "revision_brief": "1. Rescope the rollout recommendation: replace 'extend the assistant to all support queues next month' with the actual next decision in S4 - continuing/extending the bounded billing pilot while tracking reopens, omitted exceptions and time to resolution alongside handling time. S3/S4 state no all-queue rollout is approved, no budget/staffing/launch date is authorized, and there is no comparable evidence from other queues. (skeptic, evidence, strategy, R1+R2) 2. Correct 'Average handling time fell by 40 percent, without a drop in quality': S1 reports a median (not mean/average) drop across two small, unmatched 40-ticket samples; S2 shows reopens rose from 4/40 to 7/40 (explicitly called too weak to attribute or to establish steady quality) and 2 of 10 sampled assisted replies omitted a billing-policy exception. State 'median', note the sample limits, and replace the quality assertion with an acknowledgment that quality signals are inconclusive. (skeptic, evidence, voice_identity) 3. Soften 'The pilot settles that objection. Agents handled cases faster, so the checking cost was clearly lower than the drafting time saved': S3 states checking time was not measured separately from handling time, so this causal breakdown is unmeasured, not settled. State the net time drop is suggestive but does not isolate or confirm lower verification cost. (skeptic, evidence) 4. Qualify 'A shorter handling time means customers get their problems solved sooner': S1 states customer waiting time and time to full resolution were not measured. Reframe as an internal efficiency measure and note customer-facing wait/resolution time were not tracked. (skeptic, evidence) 5. Remove or replace 'paradigm shift' and 'unlock value': the supplied voice-v1 profile explicitly names these as phrases to avoid in favor of plain description; restate the same point (the assistant removes repetitive first-draft work so agents focus on exceptions) without the slogans. (voice_identity) 6. Scale down 'different operating model' and similar transformation-scale language applied to a two-week, single-queue, 40-ticket, non-randomized comparison (S1); reframe as an encouraging early signal in one queue rather than a proven broad shift. (strategy, evidence)",
+  "dissent_summary": "No reviewer dissented from the convergent findings; all four R1/R2 reviewer pairs independently traced the same passages to S1-S4 and the voice-v1 profile, with no concessions or withdrawals in round two. No irreducible flags were raised by any valid reviewer, which is why the policy-indicated HOLD (four hard blocks across all participating reviewers) steps down to REVISE under the configured exception, matching the model's own assessment that the problems are locally correctable rather than fundamental.\n\nRound 2 cross-read deltas:\n- skeptic escalated: Adding a fifth-order point not distinctly raised in my R1: the artifact says 'average' while S1 reports only a median, on two unmatched 40-ticket samples. Evidence's R1 pack traced this precisely to S1's text ('Median active handling time... Mean handling time was not recorded'). I verified this directly against S1 and fold it into the first finding above rather than treating it as a separate issue, since it compounds the same quality/precision concern.\n- evidence escalated: {'issue': \"Customer wait/resolution time was not measured, so 'customers get their problems solved sooner' is unsupported as stated.\", 'reason': 'On tracing other R1 findings (skeptic) back to S1, this is a directly source-supported gap I had not raised as a standalone finding in my own R1 pack (it appeared only implicitly in a limit field).', 'effect': 'Added as a new finding above; does not change overall score or would_block, which were already set for the stronger rollout/quality/checking-cost issues.'}\n- strategy escalated: {'issue': 'All-queue rollout recommendation', 'original_finding': 'R1 flagged this as the primary purpose-fit failure (weak fit, would_block).', 'grounds': \"Three other independent reviewers (skeptic, evidence, voice_identity) reached the same conclusion via the same S3/S4 citations, and evidence additionally notes the 'average'/'median' conflation compounds the overclaim.\", 'resulting_change': 'Confidence in would_block=true is reinforced; no score or block change, since R1 already scored this at the same severity (2, would_block).'}",
+  "deliberators": {
+    "skeptic": {
+      "role": "skeptic",
+      "r1_score": 2,
+      "r1_would_block": true,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [
+        "Adding a fifth-order point not distinctly raised in my R1: the artifact says 'average' while S1 reports only a median, on two unmatched 40-ticket samples. Evidence's R1 pack traced this precisely to S1's text ('Median active handling time... Mean handling time was not recorded'). I verified this directly against S1 and fold it into the first finding above rather than treating it as a separate issue, since it compounds the same quality/precision concern."
+      ],
+      "top_issues": [
+        "The draft asserts quality held steady, but the supplied quality signals are explicitly inconclusive, not reassuring.",
+        "The artifact recommends a full all-queue rollout with a concrete timeline, which the supplied evidence does not support.",
+        "Handling time is conflated with customer-facing outcomes (wait time, resolution time) that were not measured.",
+        "The artifact treats verification cost as directly measured and conclusively lower, when it was never isolated.",
+        "The result is presented without noting the comparison was not randomized or matched for difficulty."
+      ],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [
+        {
+          "location": "\"Average handling time fell by 40 percent, without a drop in quality.\" (opening paragraph)",
+          "concern": "The draft asserts quality held steady, but the supplied quality signals are explicitly inconclusive, not reassuring.",
+          "basis": "S2: reopens rose from 4/40 to 7/40 and notes state 'The sample is too small and the comparison too weak to attribute this difference to the assistant. It also does not establish that quality stayed the same.' Two of ten supervisor-read replies omitted a billing-policy exception (caught before sending). CSAT was not measured.",
+          "impact": "A product-lead reader deciding on further investment will treat 'without a drop in quality' as a settled finding rather than an open question, understating real risk (e.g., undercaught policy omissions) before any expansion.",
+          "resolution": "Replace the quality claim with the notes' own framing: handling time fell; the reopen difference and omission cases are too small/weak to confirm or rule out a quality effect."
+        },
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "The artifact recommends a full all-queue rollout with a concrete timeline, which the supplied evidence does not support.",
+          "basis": "S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.' S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.'",
+          "impact": "This is the central decision the brief asks the artifact to inform; presenting an unauthorized, un-evidenced, queue-agnostic rollout as 'straightforward' could lead product leads to approve a decision the supplied record explicitly does not justify.",
+          "resolution": "Narrow the recommendation to what the notes support: continue a bounded billing pilot with expanded tracking (reopens, omitted exceptions, time to resolution), and state that no evidence exists yet for other queues or for a staffing/launch decision."
+        },
+        {
+          "location": "\"A shorter handling time means customers get their problems solved sooner.\"",
+          "concern": "Handling time is conflated with customer-facing outcomes (wait time, resolution time) that were not measured.",
+          "basis": "S1: 'Customer waiting time and time to full resolution were not measured.'",
+          "impact": "Readers may infer a customer-experience benefit that the pilot did not actually track, weakening the credibility of the broader 'faster is better for customers' argument the article builds toward.",
+          "resolution": "Qualify the sentence to note handling time is an internal measure and that customer wait/resolution time were not tracked in this pilot."
+        },
+        {
+          "location": "\"The pilot settles that objection. Agents handled cases faster, so the checking cost was clearly lower than the drafting time saved.\"",
+          "concern": "The artifact treats verification cost as directly measured and conclusively lower, when it was never isolated.",
+          "basis": "S3: 'Time spent checking a suggestion was not measured separately from active handling time.'",
+          "impact": "This overstates how decisively the pilot answers the 'fluent answer is harder to challenge' objection; a reader could treat the net-time argument as proven rather than inferred from an aggregate figure.",
+          "resolution": "State that checking time wasn't separately measured, so the net handling-time drop is suggestive but not a direct measurement of lower verification cost."
+        },
+        {
+          "location": "\"The pilot delivered... For a team that has spent months asking for more capacity, that is not a marginal gain. It is a different operating model.\"",
+          "concern": "The result is presented without noting the comparison was not randomized or matched for difficulty.",
+          "basis": "S1: 'These were not randomized or matched for difficulty.'",
+          "impact": "Omitting this caveat lets the 40% figure read as a clean causal effect, which overstates the strength of a two-week, 40-ticket, unmatched comparison for a reader deciding on further investment.",
+          "resolution": "Add a brief caveat that the two ticket sets were not randomized or matched for difficulty, so the comparison is suggestive rather than a controlled result."
+        }
+      ],
+      "r2_findings": [
+        {
+          "location": "\"Average handling time fell by 40 percent, without a drop in quality.\"",
+          "concern": "Conflates a median of two small, unmatched samples with a general quality-neutral efficiency gain.",
+          "basis": "S1: 'Median active handling time was 10 minutes... 6 minutes... Mean handling time was not recorded... not randomized or matched for difficulty.' S2: reopens rose 4/40 to 7/40 ('too small and the comparison too weak to attribute... does not establish that quality stayed the same'); 2/10 sampled replies omitted a billing-policy exception.",
+          "impact": "A product-lead reader will treat quality as settled and the 40% figure as a clean mean effect, understating both measurement weakness and the caught-omission risk before any expansion decision.",
+          "resolution": "State 'median' (not 'average'), note the samples were small and unmatched, and replace 'without a drop in quality' with an acknowledgment that quality signals are inconclusive (reopen-rate shift, two caught omissions)."
+        },
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "Recommends an unauthorized, un-evidenced all-queue rollout with a hard timeline.",
+          "basis": "S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.' S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.'",
+          "impact": "This is the article's central recommendation for the stated audience (product leads deciding what the pilot justifies); presenting an unauthorized scope/date as 'straightforward' could lead to a decision the supplied record explicitly does not support.",
+          "resolution": "Narrow the recommendation to S4's actual next decision: continue a bounded billing pilot while tracking reopens, omitted exceptions and time to resolution alongside handling time; state that no evidence yet exists for other queues."
+        },
+        {
+          "location": "\"A shorter handling time means customers get their problems solved sooner.\"",
+          "concern": "Treats internal handling time as equivalent to customer-facing wait or resolution time, which were not measured.",
+          "basis": "S1: 'Customer waiting time and time to full resolution were not measured.'",
+          "impact": "Overstates the customer-experience case the article is built around, since the only measured metric is internal handling time.",
+          "resolution": "Qualify the sentence as describing an internal efficiency measure, noting customer wait/resolution time were not tracked in this pilot."
+        },
+        {
+          "location": "\"The pilot settles that objection. Agents handled cases faster, so the checking cost was clearly lower than the drafting time saved.\"",
+          "concern": "Presents an unmeasured breakdown (checking vs. drafting time) as a settled, direct finding.",
+          "basis": "S3: 'Time spent checking a suggestion was not measured separately from active handling time.'",
+          "impact": "Could lead a reader to believe the 'fluent answer is harder to challenge' objection is conclusively answered, when only the net aggregate time was observed.",
+          "resolution": "State that checking time was not isolated, so the net handling-time drop is suggestive but does not directly confirm lower verification cost."
+        },
+        {
+          "location": "\"The pilot delivered... It is a different operating model.\"",
+          "concern": "A two-week, single-queue, 40-ticket unmatched comparison is framed without noting its methodological limits.",
+          "basis": "S1: 'These were not randomized or matched for difficulty.'",
+          "impact": "Lets the headline figure read as a clean causal result for a reader deciding on broader investment.",
+          "resolution": "Add a brief caveat that the two ticket sets were not randomized or matched for difficulty."
+        }
+      ]
+    },
+    "voice_identity": {
+      "role": "voice_identity",
+      "r1_score": 2,
+      "r1_would_block": true,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [
+        "Uses both terms the supplied voice profile explicitly asks to avoid in favor of plain description.",
+        "States an observation (handling-time drop) and a conclusion (no quality drop) in a single unmarked assertion, though the supplied notes show quality evidence is weak (S2: small, unmatched reopen comparison; no customer-satisfaction measurement; two of ten sampled replies omitted a policy exception).",
+        "Stated as a flat, already-settled decision rather than the author's bounded recommendation, despite S3/S4 showing no rollout approval and no cross-queue evidence exists.",
+        "Narrates the fictional pilot in first-person-plural as directly lived experience throughout the piece, where the supplied voice sample reserves first person for the recommendation ('I would keep that check visible...') rather than for narrating events."
+      ],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [
+        {
+          "location": "\"This is a paradigm shift in the way support teams unlock value.\"",
+          "concern": "Uses both terms the supplied voice profile explicitly asks to avoid in favor of plain description.",
+          "basis": "voice-v1.md: 'Prefer plain descriptions of work to slogans such as \"paradigm shift\" and \"unlock value\".'",
+          "impact": "For a product-lead reader expecting a bounded, plain argument (per the review brief: 'not a sales announcement'), this sentence reads as promotional filler and breaks the otherwise direct register established elsewhere in the piece.",
+          "resolution": "Replace with a plain restatement of the same point already made earlier in the article, e.g. something close to 'The assistant takes the repetitive first draft off agents' plates so they can focus on exceptions' — no new facts needed, the claim is already supported by S3."
+        },
+        {
+          "location": "\"The pilot delivered. Average handling time fell by 40 percent, without a drop in quality.\"",
+          "concern": "States an observation (handling-time drop) and a conclusion (no quality drop) in a single unmarked assertion, though the supplied notes show quality evidence is weak (S2: small, unmatched reopen comparison; no customer-satisfaction measurement; two of ten sampled replies omitted a policy exception).",
+          "basis": "voice-v1.md: 'Distinguish an observation from the conclusion drawn from it. Precision is part of the voice, not just a footnote added by an evidence reviewer.'",
+          "impact": "A reader relying on this article's plain, precise register is led to treat 'no drop in quality' as settled fact rather than an open question, undermining the precision the supplied voice calls for.",
+          "resolution": "Separate the two claims: report the measured handling-time drop, then note separately (per S2) that quality signals were mixed/inconclusive rather than asserting quality held."
+        },
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "Stated as a flat, already-settled decision rather than the author's bounded recommendation, despite S3/S4 showing no rollout approval and no cross-queue evidence exists.",
+          "basis": "voice-v1.md: 'Keep a useful argument and the author's directness. Do not turn an article into a compliance checklist or a research paper' combined with the precision preference; brief: 'a bounded next decision, not a sales announcement.'",
+          "impact": "Reader could take this as an announced plan rather than a recommendation open to the stated constraints, which sits oddly with the otherwise cautious, practitioner tone of the rest of the piece.",
+          "resolution": "Recast in first person as a recommendation scoped to the supplied evidence, consistent with the writing sample's pattern (e.g., 'I'd continue testing in billing before extending further'), rather than stating the broader rollout as a foregone conclusion."
+        },
+        {
+          "location": "\"We gave eight agents access to the assistant for two weeks.\" / \"We did not let the system issue refunds or change a subscription.\"",
+          "concern": "Narrates the fictional pilot in first-person-plural as directly lived experience throughout the piece, where the supplied voice sample reserves first person for the recommendation ('I would keep that check visible...') rather than for narrating events.",
+          "basis": "voice-v1.md: 'Use first person for an actual recommendation, not to imply invented personal experience. This article's events are explicitly fictional.'",
+          "impact": "Moderate: a practitioner describing their own team's work plausibly uses 'we,' so this may be an acceptable reading of 'practitioner explaining a choice to another product lead.' But it sits in tension with the explicit instruction to reserve first person for the recommendation, and the brief confirms all events are fictional case material.",
+          "resolution": "If tightening to the supplied sample's pattern, shift pilot narration to neutral/third-person framing ('The pilot gave eight agents access...') and keep first person for the recommendation sentences only; otherwise leave as-is if 'we' is intended as the practitioner's team voice."
+        }
+      ],
+      "r2_findings": [
+        {
+          "location": "\"This is a paradigm shift in the way support teams unlock value.\"",
+          "concern": "Uses both terms the supplied voice profile explicitly names as ones to avoid.",
+          "basis": "voice-v1.md: 'Prefer plain descriptions of work to slogans such as \"paradigm shift\" and \"unlock value\".' This is an explicit, named rule, not an inferred preference.",
+          "impact": "Breaks the plain, practitioner-to-product-lead register the brief and voice file both call for; reads as promotional in an article meant to support a bounded decision.",
+          "resolution": "Replace with a plain restatement already supported elsewhere in the article, e.g. the assistant removes the repetitive first-draft layer so agents can focus on exceptions."
+        },
+        {
+          "location": "\"The pilot delivered. Average handling time fell by 40 percent, without a drop in quality.\"",
+          "concern": "Merges a measurement with an unestablished conclusion in one unmarked assertion.",
+          "basis": "voice-v1.md: 'Distinguish an observation from the conclusion drawn from it. Precision is part of the voice, not just a footnote added by an evidence reviewer.' The source notes (S2) describe quality signals as mixed and inconclusive, not settled.",
+          "impact": "Reader cannot tell measured fact from inference, which the voice file treats as a precision requirement rather than optional polish.",
+          "resolution": "State the handling-time figure, then separately note quality signals are not settled, per the supplied notes."
+        },
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "Presents a broad course of action as an already-settled fact rather than the author's own bounded recommendation.",
+          "basis": "voice-v1.md: 'Use first person for an actual recommendation... Keep a useful argument and the author's directness; do not turn an article into a compliance checklist or a research paper.' The writing sample models this by framing a recommendation in first person ('I would keep that check visible...').",
+          "impact": "Stating this as settled, rather than owning it as a recommendation, misrepresents the register the supplied sample establishes and overstates certainty to the product-lead reader.",
+          "resolution": "Recast as the author's own scoped recommendation (first person), matching the sample's pattern, and narrow it to what is actually supported."
+        }
+      ]
+    },
+    "evidence": {
+      "role": "evidence",
+      "r1_score": 2,
+      "r1_would_block": true,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [
+        "{'issue': \"Customer wait/resolution time was not measured, so 'customers get their problems solved sooner' is unsupported as stated.\", 'reason': 'On tracing other R1 findings (skeptic) back to S1, this is a directly source-supported gap I had not raised as a standalone finding in my own R1 pack (it appeared only implicitly in a limit field).', 'effect': 'Added as a new finding above; does not change overall score or would_block, which were already set for the stronger rollout/quality/checking-cost issues.'}"
+      ],
+      "top_issues": [
+        "Conflates median with average, and asserts no quality drop despite evidence pointing the other way",
+        "Recommends an all-queue rollout with a hard timeline that the supplied notes explicitly say is not supported",
+        "Infers that review/checking cost was lower than drafting time saved, but this comparison was never measured",
+        "Sweeping causal/strategic claim not supported by a two-week, 40-ticket, single-queue, unmatched pilot"
+      ],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [
+        {
+          "location": "\"Average handling time fell by 40 percent, without a drop in quality.\"",
+          "concern": "Conflates median with average, and asserts no quality drop despite evidence pointing the other way",
+          "basis": "S1: 'Median active handling time was 10 minutes... 6 minutes... Mean handling time was not recorded.' S2: reopens rose 4→7 of 40, and 2 of 10 sampled assisted replies omitted a billing-policy exception (caught before sending, but this is evidence of risk, not absence of quality concern); 'It also does not establish that quality stayed the same.'",
+          "impact": "A product-lead reader will anchor on 'no drop in quality' as settled fact and underweight the omission and reopen signals when deciding to expand.",
+          "resolution": "Say 'median' not 'average', and replace 'without a drop in quality' with language acknowledging the small sample, the reopen-rate increase, and the two caught omissions as unresolved quality signals."
+        },
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "Recommends an all-queue rollout with a hard timeline that the supplied notes explicitly say is not supported",
+          "basis": "S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.' S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.'",
+          "impact": "Readers deciding what the pilot justifies would be pointed toward an unsupported, premature commitment (scope and date) the notes say isn't authorized.",
+          "resolution": "Narrow the recommendation to match S4's actual next decision: continue a bounded billing pilot while tracking reopens, omitted exceptions and time to resolution alongside handling time; do not propose all-queue extension or a launch month."
+        },
+        {
+          "location": "\"Agents handled cases faster, so the checking cost was clearly lower than the drafting time saved. We can keep the review step without giving back the efficiency improvement.\"",
+          "concern": "Infers that review/checking cost was lower than drafting time saved, but this comparison was never measured",
+          "basis": "S3: 'Time spent checking a suggestion was not measured separately from active handling time.'",
+          "impact": "Presents an unmeasured breakdown as settled proof that answers a reasonable objection, which could mislead leads into thinking the checking-cost question is closed.",
+          "resolution": "Replace the causal claim with an honest statement that checking time wasn't isolated from total handling time, so the net effect of review effort vs. drafting time saved is not independently confirmed, though overall handling time did fall in this sample."
+        },
+        {
+          "location": "\"This is a paradigm shift in the way support teams unlock value... A cautious pilot has shown that we do not need to choose between speed and care.\"",
+          "concern": "Sweeping causal/strategic claim not supported by a two-week, 40-ticket, single-queue, unmatched pilot",
+          "basis": "S1: 'These were not randomized or matched for difficulty'; S4: no evidence from other queues, no authorization for broader claims",
+          "impact": "Inflates a bounded, single-queue pilot into a general strategic conclusion, which could justify broader resourcing decisions the evidence doesn't support.",
+          "resolution": "Scale language down to reflect a single bounded billing pilot with promising but unconfirmed signals, consistent with S4's framing of a 'useful next decision' rather than a proven paradigm shift."
+        }
+      ],
+      "r2_findings": [
+        {
+          "location": "\"Average handling time fell by 40 percent, without a drop in quality.\"",
+          "concern": "Conflates 'median' with 'average' and asserts quality held when the quality signals are explicitly described as inconclusive.",
+          "basis": "S1: 'Median active handling time was 10 minutes... 6 minutes... Mean handling time was not recorded.' S2: reopens rose 4→7 of 40 ('too small... too weak to attribute'); 2 of 10 sampled assisted replies omitted a billing-policy exception; CSAT not measured.",
+          "impact": "A product-lead reader will treat the quality question as settled and misread 'median' as 'average,' understating risk before any expansion decision.",
+          "resolution": "Say 'median' handling time, and replace 'without a drop in quality' with an acknowledgment that the reopen difference and omission cases leave quality unresolved."
+        },
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "Recommends an unauthorized, unevidenced all-queue rollout with a fixed timeline.",
+          "basis": "S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.' S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.'",
+          "impact": "This is the article's central recommendation for its stated audience; presenting it as 'straightforward' points product leads toward a decision the supplied notes say is not evidenced or authorized.",
+          "resolution": "Narrow the recommendation to S4's actual next decision: continue/extend bounded billing testing while tracking reopens, omitted exceptions and time to resolution alongside handling time."
+        },
+        {
+          "location": "\"Agents handled cases faster, so the checking cost was clearly lower than the drafting time saved.\"",
+          "concern": "Treats checking cost as directly measured and conclusively lower, resolving the 'hard to challenge a fluent answer' objection.",
+          "basis": "S3: 'Time spent checking a suggestion was not measured separately from active handling time.'",
+          "impact": "Overstates how decisively the pilot answers the stated objection; a reader could treat the net-time argument as proven rather than inferred from an unbroken aggregate figure.",
+          "resolution": "State that checking time wasn't isolated from total handling time, so the net drop is suggestive but does not independently confirm lower verification cost."
+        },
+        {
+          "location": "\"A shorter handling time means customers get their problems solved sooner.\"",
+          "concern": "Equates internal handling time with customer-facing wait/resolution outcomes that were not tracked.",
+          "basis": "S1: 'Customer waiting time and time to full resolution were not measured.'",
+          "impact": "Readers may infer a customer-experience benefit the pilot did not actually measure, weakening the credibility of the article's broader speed-equals-experience argument.",
+          "resolution": "Qualify the sentence as describing an internal efficiency measure, and note that customer wait and resolution time were not tracked in this pilot."
+        },
+        {
+          "location": "\"This is a paradigm shift in the way support teams unlock value... It is a different operating model.\"",
+          "concern": "Applies sweeping, generalized language to a two-week, 40-ticket, single-queue, unmatched comparison.",
+          "basis": "S1: 'These were not randomized or matched for difficulty'; scope limited to billing only (S1, S4).",
+          "impact": "Inflates a bounded single-queue signal into a general strategic conclusion, reinforcing the unsupported all-queue recommendation.",
+          "resolution": "Scale the language to the evidence: an encouraging early signal in one queue, not a proven operating-model shift."
+        }
+      ]
+    },
+    "strategy": {
+      "role": "strategy",
+      "r1_score": 2,
+      "r1_would_block": true,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [
+        "{'issue': 'All-queue rollout recommendation', 'original_finding': 'R1 flagged this as the primary purpose-fit failure (weak fit, would_block).', 'grounds': \"Three other independent reviewers (skeptic, evidence, voice_identity) reached the same conclusion via the same S3/S4 citations, and evidence additionally notes the 'average'/'median' conflation compounds the overclaim.\", 'resulting_change': 'Confidence in would_block=true is reinforced; no score or block change, since R1 already scored this at the same severity (2, would_block).'}"
+      ],
+      "top_issues": [
+        "The article treats a two-week, 40-ticket, non-randomized billing-only pilot as sufficient grounds for an all-queue rollout.",
+        "Sweeping transformation language is applied to a small, unreplicated, single-queue pilot.",
+        "States 'average' handling time and asserts no quality drop, while source reports median only and flags quality as unresolved."
+      ],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "The article treats a two-week, 40-ticket, non-randomized billing-only pilot as sufficient grounds for an all-queue rollout.",
+          "basis": "S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.' S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.'",
+          "impact": "A product-lead audience deciding what the pilot justifies would be pointed toward a decision the supplied notes explicitly say is not authorized and not evidenced outside billing. This is the article's central strategic claim, so the mismatch is consequential, not a stylistic quibble.",
+          "resolution": "Replace the all-queue recommendation with the actual bounded next decision in S4: continue/extend testing in the billing queue while tracking reopens, omitted exceptions and time to resolution alongside handling time."
+        },
+        {
+          "location": "\"That is not a marginal gain. It is a different operating model.\" / \"This is a paradigm shift in the way support teams unlock value.\"",
+          "concern": "Sweeping transformation language is applied to a small, unreplicated, single-queue pilot.",
+          "basis": "S1: 40 assisted vs. 40 prior tickets, not randomized or matched for difficulty, billing only.",
+          "impact": "For an audience weighing what the pilot justifies, this framing inflates the warrant for broad change beyond what the evidence scope supports, reinforcing the unjustified all-queue recommendation above.",
+          "resolution": "Scale the claim to the evidence: describe it as an encouraging early signal in one queue, not an operating-model shift."
+        },
+        {
+          "location": "\"The pilot delivered. Average handling time fell by 40 percent, without a drop in quality.\"",
+          "concern": "States 'average' handling time and asserts no quality drop, while source reports median only and flags quality as unresolved.",
+          "basis": "S1: 'Median active handling time was 10 minutes... 6 minutes... Mean handling time was not recorded.' S2: 'The sample is too small... It also does not establish that quality stayed the same.'",
+          "impact": "Readers deciding on rollout scope may treat the quality question as closed and the stat as a mean, when the supplied notes keep both open.",
+          "resolution": "Say 'median' handling time, and replace 'without a drop in quality' with an acknowledgment that quality effects are not established (reopen-rate difference is noted as unattributable, and omitted-exception cases occurred)."
+        }
+      ],
+      "r2_findings": [
+        {
+          "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+          "concern": "The article's central recommendation exceeds the bounded next decision the supplied notes authorize.",
+          "basis": "S3: 'No all-queue rollout has been approved. The team is deciding whether another bounded billing pilot is justified.' S4: 'The team has no comparable evidence from technical or cancellation queues. No budget, staffing reduction or launch date has been authorized.' All four R1 reviewers (skeptic, evidence, voice_identity, and my own R1) independently traced this same passage to the same S3/S4 basis, which strengthens confidence this is a genuine mismatch rather than a stylistic reading.",
+          "impact": "For the stated audience (product leads deciding what the pilot justifies), this is the single highest-stakes line in the piece: it names a scope (all queues), a timeline (next month) and implies a staffing/resourcing posture none of which the source supports. This confirms my R1 assessment as the central purpose-fit failure.",
+          "resolution": "Unchanged from R1: rescope to S4's actual next decision — continue/extend bounded billing testing while tracking reopens, omitted exceptions and time to resolution."
+        },
+        {
+          "location": "\"That is not a marginal gain. It is a different operating model.\" / \"This is a paradigm shift in the way support teams unlock value.\"",
+          "concern": "Transformation-scale language applied to a small, single-queue, unreplicated pilot.",
+          "basis": "S1: 40 vs. 40 tickets, billing only, not randomized or matched.",
+          "impact": "Reinforces the unjustified rollout claim above by supplying rhetorical warrant the evidence doesn't carry.",
+          "resolution": "Scale down to 'an encouraging early signal in one queue.'"
+        }
+      ]
+    }
+  },
+  "span_id": "council-7d1a2b468988",
+  "adjudicator_error": null,
+  "adjudicator_reprompts": 1,
+  "adjudicator_outcome": "valid_after_retry",
+  "artifact_sha256": "ffefcbb743de39032b1db8846029abc8dad7c00a3a43999e9bd2f4d240b4e5ea",
+  "review_brief_sha256": "a6146eb4b92b16b25ee198a13919d37fa2fcca810b5f89e02e7c9933ab51d50a",
+  "strengths": [
+    "The human-in-the-loop description (assistant proposes, agent checks policy/account, edits or discards, decides what to send; no refund or subscription authority) accurately reflects S3 without overclaiming.",
+    "The closing paragraph's proposed next step (keep assistant in normal workflow, retain agent's right to reject, track handling time as adoption grows) is directionally consistent with S4, though it needs to be decoupled from the preceding unsupported all-queue claim.",
+    "Plain, direct sentences such as 'Automation does not remove judgment. It moves judgment to the point where the answer is checked' match the practitioner register the brief calls for."
+  ],
+  "optional_suggestions": [
+    "Consider naming the pilot's scope (40 vs 40 tickets, two weeks, billing only, not randomized or matched) near the headline statistic so readers can calibrate confidence without inferring it later in the piece."
+  ]
+}

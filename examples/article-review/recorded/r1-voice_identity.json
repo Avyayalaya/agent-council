@@ -1,0 +1,46 @@
+{
+  "role": "voice_identity",
+  "round": 1,
+  "score": 2,
+  "findings": [
+    {
+      "location": "\"This is a paradigm shift in the way support teams unlock value.\"",
+      "concern": "Uses both terms the supplied voice profile explicitly asks to avoid in favor of plain description.",
+      "basis": "voice-v1.md: 'Prefer plain descriptions of work to slogans such as \"paradigm shift\" and \"unlock value\".'",
+      "impact": "For a product-lead reader expecting a bounded, plain argument (per the review brief: 'not a sales announcement'), this sentence reads as promotional filler and breaks the otherwise direct register established elsewhere in the piece.",
+      "resolution": "Replace with a plain restatement of the same point already made earlier in the article, e.g. something close to 'The assistant takes the repetitive first draft off agents' plates so they can focus on exceptions' — no new facts needed, the claim is already supported by S3."
+    },
+    {
+      "location": "\"The pilot delivered. Average handling time fell by 40 percent, without a drop in quality.\"",
+      "concern": "States an observation (handling-time drop) and a conclusion (no quality drop) in a single unmarked assertion, though the supplied notes show quality evidence is weak (S2: small, unmatched reopen comparison; no customer-satisfaction measurement; two of ten sampled replies omitted a policy exception).",
+      "basis": "voice-v1.md: 'Distinguish an observation from the conclusion drawn from it. Precision is part of the voice, not just a footnote added by an evidence reviewer.'",
+      "impact": "A reader relying on this article's plain, precise register is led to treat 'no drop in quality' as settled fact rather than an open question, undermining the precision the supplied voice calls for.",
+      "resolution": "Separate the two claims: report the measured handling-time drop, then note separately (per S2) that quality signals were mixed/inconclusive rather than asserting quality held."
+    },
+    {
+      "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+      "concern": "Stated as a flat, already-settled decision rather than the author's bounded recommendation, despite S3/S4 showing no rollout approval and no cross-queue evidence exists.",
+      "basis": "voice-v1.md: 'Keep a useful argument and the author's directness. Do not turn an article into a compliance checklist or a research paper' combined with the precision preference; brief: 'a bounded next decision, not a sales announcement.'",
+      "impact": "Reader could take this as an announced plan rather than a recommendation open to the stated constraints, which sits oddly with the otherwise cautious, practitioner tone of the rest of the piece.",
+      "resolution": "Recast in first person as a recommendation scoped to the supplied evidence, consistent with the writing sample's pattern (e.g., 'I'd continue testing in billing before extending further'), rather than stating the broader rollout as a foregone conclusion."
+    },
+    {
+      "location": "\"We gave eight agents access to the assistant for two weeks.\" / \"We did not let the system issue refunds or change a subscription.\"",
+      "concern": "Narrates the fictional pilot in first-person-plural as directly lived experience throughout the piece, where the supplied voice sample reserves first person for the recommendation ('I would keep that check visible...') rather than for narrating events.",
+      "basis": "voice-v1.md: 'Use first person for an actual recommendation, not to imply invented personal experience. This article's events are explicitly fictional.'",
+      "impact": "Moderate: a practitioner describing their own team's work plausibly uses 'we,' so this may be an acceptable reading of 'practitioner explaining a choice to another product lead.' But it sits in tension with the explicit instruction to reserve first person for the recommendation, and the brief confirms all events are fictional case material.",
+      "resolution": "If tightening to the supplied sample's pattern, shift pilot narration to neutral/third-person framing ('The pilot gave eight agents access...') and keep first person for the recommendation sentences only; otherwise leave as-is if 'we' is intended as the practitioner's team voice."
+    }
+  ],
+  "strengths": [
+    "\"That division of work matters. The assistant is good at producing a plausible first answer. The agent is responsible for noticing when that answer does not fit the customer.\" — plain, direct sentences matching the supplied practitioner register.",
+    "\"Automation does not remove judgment. It moves judgment to the point where the answer is checked.\" — short, declarative phrasing consistent with the voice sample's directness without slogans."
+  ],
+  "optional_suggestions": [
+    "The closing paragraph's recommendation ('The next step is to make the assistant part of the normal workflow...') could be framed in first person to match the one explicit first-person sentence in the writing sample, but this is a stylistic choice, not a required repair."
+  ],
+  "identity_fit": "Assessed against the supplied voice-v1.md preferences (plain description over slogans, practitioner directness, first person reserved for recommendation, and distinguishing observation from conclusion). No broader personal corpus was supplied or assessed.",
+  "would_block": true,
+  "irreducible": false,
+  "notes": "would_block is set on the explicit banned-slogan violation (finding 1) and the precision/observation-vs-conclusion violation (finding 2), both directly named in the supplied voice profile. The first-person narration concern (finding 4) is flagged as a tension, not a clear violation, given plausible team-voice readings of 'practitioner explaining a choice.'"
+}

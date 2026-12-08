@@ -9,7 +9,7 @@ image: /docs/assets/council/social-preview.png
 <!--
 THESIS: Keep useful work while making unsupported claims visible; not a gallery of agent personalities.
 OWN-WORLD: The supplied candidate's cool paper, ink, yellow change signal, Barlow hierarchy and flat rules.
-STORY: Understand the current text-review capability, inspect a fictional example, then choose a real setup.
+STORY: Follow a fictional article through a genuine recorded Council run, then choose a real setup.
 FIRST VIEWPORT: One large promise beside a brief, disputed passage and specific correction. The example is the primary action.
 FORM: Adapt the existing prototype landing composition; no new concept selection. Working identity candidate, not approved branding.
 -->
@@ -17,21 +17,21 @@ FORM: Adapt the existing prototype landing composition; no new concept selection
   <div class="site-copy">
     <h1 id="site-title"><span id="agent-council"></span>Keep your AI<br>on track.</h1>
     <p>Review AI-assisted text against its purpose and supplied evidence. See what needs to change, what to keep, and what remains uncertain.</p>
-    <a class="primary-button" href="{{ '/walkthrough/' | relative_url }}">Explore the fictional example <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a>
+    <a class="primary-button" href="{{ '/walkthrough/' | relative_url }}">Follow an article through Council <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a>
     <a class="quiet-link" href="#install">Set up the current review engine</a>
-    <p class="scope-note">Today: text review with enforced verdicts and opt-in task records with host-authorised repair handoffs. The walkthrough is a scripted interface concept, not a connected client or autonomous controller.</p>
+    <p class="scope-note">Explore the review loop one step at a time: article, four reviewers, shared findings, decision and revision. A genuine recorded run on fictional material, not a live review service.</p>
   </div>
-  <div class="hero-proof" aria-label="Fictional review example, not a Council run">
-    <div class="proof-header"><svg class="icon" aria-hidden="true"><use href="#source"></use></svg><strong>A recommendation, checked.</strong><span>Fictional</span></div>
-    <div class="proof-brief"><span class="field-label">The brief</span><p>Recommend an option within $30. Use supplied prices. Make no rollout commitment.</p></div>
-    <div class="proof-change"><span class="change-symbol" aria-hidden="true">!</span><p>&ldquo;Tool B is $19. We&rsquo;ll roll it out Monday.&rdquo;</p><strong>The price and commitment were never supplied.</strong></div>
-    <div class="proof-result"><svg class="icon" aria-hidden="true"><use href="#check"></use></svg><div><strong>Keep the recommendation grounded.</strong><p>Use a price-confirmed option. Leave the unknown price explicit. Preserve the useful comparison.</p></div></div>
-    <a href="{{ '/walkthrough/' | relative_url }}#source-details" class="proof-footer">Inspect the example and its supplied information <span aria-hidden="true">&rarr;</span></a>
+  <div class="hero-proof" aria-label="Real recorded review of a fictional article">
+    <div class="proof-header"><svg class="icon" aria-hidden="true"><use href="#source"></use></svg><strong>An article about a support pilot</strong><span>Recorded review</span></div>
+    <div class="proof-brief"><span class="field-label">The article&rsquo;s claim</span><p>A faster support queue is a better customer experience.</p></div>
+    <div class="proof-change"><span class="change-symbol" aria-hidden="true">!</span><p>&ldquo;Average handling time fell by 40 percent, without a drop in quality.&rdquo;</p><strong>The notes report a median. Quality is unresolved. Customer resolution time was not measured.</strong></div>
+    <div class="proof-result"><svg class="icon" aria-hidden="true"><use href="#change"></use></svg><div><strong>REVISE: correct the claims</strong><p>Watch Evidence&rsquo;s measurement check reach Skeptic, and Skeptic&rsquo;s customer-outcome question reach Evidence. Then inspect the actual synthesis and an author revision.</p></div></div>
+    <a href="{{ '/walkthrough/' | relative_url }}" class="proof-footer">Read the article and the complete review trail <span aria-hidden="true">&rarr;</span></a>
   </div>
 </section>
 
 <section class="protocol-section" id="why-a-council-not-a-single-judge" aria-labelledby="current-title">
-  <h2 id="current-title">A second look, with distinct responsibilities.</h2>
+  <h2 id="current-title">Four reviewers check different parts of the article</h2>
   <p class="section-lead" id="the-five-roles">The current engine reviews text you supply. Four roles start independently: Skeptic, Evidence, Voice and Strategy. They cross-read the available first-round findings once; a separate Adjudicator synthesizes the result.</p>
   <div class="workflow-strip" aria-label="Current default review protocol">
     <div><strong>Review independently</strong><span>Challenge the argument, support, voice and fit.</span></div>
@@ -51,18 +51,19 @@ FORM: Adapt the existing prototype landing composition; no new concept selection
 </section>
 
 <section class="site-principle" id="status" aria-labelledby="limits-title">
-  <h2 id="limits-title">A review is not proof or permission.</h2>
+  <h2 id="limits-title">You decide what to change and when to publish</h2>
   <div>
     <p>Council assesses the support you provide; it does not browse to verify sources. Findings are model assessments. A <code>SHIP</code> verdict is not permission to publish, and comparative quality improvement over a single judge has not been demonstrated in published repository results.</p>
-    <p>The opt-in <a href="{{ '/docs/task-workflow.html' | relative_url }}">task workflow</a> records requirements, captured versions and checks. A trusted Python host can authorise at most two producer repair/review cycles; Council never applies edits or publishes. SHIP cannot alone finish unmet or unassessed essential requirements. The <a href="{{ '/walkthrough/' | relative_url }}">scripted walkthrough</a> illustrates a proposed interface without connecting to that workflow.</p>
+    <p>The opt-in <a href="{{ '/docs/task-workflow.html' | relative_url }}">task workflow</a> records requirements, captured versions and checks. A trusted Python host can authorise at most two producer repair/review cycles; Council never applies edits or publishes. SHIP cannot alone finish unmet or unassessed essential requirements. The <a href="{{ '/walkthrough/' | relative_url }}">article walkthrough</a> preserves one real review, including a synthesis retry; its later author revision has not been reviewed again.</p>
+    <p><a href="{{ '/walkthrough/' | relative_url }}#voice">Your voice can become more specific over time</a> through writing samples and preferences you approve. Try the local-only approval illustration; it saves nothing. Council reads supplied files, not an automatically learned personality.</p>
     <p class="small-text">The <a href="{{ '/docs/assets/ai-review-loop-v1.0.png' | relative_url }}">author&rsquo;s existing review-workflow diagram</a> remains a personal workflow illustration, not an executable product state machine.</p>
   </div>
 </section>
 
 <section class="setup-section" id="install" aria-labelledby="install-title">
-  <h2 id="install-title">Start with the current review engine.</h2>
+  <h2 id="install-title">Run a review</h2>
   <p class="section-lead">Use the repository locally with Python 3.11&ndash;3.13 (the tested range) and a configured runtime. The offline mock needs no model; other adapters need their configured CLI or server and provider authentication. Local orchestration does not imply local inference.</p>
-  <p id="see-it-work">New to Council? Read <a href="{{ '/docs/demo.html' | relative_url }}">the historical recorded demo</a> before running your own review. Start with <code>examples/demo/sample_linkedin_post.md</code>, then read its verdict and revision brief. That fictional recorded run is separate from this site&rsquo;s scripted walkthrough and is not a current neutral-default quality result.</p>
+  <p id="see-it-work">New to Council? <a href="{{ '/walkthrough/' | relative_url }}">Start with the article review trail.</a> Open the draft, inspect the supplied pilot notes, then follow the four reviewers and adjudicator. You need no account or model to read it. The complete inputs and recorded outputs are in <code>examples/article-review/</code>; the <a href="{{ '/docs/demo.html' | relative_url }}">older recorded demo</a> remains separate historical material.</p>
 
   <details class="setup-route">
     <summary>Python (pip from source)</summary>
@@ -81,7 +82,7 @@ python -m agent_council review path/to/artifact.md --tier=1 --config=council.yam
     <pre><code>python -m pip install "mcp&gt;=1.0"
 claude plugin marketplace add Avyayalaya/agent-council
 claude plugin install agent-council@agent-council</code></pre>
-    <p>Restart Claude Code, then use <code>/agent-council:council-review path/to/artifact.md</code>. The bundled server imports its installed plugin source and starts with a labelled neutral review brief, not personal templates. Personal voice/goals context and more specific briefs are optional. See the <a href="https://github.com/Avyayalaya/agent-council#install">README installation guide</a> for storage, updates and release-candidate limitations: installing from GitHub does not install an unpublished local candidate. The website itself runs no review.</p>
+    <p>Restart Claude Code, then use <code>/agent-council:council-review path/to/artifact.md</code>. The bundled server imports its installed plugin source and starts with a labelled neutral review brief, not personal templates. Personal voice/goals context and more specific briefs are optional. See the <a href="https://github.com/Avyayalaya/agent-council#install">README installation guide</a> for storage, updates and source verification: installing from GitHub does not install an unpublished local candidate. The website itself runs no review.</p>
   </details>
   <details class="setup-route">
     <summary>MCP server (Claude Desktop, Cursor, Cline, custom agents)</summary>

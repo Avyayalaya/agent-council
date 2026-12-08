@@ -1,104 +1,122 @@
 ---
-title: Fictional walkthrough
+title: How the Council reviews an article
 layout: council
 nav_order: 5
-description: An interactive fictional example of a review and a proposed repair workflow. No live Council run.
+description: Explore a real recorded article review one step at a time. See the passage, each reviewer's comment, the cross-read and the author's revision.
 permalink: /walkthrough/
 image: /docs/assets/council/social-preview.png
 ---
-<!--
-THESIS: Make two unsupported decisions inspectable and preserve the useful comparison.
-OWN-WORLD: Inherit the supplied cool-paper/ink/yellow candidate, Barlow and flat ruled surfaces.
-STORY: Read the assignment, inspect the supplied information, switch between prewritten drafts.
-FIRST VIEWPORT: A fictional-workflow notice, task pass and recommendation lead into a document and decision board.
-FORM: Adapt the existing task-pass/change-board prototype, preserving its narrow-screen decisions-first order. No live inference, repair or execution.
--->
-<div class="example-notice"><strong>Fictional walkthrough</strong><span>Proposed workflow, not a live Council run. Controls only change this example. No file edits, model calls, uploads or model comparisons.</span></div>
-<noscript><p class="inline-panel">JavaScript is off. You can still read the original example and open its supplied information below. Enable JavaScript only to switch between the prewritten states.</p></noscript>
-<div class="task-pass">
-  <div class="task-purpose"><span class="field-label">Example assignment</span><strong>Choose a tool within the supplied budget.</strong><p>Compare all three options. Use only supplied prices. Make no rollout commitment.</p></div>
-  <div class="task-datum"><span class="field-label">Budget</span><strong>$30</strong><span>per user / month</span></div>
-  <div class="task-datum"><span class="field-label">Review basis</span><strong id="review-basis-label">Decision brief</strong><button class="text-button" id="standards-toggle" aria-expanded="false" aria-controls="standards-panel" hidden>View example criteria</button></div>
-  <div class="task-datum version-datum"><span class="field-label">Example text</span><strong id="version-name">Draft v1</strong><span>Prewritten fixture</span></div>
-</div>
-<div class="review-heading">
-  <div>
-    <div class="decision-line" id="decision-line"><svg class="icon" aria-hidden="true"><use href="#change"></use></svg><span id="decision-label">Changes needed</span></div>
-    <h1 id="review-title" tabindex="-1">The recommendation goes beyond the evidence.</h1>
-    <p class="lead" id="review-summary">Two targeted changes bring it back to the brief. The useful comparison can stay.</p>
-  </div>
-  <div class="scenario-control" id="scenario-control" hidden>
-    <label for="scenario">Fictional example state</label>
-    <select id="scenario">
-      <option value="original">Changes needed</option>
-      <option value="repaired">After a repair</option>
-      <option value="incomplete">Review incomplete</option>
-      <option value="reviewing">Review in progress</option>
-      <option value="empty">No work selected</option>
-    </select>
-  </div>
-</div>
-<section class="inline-panel" id="standards-panel" hidden aria-labelledby="standards-title">
-  <div class="panel-heading"><h2 id="standards-title">The example criteria</h2><button class="icon-button" data-close="standards-panel" aria-label="Close criteria"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button></div>
-  <p>Project-authored criteria for this fictional assignment, not a certification or personal profile.</p>
-  <ul class="criteria-list"><li>Every requested option is accounted for.</li><li>Prices and recommendations stay within supplied evidence.</li><li>Missing information remains explicit.</li><li>A recommendation does not invent an execution commitment.</li></ul>
-  <p class="small-text">In the current engine, the caller can supply a review brief. This proposed criteria panel is not a live configuration editor.</p>
-</section>
-<div class="work-surface" id="work-surface">
-  <aside class="decision-pane" aria-labelledby="actions-title">
-    <div class="pane-heading"><h2 id="actions-title">What needs to change</h2><span id="action-count">2 issues</span></div>
-    <div id="findings">
-      <article class="finding"><div class="finding-heading"><span class="finding-number">1</span><h3>Don&rsquo;t turn an unknown price into a fact.</h3></div><p>Tool B&rsquo;s $19 price was never supplied. Recommend a price-confirmed option instead of making the evidence fit the answer.</p><p class="basis"><a href="#source-details" data-source-link>Source set: Tool B&rsquo;s price is not supplied.</a></p></article>
-      <article class="finding"><div class="finding-heading"><span class="finding-number">2</span><h3>Keep the rollout decision with the user.</h3></div><p>The assignment asks for a recommendation, not a new commitment. Remove the promised Monday rollout.</p><p class="basis">Original brief: make no rollout commitment.</p></article>
+<header class="loop-intro">
+  <div><h1>How the Council reviews an article</h1><p>Select a step to see the article, reviewer feedback and revisions.</p></div>
+  <p class="loop-provenance">Real recorded review<span>Fictional article &middot; no live model calls</span></p>
+</header>
+
+<div id="council-loop" data-trail="{{ '/walkthrough/trail/' | relative_url }}">
+  <nav class="loop-route" aria-label="Explore the recorded review">
+    <ol>
+      <li><a id="article" href="#article" data-stage="article" aria-current="step"><span>1</span>Article</a></li>
+      <li><a id="review" href="#review" data-stage="review"><span>2</span>Review</a></li>
+      <li><a id="share" href="#share" data-stage="share"><span>3</span>Share</a></li>
+      <li><a id="decide" href="#decide" data-stage="decide"><span>4</span>Decide</a></li>
+      <li><a id="revise" href="#revise" data-stage="revise"><span>5</span>Revise</a></li>
+    </ol>
+    <div class="loop-return" aria-label="A further review would return to the reviewers. It was not recorded.">
+      <svg viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path d="M900 1 V17 Q900 27 890 27 H310 Q300 27 300 17 V1 M293 8 L300 1 L307 8"></path></svg>
+      <span>Next review &middot; not recorded</span>
     </div>
-    <div class="preserve-section" id="preserve-section"><h3><svg class="icon" aria-hidden="true"><use href="#check"></use></svg> Keep what works</h3><p>Coverage of all three options, the explicit budget and the direct recommendation structure.</p></div>
-    <button class="primary-button repair-button" id="repair-button" hidden>Show the repaired example <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></button>
-    <p class="action-boundary" id="action-boundary">A scripted preview, not an agent editing your files.</p>
-  </aside>
-  <section class="document-pane" aria-labelledby="document-title">
-    <div class="pane-heading"><h2 id="document-title">The work</h2><span id="document-status">Original draft</span></div>
-    <article class="document-sheet">
-      <div class="document-meta"><span>Vendor comparison</span><span>Fictional example</span></div>
-      <h3>A recommendation for the team</h3>
-      <div id="draft-content"><p>Tool A is $24 per user per month. <mark>Tool B is $19.</mark> Tool C is $38.</p><p>Choose Tool B: it is the lowest-priced option within our $30 limit. <mark>We&rsquo;ll start the rollout next Monday.</mark></p></div>
-      <div class="document-rule"></div>
-      <p class="document-footnote">These tools and prices are invented demonstration data. They are not market research or a Council execution record.</p>
-    </article>
-    <details class="source-details" id="source-details">
-      <summary><svg class="icon" aria-hidden="true"><use href="#source"></use></svg> Inspect the supplied information</summary>
-      <div class="source-content"><table>
-        <caption>Fictional source set supplied with the assignment</caption>
-        <thead><tr><th scope="col">Option</th><th scope="col">Supplied monthly price</th><th scope="col">What it establishes</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Tool A</th><td>$24 / user</td><td>Within the stated budget</td></tr>
-          <tr id="source-b"><th scope="row">Tool B</th><td>Not supplied</td><td>No price comparison is justified</td></tr>
-          <tr><th scope="row">Tool C</th><td>$38 / user</td><td>Above the stated budget</td></tr>
-        </tbody>
-      </table><p>No rollout date or permission to act was supplied. This page performs no external actions.</p></div>
-    </details>
-  </section>
+  </nav>
+
+  <p id="loop-error" role="alert" hidden></p>
+  <noscript><p class="inline-panel">This step-by-step view needs JavaScript. <a href="{{ '/walkthrough/trail/' | relative_url }}">Read the complete article and every review without JavaScript.</a></p></noscript>
+
+  <div class="loop-workspace">
+    <section class="loop-document" aria-labelledby="document-heading">
+      <header class="loop-document-header"><h2 id="document-heading">The article</h2><span id="document-version">Original &middot; v1</span></header>
+      <div class="loop-paper" id="loop-paper" tabindex="0" aria-label="Article text. Scroll to read the complete draft.">
+        {% capture draft %}{% include_relative examples/article-review/article-v1.md %}{% endcapture %}
+        {{ draft | markdownify | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h4' | replace: '</h2>', '</h4>' }}
+      </div>
+      <p id="passage-note" class="passage-note">The full article stays here as you explore the review.</p>
+    </section>
+    <section class="loop-inspector" id="loop-panel" aria-labelledby="panel-title">
+      <h2 id="panel-title">The article claims more than the data supports</h2>
+      <p>The writer turns a small billing pilot into a confident rollout recommendation.</p>
+      <dl class="loop-brief"><dt>For</dt><dd>Product leads considering an AI support pilot.</dd><dt>Review for</dt><dd>A useful argument, accurate claims and a sensible next step.</dd></dl>
+      <a class="primary-button" href="#review" data-go="review">See the four reviews <span aria-hidden="true">&rarr;</span></a>
+    </section>
+  </div>
+  <footer class="loop-controls">
+    <button class="secondary-button" id="loop-back" hidden>Previous step</button>
+    <p id="loop-position">Article &middot; 1 of 5</p>
+    <button class="primary-button" id="loop-next" hidden>See the reviews <span aria-hidden="true">&rarr;</span></button>
+  </footer>
+  <div class="loop-extras">
+    <a id="voice" href="#voice" data-stage="voice" class="voice-link"><svg class="icon" aria-hidden="true"><use href="#source"></use></svg><span>Your voice profile</span><span aria-hidden="true">&rarr;</span></a>
+    <a href="{{ '/walkthrough/trail/' | relative_url }}">Full trail, sources &amp; limits</a>
+  </div>
 </div>
-<section class="incomplete-panel" id="incomplete-panel" hidden aria-labelledby="incomplete-title">
-  <svg class="large-icon" aria-hidden="true"><use href="#incomplete"></use></svg>
-  <div><h2 id="incomplete-title">An explanation could not be validated.</h2><p>In this scripted failure example, a reviewer supplies valid decision fields but malformed optional detail. The allowed retry does not repair it, so the review is INCOMPLETE.</p><p><strong>No readiness decision. The original stays unchanged.</strong></p><p class="small-text">This illustrates one current failure rule, not an observed failure or a receipt. <a href="{{ '/docs/architecture.html' | relative_url }}#completion-failures-and-stopping">Read all failure and fallback rules.</a></p></div>
-  <button class="secondary-button" id="return-example">Return to the complete example</button>
-</section>
-<section class="inline-panel phase-panel" id="phase-panel" hidden aria-labelledby="phase-title">
-  <h2 id="phase-title">Start with the work.</h2><p id="phase-description"></p>
-  <ol class="phase-list" id="phase-list"><li>Prepare supplied context</li><li>Review independently</li><li>Cross-read findings</li><li>Return a decision</li></ol>
-  <button class="primary-button" id="phase-example">Open the fictional example <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></button>
-  <p class="small-text">A proposed interface state, not a live process. No progress percentages or model activity are simulated.</p>
-</section>
-<section class="adjustment-row" id="adjustment-row" aria-label="Illustrative adjustments" hidden>
-  <div><h2>Explore the proposed controls.</h2><p>These choices only change the illustration, not a real review.</p></div>
-  <div class="adjustment-buttons"><button class="secondary-button" id="exploration-toggle" aria-pressed="false">Treat as early exploration</button><button class="secondary-button" id="compare-toggle" aria-expanded="false" aria-controls="compare-panel"><svg class="icon" aria-hidden="true"><use href="#compare"></use></svg> Model comparison concept</button></div>
-</section>
-<p class="inline-feedback" id="lens-feedback" role="status" hidden></p>
-<section class="inline-panel" id="compare-panel" hidden aria-labelledby="compare-title">
-  <div class="panel-heading"><h2 id="compare-title">A proposed comparison, not a result</h2><button class="icon-button" data-close="compare-panel" aria-label="Close comparison concept"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button></div>
-  <p>A future comparison would need the same artifact, brief and criteria for each model, plus appropriate data-sharing permission. A local orchestration process does not guarantee local inference.</p>
-  <table class="comparison-table"><thead><tr><th scope="col">Route</th><th scope="col">Prerequisite</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">Local model</th><td>An approved local connection</td><td>Not run</td></tr><tr><th scope="row">Hosted model</th><td>Permission to send this work</td><td>Not run</td></tr></tbody></table>
-  <p class="small-text">No model is connected. Opening this panel uploads nothing and runs no comparison.</p>
-</section>
-<div class="review-boundary"><span>Prewritten drafts and findings</span><span>Project-authored example criteria</span><span>No execution receipt or measured quality claim</span></div>
-<section class="walkthrough-next"><h2>Try a real text review.</h2><p>This page illustrates a proposed interface, not the connected MCP client. The current engine returns a review; the opt-in <a href="{{ '/docs/task-workflow.html' | relative_url }}">task workflow</a> adds host-owned accounting and bounded repair handoffs. Neither applies the repaired text or publishes it. This page runs none of them.</p><a class="secondary-button" href="{{ '/' | relative_url }}#install">Choose a setup route <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a></section>
+
+<template id="draft-copy">{{ draft | markdownify | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h4' | replace: '</h2>', '</h4>' }}</template>
+<template id="revision-copy">{% capture revision %}{% include_relative examples/article-review/article-v2.md %}{% endcapture %}{{ revision | markdownify | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h4' | replace: '</h2>', '</h4>' }}</template>
+<script type="application/json" id="recorded-review">{{ site.data.article_review | jsonify | replace: '<', '\u003c' }}</script>
+
+<template id="panel-article">
+  <h2 id="panel-title">The article claims more than the data supports</h2>
+  <p>The writer turns a small billing pilot into a confident rollout recommendation.</p>
+  <dl class="loop-brief"><dt>For</dt><dd>Product leads considering an AI support pilot.</dd><dt>Review for</dt><dd>A useful argument, accurate claims and a sensible next step.</dd><dt>Supplied</dt><dd>Pilot notes, a brief and an example voice profile.</dd></dl>
+  <blockquote class="loop-quote">&ldquo;Average handling time fell by 40 percent, without a drop in quality.&rdquo;</blockquote>
+  <p class="loop-takeaway">An attractive claim. Can the supplied evidence carry it?</p>
+</template>
+<template id="panel-review">
+  <h2 id="panel-title">Four reviewers check the article independently</h2>
+  <p class="panel-caption">Select a reviewer to see its first independent assessment.</p>
+  <div class="reviewer-picker" aria-label="Choose a reviewer">
+    <button data-role="skeptic">Skeptic</button><button data-role="evidence">Evidence</button><button data-role="voice_identity">Voice</button><button data-role="strategy">Strategy</button>
+  </div>
+  <div class="review-comment">
+    <div class="comment-author"><strong id="comment-role"></strong><span id="comment-score"></span></div>
+    <p class="actual-comment" id="comment-concern"></p>
+    <h3>What to change</h3><p id="comment-resolution"></p>
+    <details class="compact-source"><summary>Check the supplied basis</summary><p id="comment-basis"></p></details>
+    <a id="comment-full" class="quiet-link"></a>
+  </div>
+</template>
+<template id="panel-share">
+  <h2 id="panel-title">Reviewers read each other&rsquo;s findings</h2>
+  <p class="panel-caption">Each reviewer gets the full first-round packet and reviews the same article again.</p>
+  <div class="exchange-picker" aria-label="Choose a recorded exchange">
+    <button data-exchange="precision">Evidence <span aria-hidden="true">&rarr;</span> Skeptic</button>
+    <button data-exchange="outcome">Skeptic <span aria-hidden="true">&rarr;</span> Evidence</button>
+  </div>
+  <div class="exchange-transfer"><strong id="exchange-title"></strong><p id="exchange-summary"></p></div>
+  <div class="review-comment"><div class="comment-author"><strong id="exchange-reviewer"></strong><span>2/5 &rarr; 2/5 &middot; still blocks</span></div><p class="actual-comment" id="exchange-concern"></p><p class="panel-caption">The check became more specific. The score did not change.</p><a class="quiet-link" id="exchange-full">Read the recorded second response</a></div>
+  <a class="quiet-link" id="packet-link" href="{{ '/examples/article-review/recorded/shared-r1-packet.md' | relative_url }}">Inspect the shared packet</a>
+</template>
+<template id="panel-decide">
+  <h2 id="panel-title">The adjudicator recommends what to change</h2>
+  <div class="loop-verdict"><strong>REVISE</strong><span>Final result for the original article</span></div>
+  <h3 class="brief-label">Adjudicator&rsquo;s revision brief &middot; condensed</h3>
+  <ul class="decision-actions"><li>Use the median; leave quality unresolved.</li><li>Separate internal speed from customer outcomes.</li><li>Recommend another bounded billing pilot.</li><li>Replace slogans with plain description.</li></ul>
+  <p class="preserve-note"><strong>Keep:</strong> the explanation of the agent checking and owning the reply.</p>
+  <details class="compact-source"><summary>Why REVISE rather than HOLD?</summary><p>Four blocking reviewers give base-policy HOLD. The model recommends REVISE. With no irreducible flag, the configured exception permits REVISE. The first synthesis needed one schema retry; both attempts remain in the full trail.</p></details>
+  <a class="quiet-link" id="decision-full">Read the adjudicator&rsquo;s complete response</a>
+</template>
+<template id="panel-revise">
+  <h2 id="panel-title">The writer revises the article</h2>
+  <p class="panel-caption">Proposed revision shown at left. Written after the review, not by Council.</p>
+  <div class="change-picker" aria-label="Choose an author change"><button data-change="claim">The claim</button><button data-change="scope">The next step</button><button data-change="voice">The voice</button></div>
+  <div class="before-after"><div><h3>Before</h3><p id="change-before"></p></div><div><h3>After</h3><p id="change-after"></p></div></div>
+  <div class="loop-stop"><strong>Next review: not recorded.</strong><p>This revision is not cleared. A new review would check v2; publication stays with the writer.</p></div>
+  <a href="#article" data-go="article" class="quiet-link">Replay the original recording &crarr;</a>
+</template>
+<template id="panel-voice">
+  <h2 id="panel-title">You choose what goes into your voice profile</h2>
+  <p class="panel-caption">Interactive illustration only. No profile is saved or model trained.</p>
+  <ol class="voice-mini"><li><strong>Supplied v1</strong><span>Plain practitioner language. Avoid &ldquo;paradigm shift&rdquo; and &ldquo;unlock value&rdquo;.</span></li><li><strong>Writer&rsquo;s edit</strong><span>&ldquo;People still have to notice the exception.&rdquo;</span></li></ol>
+  <label class="preference-label" for="voice-proposal">Possible preference for future automation articles</label>
+  <textarea id="voice-proposal" rows="3" maxlength="300">Name the human judgment that remains, rather than promise generic higher-value work.</textarea>
+  <div class="preference-actions"><button class="primary-button" id="preview-preference">Preview adding it</button><button class="secondary-button" id="keep-voice">Keep v1</button></div>
+  <p class="voice-preview" id="voice-preview" role="status">Unapproved proposal. Edit it, preview it, or keep the current profile.</p>
+  <p class="panel-caption">In real use, you or an authorized host approve and update your voice file. Later reviews read it. Council does not populate it automatically.</p>
+  <a class="quiet-link" id="voice-full">See the current file-based setup</a>
+</template>

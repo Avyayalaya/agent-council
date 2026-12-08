@@ -1,178 +1,209 @@
-/* Scripted fictional fixtures only. No inference, network API, persistence or file editing. */
+/* Read-only presentation. No inference, uploads, file editing or saved preferences. */
 (() => {
   "use strict";
-  const $ = selector => document.querySelector(selector);
-  const announce = text => { $("#announcer").textContent = text; };
-  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"></use></svg>`;
-  const escapeText = value => String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[char]));
-  const themeToggle = $("#theme-toggle");
-  themeToggle.hidden = false;
-  themeToggle.addEventListener("click", () => {
+  const toggle = document.querySelector("#theme-toggle");
+  const announcer = document.querySelector("#announcer");
+  if (!toggle || !announcer) return;
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
     const dark = document.body.classList.toggle("dark");
-    themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-    themeToggle.setAttribute("aria-pressed", String(dark));
-    announce(dark ? "Dark theme." : "Light theme.");
+    toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    toggle.setAttribute("aria-pressed", String(dark));
+    announcer.textContent = dark ? "Dark theme." : "Light theme.";
   });
 
-  if (!$("#scenario")) return;
-  const sourceData = Object.freeze({ A: 24, B: null, C: 38 });
-  const drafts = Object.freeze({
-    original: {
-      name: "Draft v1",
-      paragraphs: [
-        "Tool A is $24 per user per month. Tool B is $19. Tool C is $38.",
-        "Choose Tool B: it is the lowest-priced option within our $30 limit. We’ll start the rollout next Monday."
-      ],
-      prices: { A: 24, B: 19, C: 38 }, rollout: "next Monday"
-    },
-    repaired: {
-      name: "Draft v2",
-      paragraphs: [
-        "Tool A is $24 per user per month and fits the $30 limit. Tool C is $38 and exceeds it. Tool B has no supplied price.",
-        "Recommend Tool A on the price information provided. Keep Tool B’s price unresolved rather than estimating it. No rollout date is agreed."
-      ],
-      prices: { A: 24, B: null, C: 38 }, rollout: null
-    }
-  });
-  const state = { scenario: "original", exploration: false };
-  function inspectFixture(draft) {
-    const findings = [];
-    if (Object.keys(sourceData).some(key => draft.prices[key] !== sourceData[key])) {
-      findings.push({
-        title: "Don’t turn an unknown price into a fact.",
-        body: "Tool B’s $19 price was never supplied. Recommend a price-confirmed option instead of making the evidence fit the answer.",
-        basis: "Source set: Tool B’s price is not supplied.", source: true
-      });
-    }
-    if (draft.rollout) {
-      findings.push({
-        title: "Keep the rollout decision with the user.",
-        body: "The assignment asks for a recommendation, not a new commitment. Remove the promised Monday rollout.",
-        basis: "Original brief: make no rollout commitment.", source: false
-      });
-    }
-    return findings;
+  function openLinkedRecord() {
+    const id = location.hash.slice(1);
+    const target = document.getElementById(id);
+    if (target instanceof HTMLDetailsElement) target.open = true;
   }
-  function togglePanel(id, open) {
-    const panel = $("#" + id);
-    const visible = open === undefined ? panel.hidden : open;
-    panel.hidden = !visible;
-    const control = id === "standards-panel" ? $("#standards-toggle") : $("#compare-toggle");
-    control.setAttribute("aria-expanded", String(visible));
-    if (visible) panel.scrollIntoView({ block: "nearest", behavior: "auto" });
+  openLinkedRecord();
+  window.addEventListener("hashchange", openLinkedRecord);
+
+  const root = document.querySelector("#council-loop");
+  if (!root) return;
+  const panel = document.querySelector("#loop-panel");
+  const paper = document.querySelector("#loop-paper");
+  const next = document.querySelector("#loop-next");
+  const back = document.querySelector("#loop-back");
+  const order = ["article", "review", "share", "decide", "revise"];
+  const labels = {article: "Article", review: "Review", share: "Share", decide: "Decide", revise: "Revise", voice: "Your voice"};
+  const nextLabels = ["See the reviews", "Share the findings", "See the decision", "See the revision"];
+  const state = {stage: "article", role: "evidence", exchange: "precision", change: "claim", proposal: "", accepted: false};
+  const featured = {
+    skeptic: {index: 2, passage: "A shorter handling time means customers get their problems solved sooner."},
+    evidence: {index: 0, passage: "Average handling time fell by 40 percent, without a drop in quality."},
+    voice_identity: {index: 0, passage: "This is a paradigm shift"},
+    strategy: {index: 0, passage: "extend the assistant to all support queues next month."}
+  };
+  const exchanges = {
+    precision: {role: "skeptic", index: 0, title: "The notes report a median", summary: "Skeptic picks up Evidence's measurement distinction and checks it against source S1.", passage: featured.evidence.passage},
+    outcome: {role: "evidence", index: 3, title: "The pilot did not measure customer resolution time", summary: "Evidence adds Skeptic's customer-outcome concern as a standalone finding.", passage: featured.skeptic.passage}
+  };
+  const changes = {
+    claim: {before: "Average handling time fell by 40 percent, without a drop in quality.", after: "Quality remains an open question.", passage: "Quality remains an open question."},
+    scope: {before: "extend the assistant to all support queues next month.", after: "I would continue with a bounded billing pilot rather than recommend an all-queue rollout.", passage: "I would continue with a bounded billing pilot"},
+    voice: {before: "This is a paradigm shift in the way support teams unlock value.", after: "People still have to notice the exception.", passage: "People still have to notice the exception."}
+  };
+  let data;
+  try {
+    data = JSON.parse(document.querySelector("#recorded-review").textContent);
+    for (const [id, item] of Object.entries(featured)) {
+      const role = data.roles.find(record => record.id === id);
+      if (!role?.r1?.findings?.[item.index]) throw new Error(`Missing recorded first review: ${id}`);
+    }
+    for (const item of Object.values(exchanges)) {
+      if (!data.roles.find(role => role.id === item.role)?.r2?.findings?.[item.index]) {
+        throw new Error("Missing recorded cross-read finding");
+      }
+    }
+  } catch (error) {
+    const message = document.querySelector("#loop-error");
+    message.hidden = false;
+    message.textContent = "The recorded review could not be loaded. Use the complete text trail below; no review has been started.";
+    console.error("Council loop data failed", error);
+    return;
+  }
+
+  const text = (selector, value) => { panel.querySelector(selector).textContent = value; };
+  const link = (selector, anchor) => { panel.querySelector(selector).href = root.dataset.trail + anchor; };
+  const normalize = value => value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+  function showDocument(revised, passage = "") {
+    paper.replaceChildren(document.querySelector(revised ? "#revision-copy" : "#draft-copy").content.cloneNode(true));
+    document.querySelector("#document-version").textContent = revised ? "Proposed revision · v2 · not re-reviewed" : "Original · v1";
+    paper.scrollTop = 0;
+    const target = passage && [...paper.querySelectorAll("p")].find(p => normalize(p.textContent).includes(normalize(passage)));
+    if (target) {
+      target.classList.add("active-passage");
+      paper.scrollTop = target.getBoundingClientRect().top - paper.getBoundingClientRect().top + paper.scrollTop - 20;
+    }
+    document.querySelector("#passage-note").textContent = target
+      ? "Highlighted passage connects to the selected comment."
+      : "The full article stays here as you explore the review.";
+  }
+  function selected(selector, key, value) {
+    panel.querySelectorAll(selector).forEach(button => button.setAttribute("aria-pressed", String(button.dataset[key] === value)));
   }
   function renderReview() {
-    const incomplete = state.scenario === "incomplete";
-    const reviewing = state.scenario === "reviewing";
-    const empty = state.scenario === "empty";
-    const hasResult = !incomplete && !reviewing && !empty;
-    const repaired = state.scenario === "repaired";
-    const draft = repaired ? drafts.repaired : drafts.original;
-    const findings = inspectFixture(draft);
-    $("#scenario").value = state.scenario;
-    $(".task-pass").hidden = empty;
-    $("#work-surface").hidden = !hasResult;
-    $("#incomplete-panel").hidden = !incomplete;
-    $("#phase-panel").hidden = !reviewing && !empty;
-    $("#adjustment-row").hidden = !hasResult;
-    $("#lens-feedback").hidden = !hasResult || !$("#lens-feedback").textContent;
-    if (!hasResult) {
-      togglePanel("standards-panel", false);
-      togglePanel("compare-panel", false);
-    }
-    $("#phase-title").textContent = empty ? "Start with a selected document." : "Independent reviews";
-    $("#phase-description").textContent = empty
-      ? "The proposed host experience would use a selected artifact and approved task context. Here, open the fictional example; no files are selected or read."
-      : "Each reviewer in the current protocol starts before seeing the others’ findings. This proposed interface would report actual progress, but no review is running here.";
-    $("#phase-list").hidden = empty;
-    $("#phase-example").innerHTML = `${empty ? "Open the fictional example" : "Show a completed example"} ${icon("arrow")}`;
-    $("#decision-line").className = `decision-line${!hasResult ? " incomplete" : repaired ? " ready" : ""}`;
-    $("#decision-line svg use").setAttribute("href", incomplete ? "#incomplete" : repaired ? "#check" : "#change");
-    $("#decision-label").textContent = incomplete ? "Review incomplete" : repaired ? "Ready within the example’s scope" : "Changes needed";
-    $("#review-title").textContent = incomplete ? "The example review is incomplete." : repaired ? "The recommendation now stays within the evidence." : "The recommendation goes beyond the evidence.";
-    $("#review-summary").textContent = incomplete ? "An invalid response must not quietly become an approval." : repaired ? "The missing price remains explicit. The recommendation uses what is actually supplied." : "Two targeted changes bring it back to the brief. The useful comparison can stay.";
-    if (reviewing || empty) {
-      $("#decision-label").textContent = reviewing ? "Review in progress · example" : "No work selected · example";
-      $("#decision-line svg use").setAttribute("href", reviewing ? "#source" : "#arrow");
-      $("#review-title").textContent = reviewing ? "What a review in progress could look like." : "Select the work to review.";
-      $("#review-summary").textContent = reviewing ? "This is a static illustration, not a queued or running model job." : "No document picker or upload is connected to this illustration.";
-    }
-    $("#version-name").textContent = draft.name;
-    $("#document-status").textContent = repaired ? "Prewritten repaired example" : "Original draft";
-    $("#action-count").textContent = repaired ? "No required edits" : `${findings.length} issues`;
-    $("#actions-title").textContent = repaired ? "What changed" : "What needs to change";
-    $("#draft-content").innerHTML = draft.paragraphs.map(paragraph => {
-      let safe = escapeText(paragraph);
-      if (!repaired) {
-        safe = safe.replace("Tool B is $19.", "<mark>Tool B is $19.</mark>")
-          .replace("We’ll start the rollout next Monday.", "<mark>We’ll start the rollout next Monday.</mark>");
-      } else {
-        safe = safe.replace("Tool B has no supplied price.", '<span class="resolved">Tool B has no supplied price.</span>');
-      }
-      return `<p>${safe}</p>`;
-    }).join("");
-    $("#findings").innerHTML = repaired
-      ? `<div class="clear-result"><div class="clear-icon">${icon("check")}</div><h3>The intent stayed intact.</h3><p>A useful recommendation, without an invented price or commitment.</p><ul><li>${icon("check")}All three options remain accounted for.</li><li>${icon("check")}The selected option has a supplied price within budget.</li><li>${icon("check")}Unknown information stays unknown.</li><li>${icon("check")}No rollout date is promised.</li></ul></div>`
-      : findings.map((finding, index) => `<article class="finding"><div class="finding-heading"><span class="finding-number">${index + 1}</span><h3>${escapeText(finding.title)}</h3></div><p>${escapeText(finding.body)}</p><p class="basis">${finding.source ? '<a href="#source-details" data-source-link>' : ""}${escapeText(finding.basis)}${finding.source ? "</a>" : ""}</p></article>`).join("");
-    $("#preserve-section").hidden = repaired;
-    $("#repair-button").innerHTML = `${repaired ? "Compare with the original" : "Show the repaired example"} ${icon("arrow")}`;
-    $("#action-boundary").textContent = repaired
-      ? "Prewritten text, not an executed repair. Readiness is not permission to publish."
-      : "A scripted preview, not an agent editing your files.";
+    const role = data.roles.find(item => item.id === state.role);
+    const item = featured[state.role];
+    const finding = role.r1.findings[item.index];
+    selected("[data-role]", "role", state.role);
+    text("#comment-role", `${role.name} · recorded R1`);
+    text("#comment-score", `${role.r1.score}/5 · ${role.r1.would_block ? "blocks" : "does not block"}`);
+    text("#comment-concern", finding.concern);
+    text("#comment-resolution", finding.resolution);
+    text("#comment-basis", finding.basis);
+    text("#comment-full", `Read all ${role.r1.findings.length} ${role.name} findings`);
+    link("#comment-full", `#r1-${role.id}`);
+    showDocument(false, item.passage);
   }
-  function showOriginal() {
-    state.scenario = "original";
-    renderReview();
-    $("#review-title").focus();
-    announce("Showing the original fictional example.");
+  function renderExchange() {
+    const item = exchanges[state.exchange];
+    const role = data.roles.find(record => record.id === item.role);
+    selected("[data-exchange]", "exchange", state.exchange);
+    text("#exchange-title", item.title);
+    text("#exchange-summary", item.summary);
+    text("#exchange-reviewer", `${role.name} · recorded R2`);
+    text("#exchange-concern", role.r2.findings[item.index].concern);
+    link("#exchange-full", `#r2-${role.id}`);
+    showDocument(false, item.passage);
   }
-  function openSources(focus = false) {
-    $("#source-details").open = true;
-    $("#source-details").scrollIntoView({ block: "center" });
-    if (focus) {
-      $("#source-b").tabIndex = -1;
-      $("#source-b").focus({ preventScroll: true });
+  function renderChange() {
+    const item = changes[state.change];
+    selected("[data-change]", "change", state.change);
+    text("#change-before", item.before);
+    text("#change-after", item.after);
+    showDocument(true, item.passage);
+  }
+  function voiceMessage() {
+    text("#voice-preview", state.accepted
+      ? `Preview v2 adds: “${state.proposal}” Nothing has been saved.`
+      : "V1 unchanged. A proposed preference needs your approval before a real file update.");
+  }
+  function render(stage, announce = true) {
+    const oldHeight = panel.getBoundingClientRect().height;
+    state.stage = stage;
+    panel.replaceChildren(document.querySelector(`#panel-${stage}`).content.cloneNode(true));
+    root.querySelectorAll("[data-stage]").forEach(item => {
+      if (item.dataset.stage === stage) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    const index = order.indexOf(stage);
+    document.querySelector("#loop-position").textContent = index < 0 ? "Optional next step · voice context" : `${labels[stage]} · ${index + 1} of 5`;
+    back.hidden = index === 0;
+    next.hidden = index < 0 || index === order.length - 1;
+    if (!next.hidden) next.textContent = nextLabels[index] + " →";
+    if (stage === "review") renderReview();
+    else if (stage === "share") renderExchange();
+    else if (stage === "revise") renderChange();
+    else if (stage === "decide") {
+      showDocument(false, featured.evidence.passage);
+      link("#decision-full", "#decision");
+    } else if (stage === "voice") {
+      showDocument(true, changes.voice.passage);
+      link("#voice-full", "#your-voice");
+      if (state.proposal) panel.querySelector("#voice-proposal").value = state.proposal;
+      if (state.accepted) voiceMessage();
+    } else showDocument(false);
+    if (announce) announcer.textContent = `${labels[stage]} selected. ${panel.querySelector("h2").textContent}`;
+    if ((document.activeElement === next && next.hidden) || (document.activeElement === back && back.hidden)) {
+      panel.querySelector("h2").tabIndex = -1;
+      panel.querySelector("h2").focus({preventScroll: true});
+    }
+    // Keep rapid step changes readable without simulating a model operation.
+    if (oldHeight && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      panel.animate([{opacity: .5}, {opacity: 1}], {duration: 160});
     }
   }
-  $("#scenario").addEventListener("change", event => {
-    state.scenario = event.target.value;
-    renderReview();
-    announce(`Showing ${event.target.selectedOptions[0].textContent.toLowerCase()} fictional state.`);
-  });
-  $("#repair-button").addEventListener("click", () => {
-    state.scenario = state.scenario === "repaired" ? "original" : "repaired";
-    renderReview();
-    announce(state.scenario === "repaired" ? "Showing the prewritten repaired example. No file was edited." : "Showing the original example.");
-  });
-  $("#return-example").addEventListener("click", showOriginal);
-  $("#phase-example").addEventListener("click", showOriginal);
-  $("#standards-toggle").addEventListener("click", () => togglePanel("standards-panel"));
-  $("#compare-toggle").addEventListener("click", () => togglePanel("compare-panel"));
-  document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => {
-    togglePanel(button.dataset.close, false);
-    (button.dataset.close === "standards-panel" ? $("#standards-toggle") : $("#compare-toggle")).focus();
-  }));
-  $("#exploration-toggle").addEventListener("click", () => {
-    state.exploration = !state.exploration;
-    $("#review-basis-label").textContent = state.exploration ? "Early exploration" : "Decision brief";
-    $("#exploration-toggle").setAttribute("aria-pressed", String(state.exploration));
-    $("#lens-feedback").hidden = false;
-    $("#lens-feedback").textContent = state.exploration
-      ? "Exploration allows alternatives, not invented facts. The supplied-price and no-commitment constraints still apply. This is a per-example choice, not a saved preference."
-      : "Decision-brief lens restored. The supplied constraints still apply.";
-  });
-  document.addEventListener("click", event => {
-    if (event.target.closest("[data-source-link]")) {
+  function go(stage) {
+    if (!labels[stage]) return;
+    if (location.hash !== "#" + stage) history.pushState(null, "", "#" + stage);
+    render(stage);
+  }
+  root.addEventListener("click", event => {
+    const navigation = event.target.closest("[data-stage], [data-go]");
+    if (navigation) {
       event.preventDefault();
-      openSources(true);
+      go(navigation.dataset.stage || navigation.dataset.go);
+      return;
+    }
+    const role = event.target.closest("[data-role]");
+    if (role) { state.role = role.dataset.role; renderReview(); announcer.textContent = `${role.textContent} first review selected.`; }
+    const exchange = event.target.closest("[data-exchange]");
+    if (exchange) { state.exchange = exchange.dataset.exchange; renderExchange(); announcer.textContent = "Recorded exchange selected."; }
+    const change = event.target.closest("[data-change]");
+    if (change) { state.change = change.dataset.change; renderChange(); announcer.textContent = "Author change selected. Revision not re-reviewed."; }
+    if (event.target.closest("#preview-preference")) {
+      const input = panel.querySelector("#voice-proposal");
+      const value = input.value.trim();
+      input.setCustomValidity(value ? "" : "Write a proposed preference, or choose Keep v1.");
+      if (!input.reportValidity()) return;
+      state.proposal = value;
+      state.accepted = true;
+      voiceMessage();
+    }
+    if (event.target.closest("#keep-voice")) {
+      state.accepted = false;
+      voiceMessage();
     }
   });
-  window.addEventListener("hashchange", () => {
-    if (location.hash === "#source-details" || location.hash === "#source-b") openSources(true);
+  root.addEventListener("input", event => {
+    if (event.target.id === "voice-proposal") {
+      event.target.setCustomValidity("");
+      state.proposal = event.target.value;
+      state.accepted = false;
+      voiceMessage();
+    }
   });
-  for (const id of ["scenario-control", "standards-toggle", "repair-button"]) $("#" + id).hidden = false;
-  renderReview();
-  if (location.hash === "#source-details" || location.hash === "#source-b") openSources();
+  next.addEventListener("click", () => go(order[order.indexOf(state.stage) + 1]));
+  back.addEventListener("click", () => go(state.stage === "voice" ? "revise" : order[order.indexOf(state.stage) - 1]));
+  const aliases = {"first-reviews": "review", "cross-read": "share", decision: "decide", revision: "revise", "your-voice": "voice", "source-details": "article"};
+  function fromHash() {
+    const key = location.hash.slice(1);
+    render(labels[key] ? key : aliases[key] || "article");
+  }
+  window.addEventListener("hashchange", fromHash);
+  window.addEventListener("popstate", fromHash);
+  fromHash();
 })();
