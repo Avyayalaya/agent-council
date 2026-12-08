@@ -129,9 +129,11 @@ generates an authorized revision proposal, re-reviews it and reports the result.
 **It preserves the original.** Content checks remain labelled model judgments;
 they do not certify facts, external actions or publication readiness.
 
-The first qualification target is the existing Copilot CLI/Agency environment
-with a selected Python installation and the version-qualified Copilot ACP
-runtime below. Set up that runtime once, then use an explicit config and brief:
+One [recorded budget-note workflow](examples/document-workflow/README.md)
+completed this path on Windows/Python 3.13 with Copilot CLI `1.0.119` and explicit
+`claude-sonnet-5`. The case also discloses an incorrect initial criterion status;
+it is operational evidence, not proof of judgment accuracy. Set up the Copilot
+ACP runtime below, then use an explicit config and brief:
 
 ```powershell
 python -m agent_council revise .\article.md --config .\council.yaml --brief-file .\brief.md --record-dir .\local-task-records --allow-proposals

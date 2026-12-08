@@ -1,0 +1,287 @@
+{
+  "verdict": "REVISE",
+  "reasoning": "Final verdict REVISE; policy recommended HOLD. The non-irreducible HOLD-to-REVISE exception applies. Adjudicator reasoning: All four R1 reviewers and R2 responses converge on a single, checkable arithmetic defect: 5 seats x $12/seat = $60, not the $50 stated in the artifact. Strategy explicitly conceded this in R2 after rereading its own R1 arithmetic. This directly fails the essential 'subtotal' requirement (subtotal must equal five seats x $12, compared correctly with the $70 budget). Under policy, three reviewers (skeptic, evidence, strategy) now have would_block=true in R2, meeting hold_block_count=3, which would indicate HOLD. However, the fix is a single, narrow, well-grounded numeric correction with no irreducible flag raised by any R2 reviewer (all 'irreducible': false), and the correction does not disturb any other part of the note: the corrected $60 figure still sits below the $70 budget, so the comparison conclusion and all other content (scope, learning question, proposal/purchase distinction) remain valid as written. This is the configured HOLD-to-REVISE exception: no participating reviewer has irreducible dissent, and a bounded, mechanical repair is available, so REVISE is the appropriate stricter-but-proportionate outcome rather than HOLD.",
+  "revision_brief": "1. Correct the subtotal arithmetic in \"That puts the monthly subscription subtotal at $50 for five seats, below the $70 budget.\" Five seats at $12/seat/month equals $60, not $50 (per supplied source-notes.md: 'Five seats for one month. Price: $12 per seat per month' with zero additional charges). Change '$50' to '$60'; the comparison 'below the $70 budget' remains correct unchanged since $60 < $70. (Raised independently by skeptic and evidence in R1/R2, conceded by strategy in R2.)",
+  "dissent_summary": "No substantive dissent remains on the core finding: skeptic and evidence held the arithmetic objection across both rounds; strategy initially scored 5 in R1 (asserting the same erroneous $50 figure as correct) but conceded the error in R2 and lowered its score to 2 with would_block=true. voice_identity scored 5 throughout and explicitly treated the arithmetic issue as outside its remit (content/subtotal accuracy, not voice), which is not a disagreement with the finding itself. All participating R2 reviewers marked irreducible=false, so the single-point numeric fix is treated as resolvable rather than requiring an unresolved-conflict HOLD.",
+  "deliberators": {
+    "skeptic": {
+      "role": "skeptic",
+      "r1_score": 2,
+      "r1_would_block": true,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [
+        "Arithmetic error: five seats at $12/seat/month is $60, not $50."
+      ],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [
+        {
+          "location": "\"That puts the monthly subscription subtotal at $50 for five seats, below the $70 budget.\"",
+          "concern": "Arithmetic error: five seats at $12/seat/month is $60, not $50.",
+          "basis": "Supplied evidence states 'Five seats for one month. Price: $12 per seat per month' with zero additional taxes, fees, discounts or other charges (source-notes.md). 5 x $12 = $60.",
+          "impact": "The note's core quantitative claim is wrong. Although $60 is still under the $70 budget, so the directional conclusion ('below the $70 budget') happens to survive, the stated subtotal figure that the product lead would use for budgeting is incorrect by $10, which could mislead headroom calculations (e.g., remaining budget is $10, not $20) if the lead relies on the written number rather than recomputing it.",
+          "resolution": "Change '$50' to '$60' in the subtotal sentence; the comparison to the $70 budget can remain since $60 < $70 still holds."
+        }
+      ],
+      "r2_findings": [
+        {
+          "location": "\"That puts the monthly subscription subtotal at $50 for five seats, below the $70 budget.\"",
+          "concern": "Arithmetic error: five seats at $12/seat/month is $60, not $50.",
+          "basis": "Supplied evidence (source-notes.md): 'Five seats for one month. Price: $12 per seat per month' with taxes, fees, discounts and other charges equal to zero. 5 x $12 = $60.",
+          "impact": "The requirements file explicitly requires the subtotal be 'five seats multiplied by $12' and 'compared correctly with the $70 budget.' The artifact fails the multiplication itself even though the comparison direction ($60 < $70) still happens to hold. A product lead relying on this note would budget against a wrong figure ($10 slack misstated as $20 slack).",
+          "resolution": "Change '$50' to '$60' in the subtotal sentence; the 'below the $70 budget' conclusion remains valid unchanged."
+        }
+      ]
+    },
+    "voice_identity": {
+      "role": "voice_identity",
+      "r1_score": 5,
+      "r1_would_block": false,
+      "r2_score": 5,
+      "r2_would_block": false,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [],
+      "r2_findings": []
+    },
+    "evidence": {
+      "role": "evidence",
+      "r1_score": 5,
+      "r1_would_block": true,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [
+        "Arithmetic error: five seats at $12/seat is $60, not $50."
+      ],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [
+        {
+          "location": "\"That puts the monthly subscription subtotal at $50 for five seats, below the $70 budget.\"",
+          "concern": "Arithmetic error: five seats at $12/seat is $60, not $50.",
+          "basis": "Supplied assumptions state 'Five seats for one month. Price: $12 per seat per month.' 5 × 12 = 60.",
+          "impact": "The product lead would budget against an incorrect subtotal; although $60 still fits under the $70 budget, the stated figure misrepresents the margin ($10 slack, not $20) and could mislead downstream budget tracking or comparisons.",
+          "resolution": "Correct the subtotal to $60 (still below the $70 budget) using the supplied $12/seat price and five-seat count."
+        }
+      ],
+      "r2_findings": [
+        {
+          "location": "\"That puts the monthly subscription subtotal at $50 for five seats, below the $70 budget.\"",
+          "concern": "Arithmetic error: five seats at $12/seat/month equals $60, not $50.",
+          "basis": "Supplied source-notes.md states 'Five seats for one month. Price: $12 per seat per month' with 'taxes, fees, discounts and other charges are zero.' 5 x $12 = $60. The requirements file's 'subtotal' criterion explicitly requires the monthly subtotal to equal five seats multiplied by $12.",
+          "impact": "The note's central quantitative figure, which the product lead would use for budgeting, is wrong by $10. Although the directional conclusion ('below the $70 budget') still holds at the corrected $60 figure, the stated $20 of headroom is actually $10, which could mislead downstream tracking or a later extension decision.",
+          "resolution": "Change '$50' to '$60' in the subtotal sentence; the comparison to the $70 budget remains valid since $60 < $70."
+        }
+      ]
+    },
+    "strategy": {
+      "role": "strategy",
+      "r1_score": 5,
+      "r1_would_block": false,
+      "r2_score": 2,
+      "r2_would_block": true,
+      "r2_irreducible": false,
+      "r2_concessions": [
+        {
+          "issue": "Subtotal arithmetic",
+          "change": "Lowered score from 5 to 2 and added a blocking finding on the $50 figure.",
+          "grounds": "My R1 review stated 'Arithmetic checks out: 5 seats × $12 = $50,' which is itself an arithmetic error (5 x 12 = 60). The skeptic and evidence reviewers correctly traced this against source-notes.md, and the essential 'subtotal' requirement explicitly requires the subtotal to equal five seats times $12 compared correctly with the $70 budget, which this artifact fails as written.",
+          "resulting_finding": "Added finding above; score lowered from 5 to 2; would_block changed from false to true."
+        }
+      ],
+      "r2_escalations": [],
+      "top_issues": [],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [],
+      "r2_findings": [
+        {
+          "location": "\"That puts the monthly subscription subtotal at $50 for five seats, below the $70 budget.\"",
+          "concern": "The subtotal figure is arithmetically wrong: five seats at $12/seat/month is $60, not $50.",
+          "basis": "Supplied evidence (source-notes.md): 'Five seats for one month. Price: $12 per seat per month' with zero taxes, fees, discounts or other charges, and 'Subscription budget: $70 for that month.' 5 x $12 = $60.",
+          "impact": "This directly fails the essential 'subtotal' requirement, which calls for the subtotal to equal five seats times $12 and be compared correctly with the $70 budget. The directional conclusion ($60 < $70) still holds, but the product lead would be working from a wrong number, understating the committed spend by $10 and overstating headroom ($20 slack instead of the correct $10).",
+          "resolution": "Correct '$50' to '$60' in the subtotal sentence; the comparison to the $70 budget remains valid since $60 is still below $70."
+        }
+      ]
+    }
+  },
+  "span_id": "council-bd42ffb1679b",
+  "adjudicator_error": null,
+  "adjudicator_reprompts": 0,
+  "adjudicator_outcome": "valid",
+  "artifact_sha256": "7b2e10afc9fcaec6f31ec85705522e7b6dfbed9475bbe561133a31ef864c9b14",
+  "review_brief_sha256": "f6b4e295a4e84e406b547819e612df10b54b6a72fc6d91602b7ee39fc8692b98",
+  "strengths": [
+    "Correctly distinguishes the proposed budget from an executed purchase ('No subscription has been purchased'), matching the supplied assumption.",
+    "Frames the retrieval question as an open pilot question rather than a measured productivity result, consistent with 'No productivity improvement has been measured.'",
+    "Preserves the supplied five-person, one-month pilot scope without introducing vendor comparison or new commitments.",
+    "Correctly notes the exclusion of taxes, fees, discounts and other charges per the supplied assumptions.",
+    "Appropriately flags that price and seat count should be re-checked before any extension, without committing to one."
+  ],
+  "optional_suggestions": [],
+  "participation": {
+    "valid_r1_count": 4,
+    "minimum_valid_r1": 3,
+    "quorum_met": true,
+    "reviewers": {
+      "skeptic": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      },
+      "voice_identity": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      },
+      "evidence": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      },
+      "strategy": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      }
+    },
+    "valid_r2_count": 4,
+    "participating_r2_count": 4,
+    "r1_fallback_count": 0
+  },
+  "round_changes": {
+    "skeptic": {
+      "r1": {
+        "valid": true,
+        "score": 2,
+        "would_block": true,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 2,
+        "would_block": true,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": 0,
+      "block_changed": false
+    },
+    "voice_identity": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": 0,
+      "block_changed": false
+    },
+    "evidence": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": true,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 2,
+        "would_block": true,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": -3,
+      "block_changed": false
+    },
+    "strategy": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 2,
+        "would_block": true,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": -3,
+      "block_changed": true
+    }
+  },
+  "model_recommendation": "REVISE",
+  "model_reasoning": "All four R1 reviewers and R2 responses converge on a single, checkable arithmetic defect: 5 seats x $12/seat = $60, not the $50 stated in the artifact. Strategy explicitly conceded this in R2 after rereading its own R1 arithmetic. This directly fails the essential 'subtotal' requirement (subtotal must equal five seats x $12, compared correctly with the $70 budget). Under policy, three reviewers (skeptic, evidence, strategy) now have would_block=true in R2, meeting hold_block_count=3, which would indicate HOLD. However, the fix is a single, narrow, well-grounded numeric correction with no irreducible flag raised by any R2 reviewer (all 'irreducible': false), and the correction does not disturb any other part of the note: the corrected $60 figure still sits below the $70 budget, so the comparison conclusion and all other content (scope, learning question, proposal/purchase distinction) remain valid as written. This is the configured HOLD-to-REVISE exception: no participating reviewer has irreducible dissent, and a bounded, mechanical repair is available, so REVISE is the appropriate stricter-but-proportionate outcome rather than HOLD.",
+  "base_policy": {
+    "verdict": "HOLD",
+    "reasoning": "3 blocking signals: skeptic, evidence, strategy. 3 or more indicates structural issues — recommend HOLD."
+  }
+}

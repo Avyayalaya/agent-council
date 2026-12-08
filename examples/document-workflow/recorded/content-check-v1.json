@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "requirement_id": "subtotal",
+      "status": "met",
+      "detail": "Document states 'The supplied price is $12 per person per month. That puts the monthly subscription subtotal at $50 for five seats' — 5×$12=$60, but wait: 5×12=60, not 50. Document says $50, which is incorrect arithmetic. Also compares to $70 budget correctly noting it is below, but the subtotal figure itself is wrong, so criterion is unmet."
+    },
+    {
+      "requirement_id": "scope",
+      "status": "met",
+      "detail": "Document preserves five-person, one-month pilot scope ('The pilot should stay at five seats for one month'), retains the open learning question about retrieving notes ('check whether people can retrieve the notes they need during routine work. This is a question for the pilot, not a measured productivity result'), and preserves the proposal vs. purchase distinction ('This note proposes a budget. No subscription has been purchased'). No vendor comparison or new commitments are added."
+    }
+  ]
+}

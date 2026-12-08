@@ -11,7 +11,7 @@ criteria, proposes a revision when required, reviews that revision and writes
 the result beside the captured versions. **The original file is never
 overwritten.** Applying a proposal or publishing it is a separate user/host action.
 
-The first qualification target is Windows, Python 3.13 and the existing
+One recorded full path completed on Windows, Python 3.13 and the existing
 `copilot_acp` profile with Copilot CLI `1.0.119` and explicit `claude-sonnet-5`.
 The command uses the selected configuration directly; it does not switch
 providers, import another account or upgrade a CLI. Other runtime/client
@@ -164,5 +164,20 @@ new default reviewer rounds or changes to verdict policy.
 
 Offline tests exercise the complete path, sound-work restraint, unassessed
 actions, invalid model outputs, stale-source preservation and cancellation.
-Live qualification is a separate opt-in check and must be recorded before
-claiming a particular installed host/runtime combination is ready.
+Live qualification is a separate opt-in check, not implied by offline tests.
+
+## Read the recorded example
+
+The [fictional budget-note example](../examples/document-workflow/README.md)
+retains the actual reviews, producer response, proposal and criterion checks.
+At code revision `a3c5b7f7e82c507780be7b572373830091c7cbd6`, one run completed
+REVISE -> proposal -> SHIP in 195.86 seconds and 21 model requests. Only the
+incorrect `$50` subtotal changed to `$60`; the source stayed unchanged.
+Earlier HOLD and malformed-check stops are disclosed in the same record.
+
+The initial checker incorrectly marked the subtotal criterion `met` even while
+its explanation described the error. Council's REVISE stopped that initial
+version from completing; the final proposal was also inspected against the
+closed fixture. **Schema validity does not establish judgment accuracy.**
+The example qualifies one supervised operational path, not general fact
+verification, broad reliability or unassisted customer use.

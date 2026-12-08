@@ -1,0 +1,138 @@
+{
+  "recorded_on": "2026-12-08",
+  "runtime": "copilot_acp",
+  "cli_version": "1.0.119",
+  "configured_model": "claude-sonnet-5",
+  "python": "3.13",
+  "platform": "Windows",
+  "code_revision": "a3c5b7f7e82c507780be7b572373830091c7cbd6",
+  "cases": [
+    {
+      "case": "qualification-8643dcd",
+      "engine_revision": "8643dcd50f4cd1333ca677ea69be5665a08e1b6a",
+      "workflow_state": "needs_decision",
+      "complete": false,
+      "verdicts": [
+        "HOLD"
+      ],
+      "council_model_requests": 9,
+      "host_model_requests": 1,
+      "elapsed_seconds": 130.155,
+      "original_preserved": true,
+      "description": "Public article returned HOLD; correct stop, no proposal."
+    },
+    {
+      "case": "qualification-repair-case",
+      "engine_revision": "8643dcd50f4cd1333ca677ea69be5665a08e1b6a",
+      "workflow_state": "incomplete",
+      "complete": false,
+      "verdicts": [
+        "REVISE"
+      ],
+      "council_model_requests": 9,
+      "host_model_requests": 1,
+      "elapsed_seconds": 100.156,
+      "original_preserved": true,
+      "description": "Narrow note returned REVISE, then malformed host check stopped the original implementation."
+    },
+    {
+      "case": "qualification-a3c5b7f",
+      "engine_revision": "a3c5b7f7e82c507780be7b572373830091c7cbd6",
+      "workflow_state": "complete",
+      "complete": true,
+      "verdicts": [
+        "REVISE",
+        "SHIP"
+      ],
+      "council_model_requests": 18,
+      "host_model_requests": 3,
+      "elapsed_seconds": 195.86,
+      "original_preserved": true,
+      "description": "Corrected implementation completed REVISE -> proposal -> SHIP; initial criterion-check status was semantically wrong."
+    }
+  ],
+  "current_run": {
+    "state": "complete",
+    "complete": true,
+    "versions": [
+      {
+        "version": "v001",
+        "artifact_text_sha256": "7b2e10afc9fcaec6f31ec85705522e7b6dfbed9475bbe561133a31ef864c9b14",
+        "checks": [
+          {
+            "requirement_id": "subtotal",
+            "status": "met",
+            "kind": "reviewer",
+            "detail": "Model assessment: Document states 'The supplied price is $12 per person per month. That puts the monthly subscription subtotal at $50 for five seats' — 5×$12=$60, but wait: 5×12=60, not 50. Document says $50, which is incorrect arithmetic. Also compares to $70 budget correctly noting it is below, but the subtotal figure itself is wrong, so criterion is unmet."
+          },
+          {
+            "requirement_id": "scope",
+            "status": "met",
+            "kind": "reviewer",
+            "detail": "Model assessment: Document preserves five-person, one-month pilot scope ('The pilot should stay at five seats for one month'), retains the open learning question about retrieving notes ('check whether people can retrieve the notes they need during routine work. This is a question for the pilot, not a measured productivity result'), and preserves the proposal vs. purchase distinction ('This note proposes a budget. No subscription has been purchased'). No vendor comparison or new commitments are added."
+          },
+          {
+            "requirement_id": "host-source-unchanged",
+            "status": "met",
+            "kind": "host_trace",
+            "detail": "Compared the selected source's current bytes with its initial hash."
+          }
+        ]
+      },
+      {
+        "version": "v002",
+        "artifact_text_sha256": "d8ed8dbbe8e7e6f58c73d347efa1b6770378835da0c0551d6eba308dfef478d1",
+        "checks": [
+          {
+            "requirement_id": "subtotal",
+            "status": "met",
+            "kind": "reviewer",
+            "detail": "Model assessment: Document states $12/person/month × 5 seats = $60 subtotal, matching source-1 ($12/seat, 5 seats, zero additional charges), and correctly compares $60 < $70 budget."
+          },
+          {
+            "requirement_id": "scope",
+            "status": "met",
+            "kind": "reviewer",
+            "detail": "Model assessment: Document preserves the five-person, one-month pilot scope, frames the note retrieval question as a pilot question ('not a measured productivity result'), and explicitly states no subscription has been purchased, consistent with source-1's 'No subscription has been bought' and unmeasured productivity claim; no vendor comparison or new commitments are introduced."
+          },
+          {
+            "requirement_id": "host-source-unchanged",
+            "status": "met",
+            "kind": "host_trace",
+            "detail": "Compared the selected source's current bytes with its initial hash."
+          }
+        ]
+      }
+    ],
+    "prior_verdicts_used": [
+      0,
+      1
+    ],
+    "host_outcomes": [
+      {
+        "kind": "check",
+        "status": "valid",
+        "schema_reprompts": 0
+      },
+      {
+        "kind": "check",
+        "status": "valid",
+        "schema_reprompts": 0
+      },
+      {
+        "kind": "proposal",
+        "status": "valid",
+        "schema_reprompts": 0
+      }
+    ]
+  },
+  "operator_audit": {
+    "proposal_change": "Only the supplied subtotal changed from $50 to $60; 5 * 12 = 60 and 60 < 70.",
+    "initial_check_error": "The v001 subtotal check says met, while its own grounds say the criterion is unmet. This model status is wrong and remains unchanged in the exported response.",
+    "completion_boundary": "Council returned REVISE on v001, so the erroneous checker status did not finish the original. v002's final text and criteria were checked against this closed synthetic fixture.",
+    "limits": "One narrow full-path case, plus retained stop/failure cases. Not independent general fact verification, customer validation or comparative review-quality evidence."
+  },
+  "export_boundary": "Model JSON fields preserved; launcher notices, absolute machine paths and local configuration/credential metadata are not exported. Summary fields are a declared derivative of retained local records.",
+  "original_text_sha256": "7b2e10afc9fcaec6f31ec85705522e7b6dfbed9475bbe561133a31ef864c9b14",
+  "proposal_text_sha256": "d8ed8dbbe8e7e6f58c73d347efa1b6770378835da0c0551d6eba308dfef478d1"
+}

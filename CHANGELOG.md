@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.6] - Unreleased
 
 Plugin/APM `0.1.6`; Python package `0.1.1`. This entry records the candidate,
-not a published tag, supported-host qualification or marketplace delivery.
+not a published tag or marketplace delivery. The bounded host evidence and
+its known checker limitation are recorded separately below.
 See [release status and upgrading](docs/releases.md).
 
 ### Added
@@ -34,6 +35,10 @@ See [release status and upgrading](docs/releases.md).
 - `document-revision` Skill for an existing Copilot/Agency host using its selected
   Python installation and native approvals. The first CLI path requires the
   qualified Copilot ACP text-only runtime; it does not broaden MCP authority.
+- A recorded fictional budget-note workflow: REVISE, a one-value producer
+  correction and SHIP after re-review. Earlier stops and the initial checker's
+  incorrect `met` status remain disclosed. See the [case](examples/document-workflow/README.md);
+  it establishes one operational path, not general judgment accuracy.
 
 ### Changed
 
