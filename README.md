@@ -552,6 +552,7 @@ python -m agent_council audit --since=7d --log=council_log.jsonl
 | Runtime | Recommended for | Notes |
 |---|---|---|
 | `claude_cli` | Production tier-1 gating | Requires Anthropic Claude CLI installed + authenticated. Default. |
+| `copilot_acp` | Opt-in Copilot integration; used in the recorded article example | Requires exact Copilot CLI `1.0.119`, an explicit model and already inherited authentication. See [controls and limits](docs/copilot-acp.md). |
 | `lmstudio` | Local sub-sample testing | HTTP 500 on large parallel prompts at default concurrency — tune `max_concurrent` and `context_length`. |
 | `ollama` | Offline / local-first | Lower-end models may not satisfy the deliberator schema; fall back to `claude_cli` for production. |
 | `mock_cli` | CI / smoke tests | Canned responses for testing the orchestrator without burning tokens. |
