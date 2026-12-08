@@ -268,6 +268,7 @@ def _cmd_revise(args: argparse.Namespace) -> int:
         "max_reviews": budget.max_reviews, "max_proposals": budget.max_repairs,
         "max_calls_without_schema_reprompts": 10 * budget.max_reviews + budget.max_repairs,
         "max_council_schema_reprompts": 9 * budget.max_reviews,
+        "max_host_schema_reprompts": budget.max_reviews + budget.max_repairs,
         "timeout_seconds": budget.timeout_seconds,
         "original_overwritten": False, "content_checks": "configured-model judgments, not independent verification",
         "external_action_checks": "unassessed except the observed source-preservation guard",
@@ -282,8 +283,12 @@ def _cmd_revise(args: argparse.Namespace) -> int:
     if args.dry_run:
         print(json.dumps(scope, indent=2, ensure_ascii=False))
         return EXIT_SHIP
-    council = Council(config=config, config_dir=config_path.parent)
-    host = DocumentHost(council, record_dir, target, brief, task)
+    try:
+        council = Council(config=config, config_dir=config_path.parent)
+        host = DocumentHost(council, record_dir, target, brief, task)
+    except (OSError, ValueError) as error:
+        print(f"error: cannot start document workflow: {error}", file=sys.stderr)
+        return EXIT_CONFIG_ERROR
     authority = RepairAuthority("host:explicit-cli-proposals", target, args.max_repairs)
     try:
         record = asyncio.run(host.run(authority, budget=budget))

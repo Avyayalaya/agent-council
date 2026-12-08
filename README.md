@@ -140,7 +140,7 @@ python -m agent_council revise .\article.md --config .\council.yaml --brief-file
 Use `--dry-run` instead of `--allow-proposals` to inspect the scope without
 inference or record writes. Supply evidence with repeatable `--source-file`
 arguments. The default permits one proposal and re-review, up to 21 model
-calls before existing Council schema reprompts, within a 1200-second total
+calls before bounded per-response schema repairs, within a 1200-second total
 budget. Read the printed `report.md` and identified latest capture first.
 The [document workflow guide](docs/document-workflow.md) explains criteria,
 stopping, permissions and the exact boundary of completion.

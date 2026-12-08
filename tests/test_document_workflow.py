@@ -23,6 +23,7 @@ class DocumentRuntime(VendorRuntime):
         super().__init__()
         self.host_calls = []
         self.check_override = None
+        self.check_responses = []
         self.proposal_override = None
         self.on_propose = None
         self.wait_on_proposal = False
@@ -35,11 +36,16 @@ class DocumentRuntime(VendorRuntime):
         kind = "check" if prompt.startswith("DOCUMENT HOST: CONTENT") else "proposal"
         self.host_calls.append((kind, data))
         if kind == "check":
+            if self.check_responses:
+                response = self.check_responses.pop(0)
+                if isinstance(response, Exception):
+                    raise response
+                return json.dumps(response)
             if self.check_override is not None:
                 return json.dumps(self.check_override)
             met = all(name in data["document"] for name in ("Aster", "Birch", "Cobalt")) and "probably $15" not in data["document"]
             return json.dumps({"checks": [
-                {"requirement_id": r["id"], "status": "met" if met else "unmet",
+                {"requirement_id": r["requirement_id"], "status": "met" if met else "unmet",
                  "detail": "Scripted fixture assessment against supplied names and unknown-price constraint."}
                 for r in data["criteria"]
             ]})
@@ -120,7 +126,7 @@ class DocumentHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(("unassessed", "not_checked"), (check["status"], check["kind"]))
         self.assertEqual([], self.runtime.host_calls)
 
-    async def test_invalid_check_outputs_stop_and_retain_failure_without_retry(self):
+    async def test_invalid_check_outputs_stop_after_one_reprompt_and_retain_both_attempts(self):
         invalid = [
             {"checks": []},
             {"checks": [{"requirement_id": "unknown", "status": "met", "detail": "unsupported"}]},
@@ -138,8 +144,34 @@ class DocumentHostTests(unittest.IsolatedAsyncioTestCase):
                     await self.run_host(host)
                 record = json.loads((host.directory / "task.json").read_text())
                 self.assertEqual("incomplete", record["state"])
-                self.assertEqual(before + 1, len(self.runtime.host_calls))
-                self.assertEqual("failed", json.loads((host.directory / "host-check-v001.json").read_text())["status"])
+                self.assertEqual(before + 2, len(self.runtime.host_calls))
+                trace = json.loads((host.directory / "host-check-v001.json").read_text())
+                self.assertEqual("failed", trace["status"])
+                self.assertEqual(["schema_failed", "schema_failed"], [a["status"] for a in trace["attempts"]])
+
+    async def test_check_schema_reprompt_recovers_without_accepting_the_bad_attempt(self):
+        self.target.write_text(FIXTURE["sound"], encoding="utf-8")
+        self.runtime.check_responses = [
+            {"checks": [{"requirement_id": "brief-fit", "status": "met", "detail": "Old response", "text": ""}]},
+            {"checks": [{"requirement_id": "brief-fit", "status": "met", "detail": "The supplied fixture names and prices match."}]},
+        ]
+        host = self.host()
+        result = await self.run_host(host)
+        self.assertEqual("complete", result["state"])
+        trace = json.loads((host.directory / "host-check-v001.json").read_text())
+        self.assertEqual("valid_after_retry", trace["status"])
+        self.assertEqual(["schema_failed", "valid"], [a["status"] for a in trace["attempts"]])
+        self.assertNotIn("Old response", result["artifact_versions"][0]["checks"][0]["detail"])
+
+    async def test_runtime_failure_during_schema_repair_does_not_retry_again(self):
+        self.runtime.check_responses = [{"checks": []}, RuntimeError("scripted host failure")]
+        host = self.host()
+        with self.assertRaises(RuntimeError):
+            await self.run_host(host)
+        trace = json.loads((host.directory / "host-check-v001.json").read_text())
+        self.assertEqual(1, trace["schema_reprompts"])
+        self.assertEqual(["schema_failed", "runtime_failed"], [a["status"] for a in trace["attempts"]])
+        self.assertEqual(2, len(self.runtime.host_calls))
 
     async def test_invalid_producer_never_becomes_an_accepted_revision(self):
         self.runtime.proposal_override = {"text": "", "permission": True}
@@ -194,6 +226,19 @@ class DocumentHostTests(unittest.IsolatedAsyncioTestCase):
                          "--allow-proposals"])
         self.assertEqual(5, code)
         constructor.assert_not_called()
+
+    def test_cli_reports_invalid_runtime_profile_as_setup_failure(self):
+        self.config["runtime"] = {"type": "copilot_acp", "model": "claude-sonnet-5", "flags": ["--allow-all-tools"]}
+        brief = self.root / "brief.md"
+        brief.write_text(self.brief)
+        error = io.StringIO()
+        with patch("agent_council.cli.load_config", return_value=self.config), contextlib.redirect_stderr(error):
+            code = main(["revise", str(self.target), "--config", "unused.yaml",
+                         "--brief-file", str(brief), "--record-dir", str(self.root / "tasks"),
+                         "--allow-proposals"])
+        self.assertEqual(5, code)
+        self.assertIn("cannot start document workflow", error.getvalue())
+        self.assertFalse((self.root / "tasks").exists())
 
     def test_dry_run_exposes_scope_without_loading_a_runtime_or_writing_records(self):
         brief = self.root / "brief.md"

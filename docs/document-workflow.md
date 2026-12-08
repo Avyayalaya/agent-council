@@ -126,8 +126,11 @@ The default is one initial review and at most one producer revision plus
 re-review. A clean initial review uses nine Council calls and one content-check
 call. A full one-revision path can use **21 model calls before Council's existing
 schema reprompts**. Each Council response can receive its existing single
-schema reprompt. Invalid host-check or producer JSON stops explicitly without
-an additional retry.
+schema reprompt. A malformed host-check or producer response also receives at
+most one schema-repair prompt, with both attempts retained. Exhausted schema
+failure or any runtime failure stops explicitly; there is no runtime retry or
+whole-workflow retry. The one-revision upper bound is 42 responses if every
+per-response schema repair is used, still within the total time budget.
 
 `--max-repairs 2` permits at most two revisions/three reviews when explicitly
 chosen. `--timeout-seconds` bounds the complete workflow; default 1200 seconds.

@@ -45,8 +45,11 @@ review-only MCP server does not establish that this CLI is installed.
 
 The normal clean review uses ten model calls including the content check; one
 revision/re-review can use 21 before the Council's existing schema reprompts.
-The producer and criterion checker do not get additional malformed-output
-retries. Do not repeat-to-green.
+The producer and criterion checker each allow one schema-repair prompt, with
+both responses retained. Runtime failures and exhausted schema failures stop
+without another retry. The full one-revision upper bound is 42 responses if
+every allowed schema repair is used, within the total time budget. Do not
+repeat-to-green.
 
 If the user requests applying a reviewed proposal later, first check that the
 selected source still matches the recorded original-byte hash, use the host's

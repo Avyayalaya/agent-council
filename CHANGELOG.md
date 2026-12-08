@@ -28,7 +28,8 @@ See [release status and upgrading](docs/releases.md).
   proposals and re-review. The original is retained, and applying or publishing
   a proposal remains separate.
 - One-proposal default, whole-workflow budget, dry-run scope preview and retained
-  host inputs/responses. Content checks are labelled reviewer judgments;
+  host inputs/responses with one bounded schema-repair prompt per host response
+  and no runtime retry. Content checks are labelled reviewer judgments;
   external-action criteria remain unassessed except the local source-byte guard.
 - `document-revision` Skill for an existing Copilot/Agency host using its selected
   Python installation and native approvals. The first CLI path requires the
