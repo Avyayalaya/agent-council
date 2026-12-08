@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "requirement_id": "subtotal",
+      "status": "met",
+      "detail": "Document states $12/person/month × 5 seats = $60 subtotal, matching source-1 ($12/seat, 5 seats, zero additional charges), and correctly compares $60 < $70 budget."
+    },
+    {
+      "requirement_id": "scope",
+      "status": "met",
+      "detail": "Document preserves the five-person, one-month pilot scope, frames the note retrieval question as a pilot question ('not a measured productivity result'), and explicitly states no subscription has been purchased, consistent with source-1's 'No subscription has been bought' and unmeasured productivity claim; no vendor comparison or new commitments are introduced."
+    }
+  ]
+}

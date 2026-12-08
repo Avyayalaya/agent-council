@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent_council"
-version = "0.1.0"
+version = "0.1.1"
 description = "Text review with four reviewer roles, one cross-read round, separate synthesis and code-enforced verdicts."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -7,7 +7,7 @@ Exposes the Council quality gate to MCP-aware clients (Claude Desktop, Cursor, C
 | Tool | Purpose | Status |
 |---|---|---|
 | `council_review` | Run four reviewers and separate synthesis. Returns SHIP/REVISE/HOLD/INCOMPLETE, reasons, findings and reviewed-version identity. | Available |
-| `council_task_review` | Capture one task/version review and Markdown report; no model-provided completion checks or repair authority. | Opt-in engineering candidate |
+| `council_task_review` | Capture one task/version review and Markdown report; no model-provided completion checks or repair authority. | Available, review-only |
 | `council_sweep` | Sweep eligible artifacts under configured watch paths. | Not exposed; use the CLI |
 | `council_audit` | Summarize the append-only log. | Not exposed; use the CLI |
 
@@ -48,6 +48,11 @@ The host sets `COUNCIL_TASK_DIR`, or records use `council_tasks` beside the
 configured log. Existing host path/tool approvals still apply; model-supplied
 permission booleans cannot authorise writes or repairs.
 See [the Python callback boundary, schema and offline proof](../docs/task-workflow.md).
+
+For an explicitly authorized local review-and-revision workflow, use
+`python -m agent_council revise` through the selected Python environment and
+the host's native approvals. See [the document workflow](../docs/document-workflow.md).
+This does not add a repair-permission boolean or producer callback to MCP.
 
 ## Configure your client
 

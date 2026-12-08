@@ -1,0 +1,235 @@
+{
+  "verdict": "SHIP",
+  "reasoning": "All R1 reviewers (skeptic, voice_identity, evidence, strategy) score 5 with no findings and no blocks; R2 confirms with no escalations or concessions needed. The arithmetic matches the brief's criterion: 5 seats x $12/seat = $60, correctly compared as 'below the $70 budget', with the supplied zero-extra-charges assumption honored. This corrects the defect from the prior artifact-type verdict (which flagged a $50 error in an earlier version); the current text already reads $60, so no repair is needed here. The note preserves the proposal/purchase distinction ('This note proposes a budget. No subscription has been purchased.') and keeps the learning question framed as open pilot work rather than a measured result, matching source-1. No reviewer found scope creep, invented commitments, or unsupported results.",
+  "revision_brief": null,
+  "dissent_summary": "No participating reviewer raised a finding or block in R1 or R2; no irreducible dissent is present. The prior artifact-type verdict concerned a different version with a $50 arithmetic error, which this version does not exhibit and is not treated as evidence against the current text.",
+  "deliberators": {
+    "skeptic": {
+      "role": "skeptic",
+      "r1_score": 5,
+      "r1_would_block": false,
+      "r2_score": 5,
+      "r2_would_block": false,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [],
+      "r2_findings": []
+    },
+    "voice_identity": {
+      "role": "voice_identity",
+      "r1_score": 5,
+      "r1_would_block": false,
+      "r2_score": 5,
+      "r2_would_block": false,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [],
+      "r2_findings": []
+    },
+    "evidence": {
+      "role": "evidence",
+      "r1_score": 5,
+      "r1_would_block": false,
+      "r2_score": 5,
+      "r2_would_block": false,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [],
+      "r2_findings": []
+    },
+    "strategy": {
+      "role": "strategy",
+      "r1_score": 5,
+      "r1_would_block": false,
+      "r2_score": 5,
+      "r2_would_block": false,
+      "r2_irreducible": false,
+      "r2_concessions": [],
+      "r2_escalations": [],
+      "top_issues": [],
+      "succeeded": true,
+      "error": null,
+      "r1_schema_failed": false,
+      "r2_schema_failed": false,
+      "r2_error": null,
+      "r1_reprompts": 0,
+      "r2_reprompts": 0,
+      "r1_outcome": "valid",
+      "r2_outcome": "valid",
+      "r1_findings": [],
+      "r2_findings": []
+    }
+  },
+  "span_id": "council-259d641c8996",
+  "adjudicator_error": null,
+  "adjudicator_reprompts": 0,
+  "adjudicator_outcome": "valid",
+  "artifact_sha256": "d8ed8dbbe8e7e6f58c73d347efa1b6770378835da0c0551d6eba308dfef478d1",
+  "review_brief_sha256": "f6b4e295a4e84e406b547819e612df10b54b6a72fc6d91602b7ee39fc8692b98",
+  "strengths": [
+    "Correct arithmetic: 5 seats x $12 = $60, compared accurately against the $70 budget, consistent with the supplied zero-additional-charges assumption.",
+    "Preserves the distinction between a proposed budget and an executed purchase ('No subscription has been purchased.').",
+    "Keeps the learning question ('whether people can retrieve the notes they need during routine work') framed as an open pilot question, not a measured productivity result.",
+    "Stays within the supplied five-person, one-month pilot scope without adding vendor comparison or new commitments."
+  ],
+  "optional_suggestions": [],
+  "participation": {
+    "valid_r1_count": 4,
+    "minimum_valid_r1": 3,
+    "quorum_met": true,
+    "reviewers": {
+      "skeptic": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      },
+      "voice_identity": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      },
+      "evidence": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      },
+      "strategy": {
+        "valid_r1": true,
+        "valid_r2": true,
+        "participating_round": 2,
+        "r1_error": null,
+        "r2_error": null,
+        "r1_schema_failed": false,
+        "r2_schema_failed": false
+      }
+    },
+    "valid_r2_count": 4,
+    "participating_r2_count": 4,
+    "r1_fallback_count": 0
+  },
+  "round_changes": {
+    "skeptic": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": 0,
+      "block_changed": false
+    },
+    "voice_identity": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": 0,
+      "block_changed": false
+    },
+    "evidence": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": 0,
+      "block_changed": false
+    },
+    "strategy": {
+      "r1": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "r2": {
+        "valid": true,
+        "score": 5,
+        "would_block": false,
+        "schema_reprompts": 0,
+        "outcome": "valid"
+      },
+      "score_delta": 0,
+      "block_changed": false
+    }
+  },
+  "model_recommendation": "SHIP",
+  "model_reasoning": "All R1 reviewers (skeptic, voice_identity, evidence, strategy) score 5 with no findings and no blocks; R2 confirms with no escalations or concessions needed. The arithmetic matches the brief's criterion: 5 seats x $12/seat = $60, correctly compared as 'below the $70 budget', with the supplied zero-extra-charges assumption honored. This corrects the defect from the prior artifact-type verdict (which flagged a $50 error in an earlier version); the current text already reads $60, so no repair is needed here. The note preserves the proposal/purchase distinction ('This note proposes a budget. No subscription has been purchased.') and keeps the learning question framed as open pilot work rather than a measured result, matching source-1. No reviewer found scope creep, invented commitments, or unsupported results.",
+  "base_policy": {
+    "verdict": "SHIP",
+    "reasoning": "No participating deliberator blocked and all present scores cleared the bar."
+  }
+}

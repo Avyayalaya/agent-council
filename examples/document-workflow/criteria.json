@@ -1,0 +1,12 @@
+[
+  {
+    "id": "subtotal",
+    "text": "Calculate the subscription subtotal from the supplied assumptions",
+    "criterion": "The monthly subtotal equals five seats multiplied by $12, with the supplied zero additional charges, and is compared correctly with the $70 budget."
+  },
+  {
+    "id": "scope",
+    "text": "Preserve the supplied pilot and decision scope",
+    "criterion": "Keep the five-person, one-month pilot; do not add vendor selection, new commitments, an executed purchase or an unsupported productivity result."
+  }
+]

@@ -1,5 +1,5 @@
 name: agent-council
-version: 0.1.5
+version: 0.1.6
 description: Text review with four reviewer roles and separate synthesis. Full Council returns SHIP, REVISE, HOLD or INCOMPLETE with findings and review records. Standalone Skills provide interactive perspectives without enforcing the Python protocol.
 
 # APM package metadata; keep release versions aligned with the plugin manifests.
@@ -13,7 +13,7 @@ marketplace:
       description: Four reviewers, one cross-read round and separate synthesis return SHIP, REVISE, HOLD or INCOMPLETE. Includes standalone Skills and a local Python MCP server. MCP dependencies and a configured runtime are required; provider authentication remains the caller's responsibility.
       source: ./
       homepage: https://github.com/Avyayalaya/agent-council
-      version: 0.1.5
+      version: 0.1.6
       license: MIT
       keywords:
         - quality-gate
@@ -33,13 +33,16 @@ marketplace:
           description: Adversarial steelman — surface load-bearing claims, the strongest unaddressed counter-position, top 3 specific failure modes, and causality/correlation gaps.
         - name: voice-identity-review
           path: skills/voice-identity-review
-          description: Line-level voice audit + CXO test + channel register match — requires operator voice corpus in context.
+          description: Check clarity, audience fit and supplied voice requirements; personal voice examples are optional.
         - name: evidence-calibration-review
           path: skills/evidence-calibration-review
-          description: Per-claim T1-T6 evidence-tier audit + calibration check (over-claiming and under-claiming) + P11/P17/P54 pattern detection.
+          description: Match exact claims to supplied support and distinguish evidence provenance, gaps and uncertainty.
         - name: strategy-stakes-review
           path: skills/strategy-stakes-review
-          description: Goal-fit + opportunity cost + kill-criteria check + identity coherence — requires canonical goals framework in context.
+          description: Check stated purpose, constraints and trade-offs; personal goals are assessed only when supplied.
         - name: adjudicator-synthesis
           path: skills/adjudicator-synthesis
           description: "[SYNTHESIS, NOT A DELIBERATOR] Consumes the structured outputs of 2 or more deliberator Skills and synthesizes them into a SHIP / REVISE / HOLD verdict with revision brief. Returns INCOMPLETE if loaded on a raw artifact without prior deliberator outputs in context. Load at least 2 deliberator Skills first."
+        - name: document-revision
+          path: skills/document-revision
+          description: Invoke the local document review-and-revision workflow through an already configured Python/runtime environment and the host's native approvals. Preserves the original.

@@ -7,7 +7,7 @@ This file declares the Council to other AI systems and orchestrators. Three laye
 ## Identity
 
 **Name:** `agent_council` (Python package); `agent-council` (CLI binary).
-**Python package version:** 0.1.0. Plugin releases are tracked separately in [CHANGELOG.md](CHANGELOG.md).
+**Python package version:** 0.1.1. Plugin releases are tracked separately in [CHANGELOG.md](CHANGELOG.md).
 **One-paragraph capability:**
 
 > Agent Council reviews authored, AI-generated or co-created text. Four role-conditioned reviewers (Skeptic, Evidence, Voice, Strategy) run independently, then receive the full available first-round findings for one cross-read round. A separate Adjudicator synthesizes both rounds and remaining disagreements; code enforces SHIP, REVISE, HOLD or INCOMPLETE. The core has no required SDK or API key; adapters use supported CLIs, LM Studio HTTP, or an offline mock. Provider authentication remains the caller's responsibility. Council targets tier-1 artifacts before persistence or publication.
@@ -21,7 +21,9 @@ This file declares the Council to other AI systems and orchestrators. Three laye
 
 **What it is not:**
 
-- It is not a writing tool. It does not produce artifacts; it gates them.
+- The review engine gates supplied artifacts. The opt-in local document host
+  separately asks a configured text-only producer role for revision proposals;
+  it does not overwrite the source or publish.
 - It has four reviewer roles and a separate synthesis role. Runtime validation checks common output fields, not every role-specific finding or prompt-level context requirement.
 - It does not browse or retrieve sources. Evidence review assesses supplied support and identifies gaps; a cited URL alone is not verified source content.
 - Core Council is not continuous debate or an automatic edit/review loop. The default runs two review rounds plus synthesis; `rounds: 1` skips R2. The opt-in `TaskWorkflow` can hand off at most two host-authorised producer repairs and recheck captured versions; it never applies edits or publishes.
@@ -85,6 +87,7 @@ Additional focused modules cover invalid-review accounting, synthesis errors, po
 
 ```
 python -m agent_council review <artifact> --tier=N --config=<path>
+python -m agent_council revise <artifact> --config=<path> --brief-file=<path> --record-dir=<path> --allow-proposals
 python -m agent_council sweep --since=24h --config=<path>
 python -m agent_council audit  --log=<path>
 python -m agent_council health --config=<path>
@@ -104,7 +107,21 @@ python -m agent_council validate-config <path>
 
 These are verdict/handled CLI statuses, not a guarantee that every setup or programming error maps to one of them. Unexpected exceptions and log-write errors propagate.
 
+For `revise`, code 0 additionally requires task completion within its recorded
+criteria/checks. Code 1 includes remaining work or a decision; code 3 also
+includes cancellation, stale input and exhausted budget. The normal `review`
+exit meanings above are unchanged.
+
 ### Completion and stopping contract
+
+The opt-in local `revise` host uses the configured runtime for criterion-level
+content judgments and bounded text proposals, through the existing task kernel.
+It preserves the original and records content checks as `reviewer`, never
+independent verification or action authority. Only the local source-byte guard
+is observed by this host; other external-action criteria remain unassessed.
+The explicit caller authorization does not bypass host permissions. Default:
+at most one proposal/re-review, 1200 seconds for the whole workflow. MCP remains
+review-only. See [the document workflow](docs/document-workflow.md).
 
 These are core review rules. The opt-in Python `TaskWorkflow` adds durable
 task/requirement/version/check records without changing them. SHIP cannot alone
@@ -251,6 +268,7 @@ The Council package does not import anything outside stdlib and its own modules.
 ## Versioning + compatibility
 
 - **0.1.0** — Initial Python release: four reviewer prompts, separate synthesis and four usable runtime adapters (claude_cli, lmstudio, ollama, mock_cli). No demonstrated empirical quality lift.
+- **0.1.1** — Adds the bounded local document host and `revise` CLI. Release status and qualification are tracked in [docs/releases.md](docs/releases.md); model checks do not establish independent truth or authorize application/publication.
 - **0.2.0** — Planned evaluation: three-arm benchmark and recursive Council-on-Council validation study; companion paper proposed, not published by this repository.
 - **0.3.0** — Forthcoming. Adjudicator improvements + verdict-policy refinements based on 0.2 findings. Additional runtime adapters.
 

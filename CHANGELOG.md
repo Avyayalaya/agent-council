@@ -7,19 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- Task reports expose valid per-round scores/block changes, participation counts
-  and actual schema-reprompt outcomes. Missing legacy metadata is not backfilled;
-  submitted model explanations remain separate from recorded values.
-- Task review views/reports separate the configured base policy computation,
-  submitted model recommendation/explanation and final enforced verdict.
-  Existing saved records are not backfilled; core decision behavior is unchanged.
-- Public operator-audit guidance, used by the bundled review command's final
-  handoff, checks objections, repairs and strengths against captured context.
-  Original verdict and host assessment remain separate; no extra inference,
-  source retrieval or editing authority is added.
-
 ### Planned for 0.2.0
 
 - Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals
@@ -28,11 +15,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Companion paper released to arXiv
 - BibTeX appendix with verified citations
 
-## [0.1.5] - 2026-12-03
+## [0.1.6] - 2026-12-08
 
-Plugin release candidate; the Python package remains `0.1.0`. No tag or marketplace publication is implied by this entry.
+Plugin/APM `0.1.6`; Python package `0.1.1`. This is a source update delivered
+through the default branch, without a separate tag or GitHub Release.
+The bounded host evidence and its known checker limitation are recorded below.
+See [release status and upgrading](docs/releases.md).
 
 ### Added
+
+- Local `revise` command and `DocumentHost` over the existing task kernel:
+  one initial review, criterion-level model checks, explicitly permitted text
+  proposals and re-review. The original is retained, and applying or publishing
+  a proposal remains separate.
+- One-proposal default, whole-workflow budget, dry-run scope preview and retained
+  host inputs/responses with one bounded schema-repair prompt per host response
+  and no runtime retry. Content checks are labelled reviewer judgments;
+  external-action criteria remain unassessed except the local source-byte guard.
+- `document-revision` Skill for an existing Copilot/Agency host using its selected
+  Python installation and native approvals. The first CLI path requires the
+  qualified Copilot ACP text-only runtime; it does not broaden MCP authority.
+- A recorded fictional budget-note workflow: REVISE, a one-value producer
+  correction and SHIP after re-review. Earlier stops and the initial checker's
+  incorrect `met` status remain disclosed. See the [case](examples/document-workflow/README.md);
+  it establishes one operational path, not general judgment accuracy.
+
+### Changed
+
+- Public status and upgrade documentation distinguish published source, tags,
+  release entries, installed process identity and host/runtime qualification.
+- APM voice/strategy descriptions no longer require a personal corpus for a
+  neutral review. The review protocol, thresholds and existing commands remain
+  compatible.
+
+## [0.1.5] - Source published 2026-12-08
+
+Plugin/APM `0.1.5`; Python package `0.1.0`. Source was published through PRs #6,
+#7 and #8. At this record's preparation, the latest tag remained `v0.1.4`;
+source publication is distinct from a GitHub Release or an installed-client update.
+
+### Added
+
+- Interactive article loop, genuine recorded public-safe review trail and
+  branded README/screenshots. The browser replays records; its voice preview
+  saves nothing and the later author revision is explicitly not re-reviewed.
+- Task reports expose valid per-round scores/block changes, participation counts
+  and actual schema-reprompt outcomes. Missing legacy metadata is not backfilled;
+  submitted model explanations remain separate from recorded values.
+- Task review views/reports separate the configured base policy computation,
+  submitted model recommendation/explanation and final enforced verdict.
+- Public operator-audit guidance checks objections, repairs and strengths
+  against captured context without adding a provider call or editing authority.
 
 - Opt-in durable `TaskWorkflow` with stable declared requirements/origins, version/span/check accounting and at most two host-authorised producer repair/review cycles. Completion, Council verdict and action authority remain separate; original inputs are not overwritten.
 - Review-only MCP `council_task_review`, original labelled standards packs and reusable JSON/Markdown task report with deterministic participation facts and typed R2 changes. Fictional three-tool offline fixtures cover repair, missing criteria and explicit stopping; no internal migration or real-model quality claim.

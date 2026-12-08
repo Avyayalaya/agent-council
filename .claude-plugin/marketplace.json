@@ -8,7 +8,7 @@
     {
       "name": "agent-council",
       "description": "Four reviewers, one cross-read round and separate synthesis return SHIP, REVISE, HOLD or INCOMPLETE with findings and review records. Includes standalone Skills and a local Python MCP server. Requires MCP dependencies and a configured runtime; provider authentication remains the caller's responsibility.",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "source": "./",
       "author": {
         "name": "Parth Sangani"

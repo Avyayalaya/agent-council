@@ -11,7 +11,7 @@ Review text you write, AI generates, or you create together. Four reviewers exam
 
 **[Open the website](https://avyayalaya.github.io/agent-council/)** · **[Try the interactive loop](https://avyayalaya.github.io/agent-council/walkthrough/)** · **[Install Council](#install)**
 
-[![tests](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml/badge.svg)](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python tested: 3.11 to 3.13](https://img.shields.io/badge/python-tested%203.11%20to%203.13-blue.svg)](.github/workflows/test.yml) [![Python package: 0.1.0](https://img.shields.io/badge/python%20package-0.1.0-green.svg)](pyproject.toml)
+[![tests](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml/badge.svg)](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python tested: 3.11 to 3.13](https://img.shields.io/badge/python-tested%203.11%20to%203.13-blue.svg)](.github/workflows/test.yml) [![Python package: 0.1.1](https://img.shields.io/badge/python%20package-0.1.1-green.svg)](pyproject.toml)
 
 *Personal research, separate from my day-job at Microsoft. MIT-licensed.*
 
@@ -121,6 +121,36 @@ a configured CLI (`claude`, `copilot` through ACP, or `ollama`), LM Studio's
 HTTP server, or the offline mock. Model runtimes still need their own provider
 authentication and availability. Producing agents need no Council dependency.
 
+### Review and revise a document
+
+The local `revise` command adds a complete bounded path through the existing
+task framework. It reviews the selected text, assesses its content criteria,
+generates an authorized revision proposal, re-reviews it and reports the result.
+**It preserves the original.** Content checks remain labelled model judgments;
+they do not certify facts, external actions or publication readiness.
+
+One [recorded budget-note workflow](examples/document-workflow/README.md)
+completed this path on Windows/Python 3.13 with Copilot CLI `1.0.119` and explicit
+`claude-sonnet-5`. The case also discloses an incorrect initial criterion status;
+it is operational evidence, not proof of judgment accuracy. Set up the Copilot
+ACP runtime below, then use an explicit config and brief:
+
+```powershell
+python -m agent_council revise .\article.md --config .\council.yaml --brief-file .\brief.md --record-dir .\local-task-records --allow-proposals
+```
+
+Use `--dry-run` instead of `--allow-proposals` to inspect the scope without
+inference or record writes. Supply evidence with repeatable `--source-file`
+arguments. The default permits one proposal and re-review, up to 21 model
+calls before bounded per-response schema repairs, within a 1200-second total
+budget. Read the printed `report.md` and identified latest capture first.
+The [document workflow guide](docs/document-workflow.md) explains criteria,
+stopping, permissions and the exact boundary of completion.
+
+The optional [`document-revision` Skill](skills/document-revision/SKILL.md)
+helps an existing host prepare this invocation. It does not replace native
+approvals or turn the review-only MCP tool into an editing service.
+
 ### Claude Code (plugin)
 
 Requires Python on `PATH` and the MCP dependency installed into that same interpreter:
@@ -138,14 +168,14 @@ Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md
 
 The bundled configuration selects `claude_cli` with the `sonnet` model alias. It requires a working, authenticated Claude CLI and sends review inputs to that provider. It starts with a labelled **neutral default**, not example personal preferences: assess the stated purpose, preserve the author's register and disclose unassessed dimensions. No voice/goals files or setup questionnaire are required. Reviews write logs and captured inputs beside the selected configuration by default. See [MCP setup](mcp/README.md) for configuration, storage and an offline check.
 
-To update an existing installation after a release:
+To update an existing installation from GitHub:
 
 ```bash
 claude plugin marketplace update agent-council
 claude plugin update agent-council@agent-council
 ```
 
-Restart Claude Code after updating. Plugin `0.1.5` and Python package `0.1.0` are independent versions. Installing from GitHub retrieves the published repository, not an unpublished local worktree or pull-request branch.
+Restart Claude Code after updating. Plugin `0.1.6` and Python package `0.1.1` are independent versions. Installing from GitHub retrieves the published repository, not an unpublished local worktree or pull-request branch. A separate GitHub Release is not required. See [versions and updating](docs/releases.md) for source and installed-client differences.
 
 ### Update an installation or preview a pull request
 
@@ -186,7 +216,7 @@ and plugin cache. They are not bundled or migrated by an upgrade. Preserve their
 paths, runtime and authority choices; copying the example must not overwrite
 them. Core verdict enums, policy and rounds remain compatible. Copilot ACP
 requires exact CLI `1.0.119` and inherited-token authentication; old `1.0.74-0`
-is rejected, not silently upgraded. Plugin `0.1.5` and Python `0.1.0` are separate
+is rejected, not silently upgraded. Plugin `0.1.6` and Python `0.1.1` are separate
 version lines; neither proves the serving source. Use the selected server's
 `council_provenance` to check its loaded paths/source and current config/prompt
 hashes after restart. Old task records remain readable without invented new
@@ -286,8 +316,8 @@ Tool exposed: `council_review(artifact_path, tier=1)`. Full setup: [mcp/README.m
 For opt-in task/version accounting, `council_task_review` adds one captured
 review and a reusable readable report. The Python `TaskWorkflow` can also hand
 off at most two scoped repairs to a caller-owned producer. SHIP, completed
-requirements and editing authority remain separate; this engineering candidate
-is not an internal-host migration or cohort-quality qualification. See
+requirements and editing authority remain separate. The local `revise` host
+supplies explicit content-check and producer callbacks; MCP remains review-only. See
 [task records and bounded handoffs](docs/task-workflow.md).
 
 Before acting on returned advice, [audit the Council output](docs/auditing-output.md):
@@ -298,7 +328,7 @@ default round, editing permission or quality guarantee.
 
 ### GitHub Copilot CLI, Cursor, Cline, OpenCode (via APM Skills)
 
-Plugin release `v0.1.1` introduced the standalone Skills under [`skills/`](skills/), so any APM-compatible harness gets the methodology inline — no Python CLI required for single-perspective review. Plugin releases and the Python package are versioned independently; the Python package remains at `0.1.0`. See the [CHANGELOG](CHANGELOG.md) for plugin release history.
+Plugin release `v0.1.1` introduced the five standalone review Skills under [`skills/`](skills/), so an APM-compatible harness can use their methodology inline without Python for a single perspective. The additional `document-revision` Skill invokes the local CLI workflow and does require that installed package/runtime. Plugin and Python versions are independent; see the [CHANGELOG](CHANGELOG.md) and [release record](docs/releases.md).
 
 ```bash
 apm marketplace add Avyayalaya/agent-council
@@ -620,5 +650,5 @@ MIT. See [LICENSE](LICENSE).
 
 ```
 Agent Council: A runtime-portable adjudicator council for tier-1 artifact gating.
-v0.1.0, 2026. https://github.com/Avyayalaya/agent-council
+Python package v0.1.1, 2026. https://github.com/Avyayalaya/agent-council
 ```

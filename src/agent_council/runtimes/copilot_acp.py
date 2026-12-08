@@ -244,7 +244,7 @@ class _Connection:
                 "fs": {"readTextFile": False, "writeTextFile": False},
                 "terminal": False, "auth": {"terminal": False},
             },
-            "clientInfo": {"name": "agent-council", "version": "0.1.0"},
+            "clientInfo": {"name": "agent-council", "version": "0.1.1"},
         })
         info = init.get("agentInfo") or {}
         self.version = info.get("version")
