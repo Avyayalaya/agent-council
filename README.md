@@ -15,7 +15,7 @@ Review text you write, AI generates, or you create together. Four reviewers exam
 
 *Personal research, separate from my day-job at Microsoft. MIT-licensed.*
 
-[See an article reviewed](#an-article-through-the-council) · [Your voice over time](#your-voice-over-time) · [How it works](#how-it-works) · [Quickstart](#quickstart) · [Customize](#customize)
+[See an article reviewed](#how-the-council-reviews-an-article) · [Your voice profile](#your-voice-profile) · [How it works](#how-it-works) · [Quickstart](#quickstart) · [Customize](#customize)
 
 [![The interactive Council loop: Evidence's recorded comment beside the highlighted article passage.](docs/assets/council/screens/article-review.png)](https://avyayalaya.github.io/agent-council/walkthrough/#review)
 
@@ -28,7 +28,7 @@ fonts and layout. [Design language and reusable assets →](DESIGN.md)
 
 ---
 
-## An article through the Council
+## How the Council reviews an article
 
 **[Explore the interactive review loop](https://avyayalaya.github.io/agent-council/walkthrough/)** — no account, setup or model call needed to explore it.
 
@@ -57,7 +57,7 @@ recorded run** using `copilot_acp`, Copilot CLI `1.0.119` and `claude-sonnet-5`.
 | Decide | The enforced result is **REVISE**. The full trail separates model advice from policy and retains the synthesis's schema retry. |
 | Revise | The [author's edited article](examples/article-review/article-v2.md) narrows the claims. It has **not** had a second Council review or publication clearance. |
 
-| Follow a finding across reviewers | Explore what your voice can carry forward |
+| How reviewers use each other's findings | How you update your voice profile |
 |---|---|
 | [![Cross-read screen: Skeptic's customer-outcome concern becomes a standalone Evidence check.](docs/assets/council/screens/cross-read.png)](https://avyayalaya.github.io/agent-council/walkthrough/#share) | [![Voice screen: an editable proposed preference with Preview adding it and Keep v1 controls; nothing is saved.](docs/assets/council/screens/voice-preview.png)](https://avyayalaya.github.io/agent-council/walkthrough/#voice) |
 | Recorded exchange, unchanged score. [Explore Share →](https://avyayalaya.github.io/agent-council/walkthrough/#share) | A page-only approval illustration, not automatic learning. [Explore Your voice →](https://avyayalaya.github.io/agent-council/walkthrough/#voice) |
@@ -72,7 +72,7 @@ ten submitted responses, the final verdict and recording provenance. This is
 one deliberately flawed example, not a benchmark or a demonstrated advantage
 over a single judge.
 
-## Your voice over time
+## Your voice profile
 
 **Start neutral, then add what you actually want preserved.** With no personal
 context, Voice reviews clarity and the stated reader fit; it does not invent
@@ -416,7 +416,7 @@ python -m agent_council audit --since=7d --log=council_log.jsonl
 
 Review output is human-readable unless `--json` is supplied. Each completed protocol run, including structured failures, appends an audit row to the configured log. For an offline smoke review, use `--config=tests/council.example.yaml` with `tests/sample_artifact.md`; the shipped mock fixture returns `REVISE` (exit 1).
 
-### Review what matters and preserve what works
+### Check the review before changing the article
 
 Council's reviewer guidance asks for consequential concerns, the supplied grounds for them, and the smallest useful change or evidence that would resolve them. It explicitly permits no findings when the work is sound. Synthesis can also return `strengths`: specific choices to preserve rather than generic praise.
 

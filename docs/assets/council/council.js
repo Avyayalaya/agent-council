@@ -37,8 +37,8 @@
     strategy: {index: 0, passage: "extend the assistant to all support queues next month."}
   };
   const exchanges = {
-    precision: {role: "skeptic", index: 0, title: "Median, not average.", summary: "Skeptic picks up Evidence's measurement distinction and checks it against source S1.", passage: featured.evidence.passage},
-    outcome: {role: "evidence", index: 3, title: "Faster handling is not faster resolution.", summary: "Evidence adds Skeptic's customer-outcome concern as a standalone finding.", passage: featured.skeptic.passage}
+    precision: {role: "skeptic", index: 0, title: "The notes report a median", summary: "Skeptic picks up Evidence's measurement distinction and checks it against source S1.", passage: featured.evidence.passage},
+    outcome: {role: "evidence", index: 3, title: "The pilot did not measure customer resolution time", summary: "Evidence adds Skeptic's customer-outcome concern as a standalone finding.", passage: featured.skeptic.passage}
   };
   const changes = {
     claim: {before: "Average handling time fell by 40 percent, without a drop in quality.", after: "Quality remains an open question.", passage: "Quality remains an open question."},

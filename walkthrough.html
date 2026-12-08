@@ -1,5 +1,5 @@
 ---
-title: Follow the Council loop
+title: How the Council reviews an article
 layout: council
 nav_order: 5
 description: Explore a real recorded article review one step at a time. See the passage, each reviewer's comment, the cross-read and the author's revision.
@@ -7,7 +7,7 @@ permalink: /walkthrough/
 image: /docs/assets/council/social-preview.png
 ---
 <header class="loop-intro">
-  <div><h1>One article. Follow the review.</h1><p>Choose a step. See what the Council notices and what the writer changes.</p></div>
+  <div><h1>How the Council reviews an article</h1><p>Select a step to see the article, reviewer feedback and revisions.</p></div>
   <p class="loop-provenance">Real recorded review<span>Fictional article &middot; no live model calls</span></p>
 </header>
 
@@ -39,7 +39,7 @@ image: /docs/assets/council/social-preview.png
       <p id="passage-note" class="passage-note">The full article stays here as you explore the review.</p>
     </section>
     <section class="loop-inspector" id="loop-panel" aria-labelledby="panel-title">
-      <h2 id="panel-title">A promising result. Too much certainty.</h2>
+      <h2 id="panel-title">The article claims more than the data supports</h2>
       <p>The writer turns a small billing pilot into a confident rollout recommendation.</p>
       <dl class="loop-brief"><dt>For</dt><dd>Product leads considering an AI support pilot.</dd><dt>Review for</dt><dd>A useful argument, accurate claims and a sensible next step.</dd></dl>
       <a class="primary-button" href="#review" data-go="review">See the four reviews <span aria-hidden="true">&rarr;</span></a>
@@ -51,7 +51,7 @@ image: /docs/assets/council/social-preview.png
     <button class="primary-button" id="loop-next" hidden>See the reviews <span aria-hidden="true">&rarr;</span></button>
   </footer>
   <div class="loop-extras">
-    <a id="voice" href="#voice" data-stage="voice" class="voice-link"><svg class="icon" aria-hidden="true"><use href="#source"></use></svg><span>Your voice, carried forward</span><span aria-hidden="true">&rarr;</span></a>
+    <a id="voice" href="#voice" data-stage="voice" class="voice-link"><svg class="icon" aria-hidden="true"><use href="#source"></use></svg><span>Your voice profile</span><span aria-hidden="true">&rarr;</span></a>
     <a href="{{ '/walkthrough/trail/' | relative_url }}">Full trail, sources &amp; limits</a>
   </div>
 </div>
@@ -61,15 +61,15 @@ image: /docs/assets/council/social-preview.png
 <script type="application/json" id="recorded-review">{{ site.data.article_review | jsonify | replace: '<', '\u003c' }}</script>
 
 <template id="panel-article">
-  <h2 id="panel-title">A promising result. Too much certainty.</h2>
+  <h2 id="panel-title">The article claims more than the data supports</h2>
   <p>The writer turns a small billing pilot into a confident rollout recommendation.</p>
   <dl class="loop-brief"><dt>For</dt><dd>Product leads considering an AI support pilot.</dd><dt>Review for</dt><dd>A useful argument, accurate claims and a sensible next step.</dd><dt>Supplied</dt><dd>Pilot notes, a brief and an example voice profile.</dd></dl>
   <blockquote class="loop-quote">&ldquo;Average handling time fell by 40 percent, without a drop in quality.&rdquo;</blockquote>
   <p class="loop-takeaway">An attractive claim. Can the supplied evidence carry it?</p>
 </template>
 <template id="panel-review">
-  <h2 id="panel-title">Four readers. Different questions.</h2>
-  <p class="panel-caption">Independent first reviews of the same draft. Select a reviewer.</p>
+  <h2 id="panel-title">Four reviewers check the article independently</h2>
+  <p class="panel-caption">Select a reviewer to see its first independent assessment.</p>
   <div class="reviewer-picker" aria-label="Choose a reviewer">
     <button data-role="skeptic">Skeptic</button><button data-role="evidence">Evidence</button><button data-role="voice_identity">Voice</button><button data-role="strategy">Strategy</button>
   </div>
@@ -82,8 +82,8 @@ image: /docs/assets/council/social-preview.png
   </div>
 </template>
 <template id="panel-share">
-  <h2 id="panel-title">A finding becomes another reviewer&rsquo;s check.</h2>
-  <p class="panel-caption">All four receive the full first-round packet. Same article; a second look.</p>
+  <h2 id="panel-title">Reviewers read each other&rsquo;s findings</h2>
+  <p class="panel-caption">Each reviewer gets the full first-round packet and reviews the same article again.</p>
   <div class="exchange-picker" aria-label="Choose a recorded exchange">
     <button data-exchange="precision">Evidence <span aria-hidden="true">&rarr;</span> Skeptic</button>
     <button data-exchange="outcome">Skeptic <span aria-hidden="true">&rarr;</span> Evidence</button>
@@ -93,7 +93,7 @@ image: /docs/assets/council/social-preview.png
   <a class="quiet-link" id="packet-link" href="{{ '/examples/article-review/recorded/shared-r1-packet.md' | relative_url }}">Inspect the shared packet</a>
 </template>
 <template id="panel-decide">
-  <h2 id="panel-title">Keep the useful idea. Repair the claims.</h2>
+  <h2 id="panel-title">The adjudicator recommends what to change</h2>
   <div class="loop-verdict"><strong>REVISE</strong><span>Final result for the original article</span></div>
   <h3 class="brief-label">Adjudicator&rsquo;s revision brief &middot; condensed</h3>
   <ul class="decision-actions"><li>Use the median; leave quality unresolved.</li><li>Separate internal speed from customer outcomes.</li><li>Recommend another bounded billing pilot.</li><li>Replace slogans with plain description.</li></ul>
@@ -102,7 +102,7 @@ image: /docs/assets/council/social-preview.png
   <a class="quiet-link" id="decision-full">Read the adjudicator&rsquo;s complete response</a>
 </template>
 <template id="panel-revise">
-  <h2 id="panel-title">The writer makes the change.</h2>
+  <h2 id="panel-title">The writer revises the article</h2>
   <p class="panel-caption">Proposed revision shown at left. Written after the review, not by Council.</p>
   <div class="change-picker" aria-label="Choose an author change"><button data-change="claim">The claim</button><button data-change="scope">The next step</button><button data-change="voice">The voice</button></div>
   <div class="before-after"><div><h3>Before</h3><p id="change-before"></p></div><div><h3>After</h3><p id="change-after"></p></div></div>
@@ -110,7 +110,7 @@ image: /docs/assets/council/social-preview.png
   <a href="#article" data-go="article" class="quiet-link">Replay the original recording &crarr;</a>
 </template>
 <template id="panel-voice">
-  <h2 id="panel-title">Keep a choice. Propose a preference.</h2>
+  <h2 id="panel-title">You choose what goes into your voice profile</h2>
   <p class="panel-caption">Interactive illustration only. No profile is saved or model trained.</p>
   <ol class="voice-mini"><li><strong>Supplied v1</strong><span>Plain practitioner language. Avoid &ldquo;paradigm shift&rdquo; and &ldquo;unlock value&rdquo;.</span></li><li><strong>Writer&rsquo;s edit</strong><span>&ldquo;People still have to notice the exception.&rdquo;</span></li></ol>
   <label class="preference-label" for="voice-proposal">Possible preference for future automation articles</label>

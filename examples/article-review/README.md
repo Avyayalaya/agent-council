@@ -1,4 +1,4 @@
-# An article through the Council
+# The article and complete review record
 
 Start with **[the interactive loop](https://avyayalaya.github.io/agent-council/walkthrough/)**.
 It shows one stage and a passage-linked comment at a time. The optional voice
