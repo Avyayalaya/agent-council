@@ -1,7 +1,7 @@
 {
   "name": "agent-council",
   "description": "Review text with four independent reviewers, one cross-read round and separate synthesis. Full Council returns SHIP, REVISE, HOLD or INCOMPLETE with findings and archived review records. Includes standalone review Skills and a local Python MCP server; MCP dependencies and a configured runtime are required. Provider authentication remains the caller's responsibility.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "author": {
     "name": "Parth Sangani",
     "url": "https://github.com/Avyayalaya"

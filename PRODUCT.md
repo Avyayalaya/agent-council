@@ -51,8 +51,11 @@ and host checks, with at most two explicitly host-authorised producer
 repair/review cycles. It preserves proposals, never applies edits or publishes,
 and cannot complete unmet or unassessed essential requirements merely on SHIP.
 MCP `council_task_review` performs one review only, with unassessed completion
-checks and no producer authority. These are engineering capabilities, not an
-internally migrated or cohort-qualified release. See
+checks and no producer authority. The local `revise` command supplies a
+document host using the selected runtime for content judgments and bounded
+proposals. It preserves the original and labels model judgments explicitly;
+host/runtime qualification remains a separate evidence requirement. See
+[the document workflow](docs/document-workflow.html) and
 [task records and bounded handoffs](docs/task-workflow.html).
 
 See [Architecture](docs/architecture.html) for the exact policy and failure

@@ -1,9 +1,9 @@
-"""agent_council — a runtime-portable 5-agent adjudicator council for universal quality gating.
+"""agent_council — four text reviewers with separate synthesis and enforced verdicts.
 
-The Agent Council reviews any text artifact through five role-conditioned deliberators
-(Skeptic, Voice & Identity, Evidence & Calibration, Strategy & Stakes, and an Adjudicator
-who synthesizes the verdict). It uses a 2-round async protocol with cross-read rebuttal,
-and returns a verdict of SHIP, REVISE, or HOLD plus a full debate transcript.
+The Agent Council reviews supplied text through four role-conditioned reviewers.
+A separate Adjudicator synthesizes the two-round protocol and code enforces
+SHIP, REVISE, HOLD or INCOMPLETE. The optional document host proposes bounded
+revisions without overwriting the selected source.
 
 Public API:
     Council        — high-level orchestrator entry point
@@ -20,7 +20,7 @@ from agent_council.runtimes.base import RuntimeAdapter
 from agent_council.tier import TierClassifier
 from agent_council.verdict import Verdict, VerdictPolicy
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "Council",

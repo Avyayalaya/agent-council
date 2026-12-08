@@ -6,8 +6,10 @@ nav_order: 4
 
 # Task records and bounded producer handoffs
 
-**Engineering candidate; not yet published or activated in the internal host.**
-Bounded public review cohorts have completed; broader quality and reliability
+**Available on public main as an opt-in Python integration layer.**
+The local [document workflow](https://avyayalaya.github.io/agent-council/docs/document-workflow.html) provides a concrete host for
+content checks and bounded text proposals; custom integrations still own their
+callbacks and authority. Bounded public review cohorts have completed; broader quality and reliability
 limits remain in [the runtime evidence](copilot-acp.md#evidence-boundary).
 The existing `Council.run()`, CLI `review` and MCP `council_review` behavior is
 unchanged. This opt-in Python wrapper adds task accounting and a local readable

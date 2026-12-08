@@ -2,6 +2,7 @@
 
 Subcommands:
     review  — gate a single artifact through the Council
+    revise  — review and propose bounded revisions through the local document host
     sweep   — review configured watch paths, with a dry-run inventory option
     audit   — summarize the JSONL log (verdict distribution, etc.)
     health  — health-check the configured runtime
@@ -15,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from dataclasses import asdict
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -53,8 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agent-council",
         description=(
-            "A runtime-portable 5-agent adjudicator council for universal quality "
-            "gating. Four reviewers, two review rounds and separate synthesis; "
+            "Text review with four reviewers, two review rounds and separate synthesis; "
             "returns SHIP / REVISE / HOLD / INCOMPLETE."
         ),
     )
@@ -67,6 +69,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_review.add_argument("--config", required=True, help="Path to council.yaml.")
     p_review.add_argument("--json", action="store_true", help="Print verdict as JSON.")
     p_review.add_argument("--brief-file", help="UTF-8 file describing purpose, audience, constraints and supplied support.")
+
+    p_revise = sub.add_parser("revise", help="Review and propose bounded document revisions; preserve the original.")
+    p_revise.add_argument("artifact", help="Selected UTF-8 text document.")
+    p_revise.add_argument("--config", required=True, help="Explicit existing Council runtime configuration.")
+    p_revise.add_argument("--brief-file", required=True, help="UTF-8 purpose, audience and requirements.")
+    p_revise.add_argument("--requirements-file", help="Optional JSON list of explicit content/action criteria.")
+    p_revise.add_argument("--source-file", action="append", default=[], help="Permitted UTF-8 supporting passage file; repeatable.")
+    p_revise.add_argument("--record-dir", required=True, help="Host-approved destination for captures, proposals and reports.")
+    p_revise.add_argument("--allow-proposals", action="store_true", help="Explicitly permit the bounded producer calls; never source overwrite.")
+    p_revise.add_argument("--max-repairs", type=int, choices=(1, 2), default=1)
+    p_revise.add_argument("--timeout-seconds", type=float, default=1200)
+    p_revise.add_argument("--dry-run", action="store_true", help="Validate inputs and show scope without model calls or record writes.")
+    p_revise.add_argument("--json", action="store_true")
 
     # sweep
     p_sweep = sub.add_parser(
@@ -130,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "review":
         return _cmd_review(args)
+    if args.command == "revise":
+        return _cmd_revise(args)
     if args.command == "sweep":
         from agent_council.sweep import run_sweep
 
@@ -196,6 +213,100 @@ def _cmd_review(args: argparse.Namespace) -> int:
     else:
         _print_human(verdict, tier)
     return verdict.exit_code
+
+
+def _cmd_revise(args: argparse.Namespace) -> int:
+    from agent_council.document_workflow import DocumentHost, DocumentResponseError, document_task
+    from agent_council.task import RepairAuthority, Requirement, RunBudget, SuppliedSource
+
+    if not args.dry_run and not args.allow_proposals:
+        print("error: revise requires --allow-proposals within the host's actual permission scope; use review for review-only work.", file=sys.stderr)
+        return EXIT_CONFIG_ERROR
+    target = Path(args.artifact).expanduser().resolve()
+    if not target.is_file():
+        print(f"error: selected document not found: {target}", file=sys.stderr)
+        return EXIT_NOT_FOUND
+    try:
+        target.read_text(encoding="utf-8")
+        config_path = Path(args.config).expanduser().resolve()
+        config = load_config(config_path)
+        errors = validate_config(config)
+        if errors:
+            raise ValueError("; ".join(errors))
+        if not args.dry_run and config["runtime"]["type"] != "copilot_acp":
+            raise ValueError("revise currently requires the Copilot ACP text-only profile; use review or your own TaskWorkflow host for other runtimes")
+        brief = Path(args.brief_file).expanduser().read_text(encoding="utf-8")
+        requirements = []
+        if args.requirements_file:
+            raw = json.loads(Path(args.requirements_file).expanduser().read_text(encoding="utf-8"))
+            if not isinstance(raw, list) or not raw:
+                raise ValueError("requirements-file must contain a nonempty JSON list")
+            for item in raw:
+                if not isinstance(item, dict) or not {"id", "text", "criterion"} <= set(item):
+                    raise ValueError("each requirement needs id, text and criterion")
+                if set(item) - {"id", "text", "criterion", "essential", "kind"}:
+                    raise ValueError("unsupported requirement fields; origins and authority are not accepted from JSON")
+                requirements.append(Requirement(**item, origin="caller:requirements-file"))
+        evidence = []
+        for index, name in enumerate(args.source_file, 1):
+            path = Path(name).expanduser().resolve()
+            evidence.append(SuppliedSource(
+                f"source-{index}", path.read_text(encoding="utf-8"), "caller:source-file", path.name,
+            ))
+        task = document_task(brief, requirements=tuple(requirements), evidence=tuple(evidence))
+        budget = RunBudget(args.max_repairs + 1, args.max_repairs, args.timeout_seconds)
+        record_dir = Path(args.record_dir).expanduser().resolve()
+        if record_dir.exists() and not record_dir.is_dir():
+            raise ValueError("record-dir must be a directory")
+    except (OSError, ValueError) as error:
+        print(f"error: cannot prepare document workflow: {error}", file=sys.stderr)
+        return EXIT_CONFIG_ERROR
+    scope = {
+        "artifact": str(target), "config": str(config_path), "record_dir": str(record_dir),
+        "engine_path": str(Path(__file__).resolve().parent),
+        "runtime": config["runtime"]["type"], "model": config["runtime"].get("model"),
+        "max_reviews": budget.max_reviews, "max_proposals": budget.max_repairs,
+        "max_calls_without_schema_reprompts": 10 * budget.max_reviews + budget.max_repairs,
+        "max_council_schema_reprompts": 9 * budget.max_reviews,
+        "timeout_seconds": budget.timeout_seconds,
+        "original_overwritten": False, "content_checks": "configured-model judgments, not independent verification",
+        "external_action_checks": "unassessed except the observed source-preservation guard",
+        "requirements": [asdict(r) for r in task.requirements + task.constraints],
+        "brief_sha256": hashlib.sha256(brief.encode("utf-8")).hexdigest(),
+        "evidence": [
+            {"id": source.id, "reference": source.reference,
+             "sha256": hashlib.sha256(source.passage.encode("utf-8")).hexdigest()}
+            for source in task.evidence
+        ],
+    }
+    if args.dry_run:
+        print(json.dumps(scope, indent=2, ensure_ascii=False))
+        return EXIT_SHIP
+    council = Council(config=config, config_dir=config_path.parent)
+    host = DocumentHost(council, record_dir, target, brief, task)
+    authority = RepairAuthority("host:explicit-cli-proposals", target, args.max_repairs)
+    try:
+        record = asyncio.run(host.run(authority, budget=budget))
+    except KeyboardInterrupt:
+        print(f"cancelled: inspect retained task records at {host.directory}", file=sys.stderr)
+        return EXIT_INCOMPLETE
+    except (DocumentResponseError, RuntimeError, OSError) as error:
+        print(f"error: document workflow failed: {error}. Inspect retained records at {host.directory}", file=sys.stderr)
+        return EXIT_INCOMPLETE
+    if args.json:
+        print(json.dumps(record, indent=2, ensure_ascii=False))
+    else:
+        print(f"State: {record['state']}. Complete within recorded checks: {record['complete']}.")
+        print(f"Read first: {host.directory / 'report.md'}")
+        if record["artifact_versions"]:
+            print(f"Latest capture: {record['artifact_versions'][-1]['snapshot']}")
+        print("The original is unchanged. Content checks are model judgments; no publication is authorized.")
+    if record["complete"]:
+        return EXIT_SHIP
+    if record["state"] in {"incomplete", "cancelled", "stale", "budget_exhausted"}:
+        return EXIT_INCOMPLETE
+    reviewed = next((v["review"] for v in reversed(record["artifact_versions"]) if v.get("review")), {})
+    return EXIT_HOLD if reviewed.get("verdict") == "HOLD" else EXIT_REVISE
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:

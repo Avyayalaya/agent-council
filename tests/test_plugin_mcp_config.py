@@ -35,7 +35,7 @@ class PluginPackagingTests(unittest.TestCase):
         )
         for field in ("skills", "commands", "mcpServers"):
             self.assertTrue((ROOT / manifest[field]).exists())
-        self.assertEqual(len(list((ROOT / manifest["skills"]).glob("*/SKILL.md"))), 5)
+        self.assertEqual(len(list((ROOT / manifest["skills"]).glob("*/SKILL.md"))), 6)
         coordinate = f'{entry["name"]}@{marketplace["name"]}'
         for name in ("README.md", "index.md"):
             self.assertIn(
