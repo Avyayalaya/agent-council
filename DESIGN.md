@@ -41,7 +41,7 @@ precedes the active comment; the stages stay in one compact row.
 | `_data/article_review.json` | Generated reading data from unchanged recorded responses |
 | `examples/article-review/` | Fictional inputs, real responses, supplied packets and explicitly separate later proposals |
 
-Only the homepage and walkthrough use the custom layout. Technical documents
+The homepage, interactive loop and complete trail use the custom layout. Technical documents
 retain Just the Docs styling and navigation; GitHub Markdown retains host fonts.
 Links use Jekyll's `relative_url` so the project-site base path is respected.
 The historical `docs/assets/ai-review-loop-v1.0.png` is unchanged.
@@ -86,6 +86,11 @@ All assets below are in `docs/assets/council/`.
 - PNG exports: `mark-{16,32,256,512}.png` and
   `mark-on-dark-{16,32,256,512}.png`. Use the version with sufficient background
   contrast; preserve the aspect ratio.
+- README screenshots: `screens/article-review.png`, `screens/cross-read.png`
+  and `screens/voice-preview.png` are captures of the implemented loop, not
+  invented UI mockups. The main README links each to the corresponding website
+  stage. Capture the default fictional case without user-entered preferences or
+  browser chrome when refreshing them.
 - [Social preview](docs/assets/council/social-preview.png): 1280 by 640, carrying
   the working identity and positioning headline. The destination page explains
   current capability. This file does not mean any repository social-preview

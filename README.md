@@ -1,27 +1,36 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/council/mark-on-dark.svg">
+  <img src="docs/assets/council/mark.svg" alt="Agent Council alignment mark" width="56" height="56">
+</picture>
+
 # Agent Council
 
-<img src="docs/assets/council/mark.svg" alt="Council alignment mark" width="48" height="48">
+**Keep your AI on track.**
 
-[![tests](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml/badge.svg)](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python tested: 3.11 to 3.13](https://img.shields.io/badge/python-tested%203.11%20to%203.13-blue.svg)](.github/workflows/test.yml)
-[![Python package: 0.1.0](https://img.shields.io/badge/python%20package-0.1.0-green.svg)](pyproject.toml)
+Review text you write, AI generates, or you create together. Four reviewers examine its argument, evidence, voice and purpose; a separate adjudicator turns their findings into a decision you can inspect.
 
-> **Keep your AI on track.** Follow the argument, evidence, voice and purpose of a piece of writing before deciding what to change.
+**[Open the website](https://avyayalaya.github.io/agent-council/)** · **[Try the interactive loop](https://avyayalaya.github.io/agent-council/walkthrough/)** · **[Install Council](#install)**
 
-A runtime-portable review gate for text you write, AI generates, or you create together. Skeptic, Evidence, Voice, and Strategy review independently, then read the full first-round findings for one second review. A separate Adjudicator synthesizes both rounds and remaining disagreements. Code enforces the final `SHIP`, `REVISE`, `HOLD`, or `INCOMPLETE` result; the model recommendation cannot bypass that policy.
-
-No required SDK or API key in the core package. Runtime adapters use a configured CLI (`claude`, `copilot` through ACP, or `ollama`), LM Studio's HTTP server, or an offline mock. Provider authentication and model availability are still your responsibility. Producing agents need no Council dependency.
+[![tests](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml/badge.svg)](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python tested: 3.11 to 3.13](https://img.shields.io/badge/python-tested%203.11%20to%203.13-blue.svg)](.github/workflows/test.yml) [![Python package: 0.1.0](https://img.shields.io/badge/python%20package-0.1.0-green.svg)](pyproject.toml)
 
 *Personal research, separate from my day-job at Microsoft. MIT-licensed.*
 
-[See an article reviewed](#an-article-through-the-council) · [Your voice over time](#your-voice-over-time) · [Install](#install) · [How it works](#how-it-works) · [Quickstart](#quickstart) · [Customize](#customize)
+[See an article reviewed](#an-article-through-the-council) · [Your voice over time](#your-voice-over-time) · [How it works](#how-it-works) · [Quickstart](#quickstart) · [Customize](#customize)
+
+[![The interactive Council loop: Evidence's recorded comment beside the highlighted article passage.](docs/assets/council/screens/article-review.png)](https://avyayalaya.github.io/agent-council/walkthrough/#review)
+
+*An actual screen from the recorded example. Select a reviewer to connect a
+comment to the writing. The article is fictional; the review is genuine.*
+
+The website's ink, paper and yellow change cues carry through these screens.
+The mark works on light and dark backgrounds; GitHub controls the README's
+fonts and layout. [Design language and reusable assets →](DESIGN.md)
 
 ---
 
 ## An article through the Council
 
-**[Explore the interactive review loop](https://avyayalaya.github.io/agent-council/walkthrough/)** — no setup or model call needed.
+**[Explore the interactive review loop](https://avyayalaya.github.io/agent-council/walkthrough/)** — no account, setup or model call needed to explore it.
 
 Select **Article → Review → Share → Decide → Revise**. The article stays beside
 the active comment; choosing a reviewer highlights its passage. Explore the
@@ -31,8 +40,7 @@ or automatic loop. The [complete text trail](https://avyayalaya.github.io/agent-
 keeps every response, source, retry and policy detail available separately.
 
 The example starts with a full article, **[A faster support queue is a better
-customer experience](examples/article-review/article-v1.md)**, not a two-line
-task. Its claim is:
+customer experience](examples/article-review/article-v1.md)**. Its claim is:
 
 > Average handling time fell by 40 percent, without a drop in quality.
 
@@ -42,13 +50,17 @@ quality signals, and no measurement of customer waiting or resolution time.
 The article and pilot are fictional; **the Council responses are from a real
 recorded run** using `copilot_acp`, Copilot CLI `1.0.119` and `claude-sonnet-5`.
 
-| Stage | What you can inspect in this recording |
+| Stage | What to look for |
 |---|---|
-| Independent R1 | Skeptic challenges the customer-outcome inference; Evidence checks the measurement; Voice checks supplied writing preferences; Strategy challenges the rollout recommendation. All four full responses are retained. |
-| Shared information | Every R2 reviewer receives the [same complete R1 packet](examples/article-review/recorded/shared-r1-packet.md), not only scores or selected highlights. |
-| Cross-read R2 | Skeptic adds Evidence's median/average distinction. Evidence adds Skeptic's unmeasured-customer-outcome concern. Scores stay at 2; changed reasoning need not change a score. |
-| Adjudication | The separate model recommends REVISE. Base policy is HOLD because four reviewers block; the configured non-irreducible exception permits final **REVISE**. The initial synthesis failed its schema and the one allowed retry succeeded; both are retained. |
-| Author decision | An [edited article](examples/article-review/article-v2.md) corrects the claims and proposes another bounded pilot. It is not a Council edit and has **not** received a second review or publication clearance. |
+| Review | Four independent first readings: argument, evidence, voice and the next decision. |
+| Share | Everyone receives the [full first-round packet](examples/article-review/recorded/shared-r1-packet.md). Skeptic adds Evidence's measurement distinction; Evidence adds Skeptic's customer-outcome check. |
+| Decide | The enforced result is **REVISE**. The full trail separates model advice from policy and retains the synthesis's schema retry. |
+| Revise | The [author's edited article](examples/article-review/article-v2.md) narrows the claims. It has **not** had a second Council review or publication clearance. |
+
+| Follow a finding across reviewers | Explore what your voice can carry forward |
+|---|---|
+| [![Cross-read screen: Skeptic's customer-outcome concern becomes a standalone Evidence check.](docs/assets/council/screens/cross-read.png)](https://avyayalaya.github.io/agent-council/walkthrough/#share) | [![Voice screen: an editable proposed preference with Preview adding it and Keep v1 controls; nothing is saved.](docs/assets/council/screens/voice-preview.png)](https://avyayalaya.github.io/agent-council/walkthrough/#voice) |
+| Recorded exchange, unchanged score. [Explore Share →](https://avyayalaya.github.io/agent-council/walkthrough/#share) | A page-only approval illustration, not automatic learning. [Explore Your voice →](https://avyayalaya.github.io/agent-council/walkthrough/#voice) |
 
 The trail also exposes limitations in the reviews: an omitted Voice finding
 without a recorded concession, and a synthesis that overstates how uniformly
@@ -103,6 +115,11 @@ voice profile.
 ---
 
 ## Install
+
+The core package has no required provider SDK or API key. Choose a runtime:
+a configured CLI (`claude`, `copilot` through ACP, or `ollama`), LM Studio's
+HTTP server, or the offline mock. Model runtimes still need their own provider
+authentication and availability. Producing agents need no Council dependency.
 
 ### Claude Code (plugin)
 
