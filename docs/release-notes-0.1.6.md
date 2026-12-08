@@ -1,9 +1,9 @@
-# Prepared notes for v0.1.6
+# Changes in 0.1.6
 
-**Unpublished prerelease draft.** Plugin/APM version: `0.1.6`.
-Python package version: `0.1.1`. These notes do not create a tag or release.
-Publication must target the approved merged commit, not the qualification
-commit or an unmerged branch.
+Plugin/APM version: `0.1.6`. Python package version: `0.1.1`.
+These notes describe the source update merged into the default branch,
+not a separate GitHub Release. Existing users can update from GitHub;
+no prerelease label is required.
 
 ## Review a document, propose a revision and review it again
 
@@ -33,7 +33,7 @@ The [recorded case](../examples/document-workflow/README.md) also preserves the
 initial checker's erroneous `met` status and discloses two earlier stops.
 Model-assessed content checks are judgments, not independent fact verification.
 Completion is scoped to the recorded checks; the writer still inspects the
-proposal and decides whether to use it. This is a supervised developer alpha,
+proposal and decides whether to use it. This is a supervised workflow,
 not a general reliability or customer-outcome claim.
 
 ## Installation and compatibility

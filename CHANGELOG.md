@@ -15,11 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Companion paper released to arXiv
 - BibTeX appendix with verified citations
 
-## [0.1.6] - Unreleased
+## [0.1.6] - 2026-12-08
 
-Plugin/APM `0.1.6`; Python package `0.1.1`. This entry records the candidate,
-not a published tag or marketplace delivery. The bounded host evidence and
-its known checker limitation are recorded separately below.
+Plugin/APM `0.1.6`; Python package `0.1.1`. This is a source update delivered
+through the default branch, without a separate tag or GitHub Release.
+The bounded host evidence and its known checker limitation are recorded below.
 See [release status and upgrading](docs/releases.md).
 
 ### Added

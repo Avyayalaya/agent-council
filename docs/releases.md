@@ -1,18 +1,20 @@
-# Release status and upgrading
+# Versions and updating
 
 Source on the default branch, a version tag, a GitHub Release and the code
-loaded in your client are different states.
+loaded in your client are different states. **Merging a source update is enough
+to make it available from the repository. A prerelease label or separate
+GitHub Release is not required.**
 
 | Version line | Contents and status |
 |---|---|
 | Plugin/APM 0.1.5; Python 0.1.0 | Published source through PRs #6, #7 and #8: review/runtime improvements, task records, reports and the article website. The December 8 assessment found no published GitHub Release; latest visible tag was v0.1.4. |
-| Plugin/APM 0.1.6; Python 0.1.1 | Unreleased document-host candidate. One bounded Windows/Copilot path completed; see the [recorded example](../examples/document-workflow/README.md) and its checker limitation. This is not a tag or GitHub Release. |
+| Plugin/APM 0.1.6; Python 0.1.1 | Document-workflow source update, delivered through the default branch without a separate tag or GitHub Release. One bounded Windows/Copilot path completed; see the [recorded example](../examples/document-workflow/README.md) and its checker limitation. |
 
 Use the repository's [Releases](https://github.com/Avyayalaya/agent-council/releases)
 and [tags](https://github.com/Avyayalaya/agent-council/tags) for live publication
-state. The changelog's candidate entry alone does not publish an artifact.
-The [prepared v0.1.6 notes](release-notes-0.1.6.md) are for a future prerelease
-after review, merge and separate publication authorization.
+state. These are optional version snapshots, not prerequisites for updating
+from the default branch. The [0.1.6 change notes](release-notes-0.1.6.md)
+describe the source update.
 
 ## Choose the installation you intend to run
 
@@ -45,15 +47,9 @@ under Python's isolated mode and completed the new command's dry-run without
 model calls or record creation. This checks package selection and preparation,
 not an already-running client's restart or a private host migration.
 
-## Publishing the candidate
+## Optional tagged releases
 
-Before creating a release, merge the approved change, identify that exact public
-commit, require its relevant checks and inspect the actual install/run evidence.
-Create the tag and release against that commit only after publication is
-authorized. A release must name its supported host/runtime combination and any
-remaining qualification gaps.
-
-Do not tag an unmerged worktree, label an offline fixture as a live workflow,
-describe a model criterion check as independent fact verification, or silently
-move an existing release tag. The new document command preserves the selected
-source; source application and publication remain separate host actions.
+A tag or GitHub Release can provide a named snapshot later if useful. It should
+identify the exact merged commit and retain the documented qualification limits.
+It does not upgrade a running client or establish general review accuracy.
+Do not silently move an existing tag.

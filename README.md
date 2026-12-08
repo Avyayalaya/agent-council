@@ -168,14 +168,14 @@ Restart Claude Code, then use `/agent-council:council-review path/to/artifact.md
 
 The bundled configuration selects `claude_cli` with the `sonnet` model alias. It requires a working, authenticated Claude CLI and sends review inputs to that provider. It starts with a labelled **neutral default**, not example personal preferences: assess the stated purpose, preserve the author's register and disclose unassessed dimensions. No voice/goals files or setup questionnaire are required. Reviews write logs and captured inputs beside the selected configuration by default. See [MCP setup](mcp/README.md) for configuration, storage and an offline check.
 
-To update an existing installation after a release:
+To update an existing installation from GitHub:
 
 ```bash
 claude plugin marketplace update agent-council
 claude plugin update agent-council@agent-council
 ```
 
-Restart Claude Code after updating. Plugin `0.1.6` and Python package `0.1.1` are independent versions. Installing from GitHub retrieves the published repository, not an unpublished local worktree or pull-request branch. Check the [release record](docs/releases.md) for what is on main, tagged or still awaiting release.
+Restart Claude Code after updating. Plugin `0.1.6` and Python package `0.1.1` are independent versions. Installing from GitHub retrieves the published repository, not an unpublished local worktree or pull-request branch. A separate GitHub Release is not required. See [versions and updating](docs/releases.md) for source and installed-client differences.
 
 ### Update an installation or preview a pull request
 
