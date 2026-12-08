@@ -18,23 +18,26 @@ a symbol; a check mark is not a certification.
 
 The homepage's first viewport pairs **Keep your AI on track.** with a passage
 from a fictional support-pilot article and its genuine recorded review.
-The walkthrough is a reading surface: article and supplied notes, independent
-reviews, a shared-packet cross-read, adjudication, an unreviewed author revision,
-then user-approved voice context. Native disclosure controls keep complete
-responses available without making raw JSON the first reading layer.
-At narrow widths, the article precedes the support and the reviewer summaries
-stack without hiding the full trail.
+The walkthrough is a compact interactive surface: select Article, Review,
+Share, Decide or Revise while the article remains beside the active comment.
+Reviewer and exchange choices highlight the relevant passage. A dashed return
+represents an unrecorded next review, not simulated model progress. Voice is a
+separate optional branch with an editable, non-persistent preference preview.
+The complete reading trail remains at `/walkthrough/trail/`, with all raw
+responses and qualifications. On narrow screens, the scrollable article
+precedes the active comment; the stages stay in one compact row.
 
 ## Scope and implementation
 
 | File | Responsibility |
 |---|---|
 | `index.md` | Homepage, current protocol, limits and existing install routes |
-| `walkthrough.html` | Genuine recorded article-review trail at `/walkthrough/` |
+| `walkthrough.html` | Scannable interactive loop at `/walkthrough/` |
+| `review-trail.html` | Complete recorded text trail at `/walkthrough/trail/` |
 | `_layouts/council.html` | Shared semantic page shell, navigation, SEO and footer |
 | `_includes/council-icons.html` | Decorative SVG symbols paired with visible text |
 | `docs/assets/council/council.css` | Custom-layout-only presentation and responsive rules |
-| `docs/assets/council/council.js` | Transient theme only; review disclosures work without JavaScript |
+| `docs/assets/council/council.js` | Stage/reviewer/exchange navigation, passage highlighting, theme and unsaved voice preview |
 | `_data/article_review.json` | Generated reading data from unchanged recorded responses |
 | `examples/article-review/` | Fictional inputs, real responses, supplied packets and explicitly separate later proposals |
 
@@ -101,8 +104,9 @@ images or reference captures are included.
 To inspect the presentation locally, use the existing Gemfile with Ruby/Bundler:
 `bundle install`, then `bundle exec jekyll serve`. Open the printed server URL
 with the configured `/agent-council/` base path. Start at the homepage, then open
-the article walkthrough. Read the passage and supplied evidence, then open a
-reviewer's response. No model or runtime setup is required for the website.
+the interactive walkthrough. Select Review and a reviewer to see its comment
+beside the highlighted article passage. The full trail works without
+JavaScript. No model or runtime setup is required for the website.
 `python scripts/build_article_demo.py --check` verifies that the reading data
 matches the retained recording; it runs no inference.
 
@@ -110,7 +114,9 @@ Preserve the distinction between fictional input and real model responses,
 explicit source gaps and permission boundaries. Keep the initial invalid
 synthesis alongside its valid retry. Do not recast the author revision as a
 cleared result, the proposed voice addition as automatic learning, or one run
-as a benchmark. No progress, upload, repair or model-comparison UI is simulated.
+as a benchmark. No live progress, upload, repair or model comparison is
+simulated. The voice proposal preview changes page state only, never a file or
+saved preference; refreshing restores the initial unapproved proposal.
 Do not turn the mark into an approval badge or replace the historical personal
 workflow diagram with this proposed interface.
 

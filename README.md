@@ -21,7 +21,14 @@ No required SDK or API key in the core package. Runtime adapters use a configure
 
 ## An article through the Council
 
-**[Open the complete review trail](https://avyayalaya.github.io/agent-council/walkthrough/)** — no setup or model call needed to read it.
+**[Explore the interactive review loop](https://avyayalaya.github.io/agent-council/walkthrough/)** — no setup or model call needed.
+
+Select **Article → Review → Share → Decide → Revise**. The article stays beside
+the active comment; choosing a reviewer highlights its passage. Explore the
+two recorded information transfers and compare the writer's before/after text.
+The dashed return marks a further review that was **not recorded**, not a live
+or automatic loop. The [complete text trail](https://avyayalaya.github.io/agent-council/walkthrough/trail/)
+keeps every response, source, retry and policy detail available separately.
 
 The example starts with a full article, **[A faster support queue is a better
 customer experience](examples/article-review/article-v1.md)**, not a two-line
@@ -70,6 +77,8 @@ your preferences.
    own private file, keeping the source and intended scope. The walkthrough's
    [possible v2 addition](examples/article-review/voice-v2-proposal.md) illustrates
    this choice; it was not automatically learned or used in the recording.
+   The interactive voice preview lets you edit, preview or reject that proposed
+   preference in the page only. It saves nothing and resets on reload.
 4. Point the existing Voice role's `context_refs` at that file. Later reviews
    read the version you supply.
 

@@ -1,0 +1,132 @@
+---
+title: Complete article review record
+layout: council
+nav_order: 5
+description: Read an article, inspect four independent reviews, follow their cross-read, and see the adjudicator's decision and the author's revision.
+permalink: /walkthrough/trail/
+image: /docs/assets/council/social-preview.png
+---
+{% assign review = site.data.article_review %}
+<header class="article-hero">
+  <a href="{{ '/walkthrough/' | relative_url }}">Back to the interactive loop</a>
+  <h1>Follow an article through the Council.</h1>
+  <p class="lead">A promising support pilot becomes an overconfident article. Four reviewers examine the same draft, share their findings, and return a decision the writer can act on.</p>
+  <p class="record-label"><strong>Real recorded review. Fictional article and source notes.</strong> Copilot ACP &middot; {{ review.run.model }} &middot; {{ review.run.recorded_at | date: '%B %-d, %Y' }}. Reading this page makes no model calls.</p>
+  <nav class="trail-nav" aria-label="Review trail">
+    <a href="#article">The article</a><a href="#first-reviews">Independent reviews</a><a href="#cross-read">Cross-read</a><a href="#decision">Adjudication</a><a href="#revision">Author revision</a><a href="#your-voice">Your voice over time</a>
+  </nav>
+</header>
+
+<section class="trail-section" id="article" aria-labelledby="article-title">
+  <div class="trail-heading"><span class="step-number" aria-hidden="true">1</span><div><h2 id="article-title">Start with the writing and its brief.</h2><p>A practitioner article for product leads. Explain what a small billing-support pilot justifies and what the team should do next.</p></div></div>
+  <div class="article-input">
+    <article class="article-paper">
+      <p class="document-meta">Article draft v1 &middot; fictional case</p>
+      <h3>A faster support queue is a better customer experience</h3>
+      <p>Last month, our support team tried an AI assistant on a small set of billing questions. The attraction was simple. Agents spend a surprising amount of their day finding the right policy, reconstructing an account history and turning that information into a reply.</p>
+      <p><mark>&ldquo;Average handling time fell by 40 percent, without a drop in quality.&rdquo;</mark></p>
+      <p>The article turns this into a recommendation to extend the assistant to every support queue next month.</p>
+      <details class="long-read"><summary>Read the complete article reviewed by Council</summary><div class="reading-copy">{% capture original %}{% include_relative examples/article-review/article-v1.md %}{% endcapture %}{{ original | markdownify | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h4' | replace: '</h2>', '</h4>' }}</div></details>
+      <a class="quiet-link" href="{{ '/examples/article-review/article-v1.md' | relative_url }}">Open the original Markdown</a>
+    </article>
+    <aside class="supplied-material" aria-labelledby="supplied-title">
+      <h3 id="supplied-title">What the reviewers actually received</h3>
+      <p>The same article, purpose, audience and pilot notes. Voice also received a fictional writer&rsquo;s explicit preferences and a short writing sample.</p>
+      <dl class="evidence-facts">
+        <dt>The measured improvement</dt><dd>Median active handling time: 10 to 6 minutes. Two unmatched sets of 40 tickets.</dd>
+        <dt>The unresolved quality question</dt><dd>Reopened tickets: 4 before, 7 with assistance. Too little evidence to attribute the difference or declare quality unchanged.</dd>
+        <dt>The missing customer outcome</dt><dd>Customer waiting time and full resolution time were not measured.</dd>
+      </dl>
+      <p>These are invented case notes, not customer results. Council did not browse for other sources.</p>
+      <details id="source-details"><summary>Read the complete supplied notes</summary><div class="reading-copy">{% capture sources %}{% include_relative examples/article-review/source-notes.md %}{% endcapture %}{{ sources | markdownify | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h4' | replace: '</h2>', '</h4>' }}</div></details>
+      <p class="source-links"><a href="{{ '/examples/article-review/brief.md' | relative_url }}">Review brief</a> &middot; <a href="{{ '/examples/article-review/voice-v1.md' | relative_url }}">Voice profile used</a></p>
+    </aside>
+  </div>
+</section>
+
+<section class="trail-section" id="first-reviews" aria-labelledby="first-title">
+  <div class="trail-heading"><span class="step-number" aria-hidden="true">2</span><div><h2 id="first-title">Four first readings, before anyone sees the others.</h2><p>These are the recorded responses, not a conversation written for this page. Open a reviewer to inspect the passage, supplied basis, impact and proposed repair.</p></div></div>
+  <div class="review-observations">
+    <p><strong>Skeptic</strong> separates faster internal handling from an unmeasured customer outcome.</p>
+    <p><strong>Evidence</strong> catches &ldquo;average&rdquo; versus &ldquo;median&rdquo; and the unsupported claim that quality held.</p>
+    <p><strong>Voice</strong> flags slogans the supplied profile explicitly rejects, alongside overconfident phrasing.</p>
+    <p><strong>Strategy</strong> questions the jump from a small billing pilot to an all-queue rollout.</p>
+  </div>
+  {% for role in review.roles %}{% include article-review-record.html role=role record=role.r1 round='r1' %}{% endfor %}
+  <p class="small-text">All four scored the draft 2/5 and would block it. These are distinct role-conditioned calls to the same model, not four independent human experts.</p>
+</section>
+
+<section class="trail-section" id="cross-read" aria-labelledby="cross-title">
+  <div class="trail-heading"><span class="step-number" aria-hidden="true">3</span><div><h2 id="cross-title">Share the full findings, then reconsider.</h2><p>Each reviewer receives the entire available round-one packet, including its own response. The article has not changed. This is a second review of the same draft, not an author revision or continuous debate.</p></div></div>
+  <div class="exchange-note">
+    <h3>The exchange changed the checks, not the scores.</h3>
+    <p><strong>Evidence &rarr; Skeptic:</strong> Skeptic explicitly picks up the median-versus-average distinction and checks it against source S1.</p>
+    <p><strong>Skeptic &rarr; Evidence:</strong> Evidence adds a standalone finding about unmeasured customer waiting and resolution time.</p>
+    <p>All scores and block flags stayed unchanged. Useful cross-reading need not produce a dramatic reversal or agreement for its own sake.</p>
+    <a href="{{ '/examples/article-review/recorded/shared-r1-packet.md' | relative_url }}">Read the exact packet supplied to every round-two reviewer</a>
+  </div>
+  {% for role in review.roles %}{% include article-review-record.html role=role record=role.r2 round='r2' %}{% endfor %}
+  <details class="operator-note"><summary>A limit visible in this trail</summary><p>Voice&rsquo;s first round included a concern about narrating fictional events in first person. That finding is absent from its complete round-two list, but its concessions field is empty. The raw responses preserve this mismatch; the page does not invent an explanation for the omission.</p></details>
+</section>
+
+<section class="trail-section" id="decision" aria-labelledby="decision-title">
+  <div class="trail-heading"><span class="step-number" aria-hidden="true">4</span><div><h2 id="decision-title">The adjudicator synthesizes. Code enforces.</h2><p>The separate adjudicator received the unchanged article, brief, both review rounds and no prior verdict history. Its recommendation is not the final authority on policy.</p></div></div>
+  <div class="decision-explanation">
+    <div class="final-decision"><span>Final enforced verdict</span><strong>{{ review.verdict.verdict }}</strong><p>Correct the claims and narrow the next step. No permission to publish.</p></div>
+    <ol>
+      <li><strong>Base policy: HOLD.</strong> Four participating reviewers block; the configured threshold is three.</li>
+      <li><strong>Model recommendation: REVISE.</strong> The adjudicator treats the problems as repairable.</li>
+      <li><strong>Configured exception: REVISE.</strong> No participating round-two reviewer flags irreducible dissent, so the permitted HOLD-to-REVISE exception applies.</li>
+    </ol>
+  </div>
+  <details class="synthesis-detail" open><summary>Read the adjudicator&rsquo;s accepted reasoning</summary><p>{{ review.adjudicator.reasoning | escape }}</p></details>
+  <details class="synthesis-detail"><summary>Read the complete required revision brief</summary><p>{{ review.adjudicator.revision_brief | escape }}</p></details>
+  <details class="synthesis-detail"><summary>Read preserved strengths, suggestions and dissent</summary>
+    <h3>Preserved strengths</h3><ul>{% for strength in review.adjudicator.strengths %}<li>{{ strength | escape }}</li>{% endfor %}</ul>
+    <h3>Optional suggestions</h3><ul>{% for suggestion in review.adjudicator.optional_suggestions %}<li>{{ suggestion | escape }}</li>{% endfor %}</ul>
+    <h3>Submitted dissent summary</h3><p>{{ review.adjudicator.dissent_summary | escape }}</p>
+    <a href="{{ '/examples/article-review/recorded/adjudicator-retry.json' | relative_url }}">Every accepted synthesis field</a>
+  </details>
+  <details class="synthesis-detail"><summary>The first synthesis was invalid. Here is the retry.</summary>
+    <p>The first response made <code>revision_brief</code> a list; the schema requires a string or null. Council rejected it and issued its one schema reprompt. The next response was valid. This is ten model responses for nine accepted review positions, not a clean first attempt.</p>
+    <p><a href="{{ '/examples/article-review/recorded/adjudicator-initial-invalid.json' | relative_url }}">Initial invalid response</a> &middot; <a href="{{ '/examples/article-review/recorded/adjudicator-retry.json' | relative_url }}">Valid retry</a> &middot; <a href="{{ '/examples/article-review/recorded/adjudicator-input.md' | relative_url }}">Both-round input packet</a></p>
+  </details>
+  <div class="operator-note">
+    <h3>The writer still checks the Council.</h3>
+    <p>The synthesis says all reviewers independently traced the same issues in both rounds. That is too broad: the trail shows findings added during cross-reading and differences between roles. A valid response is not a guarantee of a faithful summary.</p>
+    <p>Likewise, a missing rollout approval does not prohibit proposing a rollout. The substantive problem here is that the recommendation exceeds this article&rsquo;s bounded decision and supplied evidence. Keep that distinction when acting on the advice.</p>
+    <p class="small-text">This case completed all four reviews in both rounds. The public default requires three valid first-round reviews and permits valid-R1 fallback after ordinary R2 failure. <a href="{{ '/docs/architecture.html' | relative_url }}">Read the exact policy and failure rules.</a></p>
+  </div>
+</section>
+
+<section class="trail-section" id="revision" aria-labelledby="revision-title">
+  <div class="trail-heading"><span class="step-number" aria-hidden="true">5</span><div><h2 id="revision-title">The author changes the article, not the verdict.</h2><p>This edited draft was written after inspecting the recorded findings. Council did not edit it. It has not had a second Council review, so the original REVISE does not become SHIP.</p></div></div>
+  <div class="revision-pair">
+    <div><h3>Before</h3><blockquote>&ldquo;Average handling time fell by 40 percent, without a drop in quality.&rdquo;</blockquote><p>A numerical observation becomes an unsupported claim about quality.</p></div>
+    <div><h3>Proposed revision</h3><blockquote>&ldquo;Quality remains an open question.&rdquo;</blockquote><p>Use the median, state the unmatched sample, retain the reopen counts and recommend another bounded billing pilot.</p></div>
+  </div>
+  <details class="long-read article-paper"><summary>Read the complete author revision</summary><div class="reading-copy">{% capture revised %}{% include_relative examples/article-review/article-v2.md %}{% endcapture %}{{ revised | markdownify | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h4' | replace: '</h2>', '</h4>' }}</div></details>
+  <p class="end-state"><strong>Where this run ends:</strong> a reviewable revision and an explicit next decision. The writer may request a new review of v2; publication remains a separate human choice. Neither happened in this recording.</p>
+</section>
+
+<section class="trail-section" id="your-voice" aria-labelledby="voice-title">
+  <div class="trail-heading"><span class="step-number" aria-hidden="true">6</span><div><h2 id="voice-title">Your voice grows from choices you approve.</h2><p>You do not need a personal profile to start. Council can check clarity and the stated audience with neutral defaults. Personal voice comes from material you choose to supply, not a personality inferred from you.</p></div></div>
+  <ol class="voice-history">
+    <li><h3>Start without a profile.</h3><p>No invented preferences or banned-word list. Voice preserves the draft&rsquo;s register and calls out what it cannot assess.</p></li>
+    <li><h3>Add a sample and a few explicit preferences.</h3><p>In this recording, the fictional writer&rsquo;s v1 file asks for plain practitioner language and names &ldquo;paradigm shift&rdquo; and &ldquo;unlock value&rdquo; as phrases to avoid. You can trace Voice&rsquo;s actual finding back to that file.</p><a href="{{ '/examples/article-review/voice-v1.md' | relative_url }}">Read the profile actually used</a></li>
+    <li><h3>Turn a later editorial choice into a proposed preference.</h3><p>The edited article says, &ldquo;People still have to notice the exception.&rdquo; A possible future preference is to name the human judgment that remains, rather than promise generic &ldquo;higher-value work&rdquo;.</p><p><strong>Illustrated next step, not observed learning:</strong> the writer can accept, edit or reject that proposal. Keeping a sentence once does not by itself grant a permanent preference.</p><a href="{{ '/examples/article-review/voice-v2-proposal.md' | relative_url }}">Inspect the proposed addition and its scope</a></li>
+    <li><h3>Approve the file change, then reuse it.</h3><p>The user or an authorized host updates their private voice file. The next review reads it through <code>context_refs</code>. This repository does not extract preferences, update a voice file or train a model automatically.</p></li>
+  </ol>
+  <details class="synthesis-detail"><summary>How the current engine reads your voice file</summary><p>Add <code>context_refs</code> to the existing Voice role in your own configuration; keep the other roles and runtime settings. Use a permitted private path outside the repository or plugin cache.</p><pre><code>  - id: voice_identity
+    prompt: ./prompts/voice_identity.md
+    weight: 1.0
+    context_refs:
+      - /absolute/path/to/my-voice.md</code></pre><p>On Windows, use your absolute Windows path. The selected provider receives the supplied text during a real review; local orchestration is not a privacy or local-inference guarantee. Prior verdict history supplied to synthesis is separate from this voice file and does not establish automatic learning.</p></details>
+</section>
+
+<section class="walkthrough-next" aria-labelledby="try-title">
+  <h2 id="try-title">Bring your own article and a clear brief.</h2>
+  <p>Start with the draft, who it is for and the support you want assessed. Add voice context only when useful and permitted. Review the returned advice before applying it.</p>
+  <div class="next-links"><a class="primary-button" href="{{ '/' | relative_url }}#install">Set up a text review <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a><a href="https://github.com/Avyayalaya/agent-council/tree/main/examples/article-review">Browse the complete case</a><a href="{{ '/examples/article-review/recorded/run.json' | relative_url }}">Recording provenance</a><a href="{{ '/examples/article-review/recorded/verdict.json' | relative_url }}">Full returned verdict</a></div>
+  <p class="small-text">One deliberately flawed fictional article, one real run, one synthesis retry. Not a benchmark, proof of superior judgment or demonstration of automatic voice learning. The page is a read-only record, not a connected review service.</p>
+</section>

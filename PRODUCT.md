@@ -66,16 +66,20 @@ Carry an assignment through a bounded sequence: retain intent and constraints,
 review the result, route authorised repairs to the producing agent, check the
 revision, and report completion and exceptions with evidence.
 
-The [article walkthrough](walkthrough/) makes the current review mechanism
-inspectable: fictional article and supplied notes, a genuine recorded Council
+The [interactive article loop](walkthrough/) presents one stage and
+passage-linked comment at a time. The [complete text trail](walkthrough/trail/)
+makes the current review mechanism inspectable: fictional article and supplied notes, a genuine recorded Council
 run, every reviewer response, full cross-read packet, synthesis retry and final
 policy result. An author revision is explicitly not re-reviewed. The voice
 section distinguishes the fictional profile actually used from a possible
 later user-approved preference. Council reads supplied context files; it does
 not populate a profile or learn preferences automatically.
 
-Its disclosure controls open retained evidence. They do not run Council, edit
-files, select user work, upload content, compare models or grant permission.
+Stage controls explore retained evidence. The optional voice proposal can be
+edited and previewed in transient page state, not saved. These controls do not
+run Council, edit files, select user work, upload content, compare models or
+grant permission. The dashed return path identifies a further review not
+performed in this recording.
 The host-owned task kernel above supplies bounded accounting/handoffs, not this
 connected browser experience or an autonomous assignment controller.
 
@@ -107,6 +111,7 @@ asserted. A bundled social preview is an asset, not a repository-settings change
 ## Accessibility and inclusion
 
 The custom pages use visible keyboard focus, text with status symbols,
-reduced-motion handling and responsive reading. The complete article and review
-trail are readable without JavaScript. These are implementation choices, not a claim of
+reduced-motion handling and responsive reading. Interactive stage selection
+requires JavaScript; the linked complete article and review trail remain
+readable without it. These are implementation choices, not a claim of
 certified WCAG conformance. See [Design and assets](DESIGN.html) for scope.

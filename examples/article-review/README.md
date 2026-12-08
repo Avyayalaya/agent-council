@@ -1,6 +1,10 @@
 # An article through the Council
 
-Start with **[the readable walkthrough](https://avyayalaya.github.io/agent-council/walkthrough/)**.
+Start with **[the interactive loop](https://avyayalaya.github.io/agent-council/walkthrough/)**.
+It shows one stage and a passage-linked comment at a time. The optional voice
+preview edits page state only; nothing is saved. Use the
+[complete text trail](https://avyayalaya.github.io/agent-council/walkthrough/trail/)
+for every response, or when JavaScript is unavailable.
 It needs only a browser, no account or model. For a file-first reading, open
 [article-v1.md](article-v1.md), [source-notes.md](source-notes.md), then the
 reviewer records below.

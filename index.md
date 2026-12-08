@@ -19,7 +19,7 @@ FORM: Adapt the existing prototype landing composition; no new concept selection
     <p>Review AI-assisted text against its purpose and supplied evidence. See what needs to change, what to keep, and what remains uncertain.</p>
     <a class="primary-button" href="{{ '/walkthrough/' | relative_url }}">Follow an article through Council <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a>
     <a class="quiet-link" href="#install">Set up the current review engine</a>
-    <p class="scope-note">Read the draft, all four reviewers&rsquo; findings, their cross-read and the adjudicator&rsquo;s decision. A genuine recorded run on fictional material, not a live review service.</p>
+    <p class="scope-note">Explore the review loop one step at a time: article, four reviewers, shared findings, decision and revision. A genuine recorded run on fictional material, not a live review service.</p>
   </div>
   <div class="hero-proof" aria-label="Real recorded review of a fictional article">
     <div class="proof-header"><svg class="icon" aria-hidden="true"><use href="#source"></use></svg><strong>A support pilot, written up.</strong><span>Recorded review</span></div>
@@ -55,7 +55,7 @@ FORM: Adapt the existing prototype landing composition; no new concept selection
   <div>
     <p>Council assesses the support you provide; it does not browse to verify sources. Findings are model assessments. A <code>SHIP</code> verdict is not permission to publish, and comparative quality improvement over a single judge has not been demonstrated in published repository results.</p>
     <p>The opt-in <a href="{{ '/docs/task-workflow.html' | relative_url }}">task workflow</a> records requirements, captured versions and checks. A trusted Python host can authorise at most two producer repair/review cycles; Council never applies edits or publishes. SHIP cannot alone finish unmet or unassessed essential requirements. The <a href="{{ '/walkthrough/' | relative_url }}">article walkthrough</a> preserves one real review, including a synthesis retry; its later author revision has not been reviewed again.</p>
-    <p><a href="{{ '/walkthrough/' | relative_url }}#your-voice">Your voice can become more specific over time</a> through writing samples and preferences you approve. Council reads those supplied files; it does not infer a personality or update a profile automatically.</p>
+    <p><a href="{{ '/walkthrough/' | relative_url }}#voice">Your voice can become more specific over time</a> through writing samples and preferences you approve. Try the local-only approval illustration; it saves nothing. Council reads supplied files, not an automatically learned personality.</p>
     <p class="small-text">The <a href="{{ '/docs/assets/ai-review-loop-v1.0.png' | relative_url }}">author&rsquo;s existing review-workflow diagram</a> remains a personal workflow illustration, not an executable product state machine.</p>
   </div>
 </section>
