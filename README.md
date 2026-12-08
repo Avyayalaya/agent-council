@@ -1,19 +1,95 @@
 # Agent Council
 
+<img src="docs/assets/council/mark.svg" alt="Council alignment mark" width="48" height="48">
+
 [![tests](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml/badge.svg)](https://github.com/Avyayalaya/agent-council/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python tested: 3.11 to 3.13](https://img.shields.io/badge/python-tested%203.11%20to%203.13-blue.svg)](.github/workflows/test.yml)
 [![Python package: 0.1.0](https://img.shields.io/badge/python%20package-0.1.0-green.svg)](pyproject.toml)
 
-> *Four reviewers examine your work from distinct perspectives; a separate adjudicator turns their findings into a decision with reasons and required changes.*
+> **Keep your AI on track.** Follow the argument, evidence, voice and purpose of a piece of writing before deciding what to change.
 
 A runtime-portable review gate for text you write, AI generates, or you create together. Skeptic, Evidence, Voice, and Strategy review independently, then read the full first-round findings for one second review. A separate Adjudicator synthesizes both rounds and remaining disagreements. Code enforces the final `SHIP`, `REVISE`, `HOLD`, or `INCOMPLETE` result; the model recommendation cannot bypass that policy.
 
-No required SDK or API key in the core package. Runtime adapters use a configured CLI (`claude`, `ollama`), LM Studio's HTTP server, or an offline mock. Provider authentication and model availability are still your responsibility. Producing agents need no Council dependency.
+No required SDK or API key in the core package. Runtime adapters use a configured CLI (`claude`, `copilot` through ACP, or `ollama`), LM Studio's HTTP server, or an offline mock. Provider authentication and model availability are still your responsibility. Producing agents need no Council dependency.
 
 *Personal research, separate from my day-job at Microsoft. MIT-licensed.*
 
-[Install](#install) · [How it works](#how-it-works) · [Quickstart](#quickstart) · [Customize](#customize) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+[See an article reviewed](#an-article-through-the-council) · [Your voice over time](#your-voice-over-time) · [Install](#install) · [How it works](#how-it-works) · [Quickstart](#quickstart) · [Customize](#customize)
+
+---
+
+## An article through the Council
+
+**[Open the complete review trail](https://avyayalaya.github.io/agent-council/walkthrough/)** — no setup or model call needed to read it.
+
+The example starts with a full article, **[A faster support queue is a better
+customer experience](examples/article-review/article-v1.md)**, not a two-line
+task. Its claim is:
+
+> Average handling time fell by 40 percent, without a drop in quality.
+
+The [supplied notes](examples/article-review/source-notes.md) say something
+narrower: a lower **median** in two unmatched sets of 40 tickets, inconclusive
+quality signals, and no measurement of customer waiting or resolution time.
+The article and pilot are fictional; **the Council responses are from a real
+recorded run** using `copilot_acp`, Copilot CLI `1.0.119` and `claude-sonnet-5`.
+
+| Stage | What you can inspect in this recording |
+|---|---|
+| Independent R1 | Skeptic challenges the customer-outcome inference; Evidence checks the measurement; Voice checks supplied writing preferences; Strategy challenges the rollout recommendation. All four full responses are retained. |
+| Shared information | Every R2 reviewer receives the [same complete R1 packet](examples/article-review/recorded/shared-r1-packet.md), not only scores or selected highlights. |
+| Cross-read R2 | Skeptic adds Evidence's median/average distinction. Evidence adds Skeptic's unmeasured-customer-outcome concern. Scores stay at 2; changed reasoning need not change a score. |
+| Adjudication | The separate model recommends REVISE. Base policy is HOLD because four reviewers block; the configured non-irreducible exception permits final **REVISE**. The initial synthesis failed its schema and the one allowed retry succeeded; both are retained. |
+| Author decision | An [edited article](examples/article-review/article-v2.md) corrects the claims and proposes another bounded pilot. It is not a Council edit and has **not** received a second review or publication clearance. |
+
+The trail also exposes limitations in the reviews: an omitted Voice finding
+without a recorded concession, and a synthesis that overstates how uniformly
+the reviewers reached their conclusions. Inspect the advice; do not treat
+agreement or schema validity as proof.
+
+Start with the [case guide](examples/article-review/README.md) for all inputs,
+ten submitted responses, the final verdict and recording provenance. This is
+one deliberately flawed example, not a benchmark or a demonstrated advantage
+over a single judge.
+
+## Your voice over time
+
+**Start neutral, then add what you actually want preserved.** With no personal
+context, Voice reviews clarity and the stated reader fit; it does not invent
+your preferences.
+
+1. Supply a writing sample and a few explicit preferences. The example's
+   [fictional v1 profile](examples/article-review/voice-v1.md) asks for plain
+   practitioner language and rejects two specific slogans. Its contents
+   directly inform the recorded Voice findings.
+2. Inspect later feedback and edits. A sentence you choose to keep can motivate
+   a **proposed** preference, but a reviewer suggestion or one edit is not
+   automatic consent to save it.
+3. Accept, edit or reject the proposal. You or an authorized host update your
+   own private file, keeping the source and intended scope. The walkthrough's
+   [possible v2 addition](examples/article-review/voice-v2-proposal.md) illustrates
+   this choice; it was not automatically learned or used in the recording.
+4. Point the existing Voice role's `context_refs` at that file. Later reviews
+   read the version you supply.
+
+```yaml
+  - id: voice_identity
+    prompt: ./prompts/voice_identity.md
+    weight: 1.0
+    context_refs:
+      - /absolute/path/to/my-voice.md
+```
+
+Add this context reference to your existing configuration, preserving the
+other roles and runtime. Use an absolute Windows path on Windows. Keep personal
+files outside the repository and plugin cache, and supply them only to a
+provider you are permitted to use.
+
+**Council does not automatically extract preferences, update a voice profile,
+train a model or guarantee improving personalization.** The up-to-five prior
+verdicts supplied to synthesis are a separate history feature, not a learned
+voice profile.
 
 ---
 
@@ -43,11 +119,11 @@ claude plugin marketplace update agent-council
 claude plugin update agent-council@agent-council
 ```
 
-Restart Claude Code after updating. Plugin `0.1.5` and Python package `0.1.0` are independent versions. This checkout is a release candidate until its changes are published; installing from GitHub retrieves the published repository, not a local worktree.
+Restart Claude Code after updating. Plugin `0.1.5` and Python package `0.1.0` are independent versions. Installing from GitHub retrieves the published repository, not an unpublished local worktree or pull-request branch.
 
-### Upgrade or test the unpublished changes
+### Update an installation or preview a pull request
 
-The redesigned homepage, fictional walkthrough, design assets and public review,
+The redesigned homepage, article review trail, design assets and public review,
 task/report and audit improvements travel together in this repository. Updating
 an installed client does not deploy the website or activate a private host.
 
@@ -349,7 +425,12 @@ Returned `r2_findings: null` means R2 supplied no finding list (or failed/was di
 
 These changes establish clearer instructions and preserve their output; mock/scripted tests do **not** prove improved judgment by a real model. Validate usefulness on representative sound and flawed work before making quality claims.
 
-### See what a verdict looks like
+### See what a complete review looks like
+
+[`examples/article-review/`](examples/article-review/) is the primary example:
+article, brief, supplied notes, explicit fictional voice profile, all R1/R2
+responses, synthesis including its schema retry, enforced verdict and an
+unreviewed author revision. [Read it in the walkthrough](https://avyayalaya.github.io/agent-council/walkthrough/).
 
 [`examples/demo/`](examples/demo/) ships a historical fictional LinkedIn post, verdict and extracted revision brief. It illustrates the record format, not a current neutral-default judgment or evidence of review quality. The offline mock runtime likewise returns fixed fixture responses regardless of the artifact; use it for protocol checks, not substantive review.
 

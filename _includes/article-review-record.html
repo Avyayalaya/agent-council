@@ -1,0 +1,36 @@
+<details class="review-record" id="{{ include.round }}-{{ include.role.id }}">
+  <summary>
+    <span class="reviewer-name">{{ include.role.name }}</span>
+    <span class="reviewer-question">{{ include.role.responsibility }}</span>
+    <span class="reviewer-decision">Score {{ include.record.score }}/5 &middot; {% if include.record.would_block %}blocks{% else %}does not block{% endif %}</span>
+  </summary>
+  <div class="review-record-body">
+    <p class="record-provenance">Recorded model response &middot; {{ include.round | upcase }} &middot; <a href="{{ '/examples/article-review/recorded/' | append: include.round | append: '-' | append: include.role.id | append: '.json' | relative_url }}">Open complete JSON</a></p>
+    {% for finding in include.record.findings %}
+    <article class="trace-finding">
+      <h4>{{ finding.concern | escape }}</h4>
+      <blockquote>{{ finding.location | escape }}</blockquote>
+      <dl>
+        <dt>Basis supplied to the reviewer</dt><dd>{{ finding.basis | escape }}</dd>
+        <dt>Why it matters</dt><dd>{{ finding.impact | escape }}</dd>
+        <dt>Proposed resolution</dt><dd>{{ finding.resolution | escape }}</dd>
+      </dl>
+    </article>
+    {% endfor %}
+    {% if include.record.strengths.size > 0 %}
+    <h4>What this reviewer would preserve</h4>
+    <ul>{% for strength in include.record.strengths %}<li>{{ strength | escape }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if include.record.optional_suggestions.size > 0 %}
+    <h4>Optional suggestions</h4>
+    <ul>{% for suggestion in include.record.optional_suggestions %}<li>{{ suggestion | escape }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if include.round == 'r2' %}
+    <h4>Recorded concessions and escalations</h4>
+    <p>Score change: {{ include.role.score_delta }}. Block flag changed: {{ include.role.block_changed }}. Irreducible: {{ include.record.irreducible }}.</p>
+    {% if include.record.concessions.size > 0 %}<pre>{{ include.record.concessions | jsonify | escape }}</pre>{% else %}<p>No concession was recorded in this field.</p>{% endif %}
+    {% if include.record.escalations.size > 0 %}<pre>{{ include.record.escalations | jsonify | escape }}</pre>{% else %}<p>No escalation was recorded in this field.</p>{% endif %}
+    {% endif %}
+    <details class="verbatim-response"><summary>Read every submitted field</summary><pre>{{ include.record | jsonify | escape }}</pre></details>
+  </div>
+</details>

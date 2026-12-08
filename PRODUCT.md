@@ -60,16 +60,22 @@ rules, [MCP](docs/mcp.html) for that integration, and the
 [repository instructions](https://github.com/Avyayalaya/agent-council#readme) for
 setup. This presentation change does not add or qualify a runtime.
 
-## Proposed interface, not a connected client
+## Recorded article experience, not a connected client
 
 Carry an assignment through a bounded sequence: retain intent and constraints,
 review the result, route authorised repairs to the producing agent, check the
 revision, and report completion and exceptions with evidence.
 
-The [fictional walkthrough](walkthrough/) illustrates this direction with
-prewritten Tool A/B/C text. Its controls switch fixtures and open explanations.
-They do not run Council, edit files, select user work, upload content, compare
-models or grant permission to act. A repaired example is not an execution receipt.
+The [article walkthrough](walkthrough/) makes the current review mechanism
+inspectable: fictional article and supplied notes, a genuine recorded Council
+run, every reviewer response, full cross-read packet, synthesis retry and final
+policy result. An author revision is explicitly not re-reviewed. The voice
+section distinguishes the fictional profile actually used from a possible
+later user-approved preference. Council reads supplied context files; it does
+not populate a profile or learn preferences automatically.
+
+Its disclosure controls open retained evidence. They do not run Council, edit
+files, select user work, upload content, compare models or grant permission.
 The host-owned task kernel above supplies bounded accounting/handoffs, not this
 connected browser experience or an autonomous assignment controller.
 
@@ -89,7 +95,7 @@ connected browser experience or an autonomous assignment controller.
 
 ## Operating context and presentation boundaries
 
-The homepage explains the current capability first, offers the fictional
+The homepage explains the current capability first, offers the recorded article
 walkthrough, and links to the existing installation routes. Technical pages keep
 their established URLs, Just the Docs navigation and typography.
 
@@ -101,6 +107,6 @@ asserted. A bundled social preview is an asset, not a repository-settings change
 ## Accessibility and inclusion
 
 The custom pages use visible keyboard focus, text with status symbols,
-reduced-motion handling and responsive reading. The original fictional draft is
-readable without JavaScript. These are implementation choices, not a claim of
+reduced-motion handling and responsive reading. The complete article and review
+trail are readable without JavaScript. These are implementation choices, not a claim of
 certified WCAG conformance. See [Design and assets](DESIGN.html) for scope.

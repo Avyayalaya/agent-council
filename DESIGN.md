@@ -16,22 +16,27 @@ separate the assignment, text and findings; there are no shadows or gradients.
 Yellow marks disputed material, not generic success. Status includes words and
 a symbol; a check mark is not a certification.
 
-The homepage's first viewport pairs **Keep your AI on track.** with a concrete,
-fictional price-and-rollout example. Current review behavior comes next, then
-limits and setup. The walkthrough holds the assignment above a document and
-decision surface. At narrow widths, findings precede the document and the
-prewritten draft version remains visible.
+The homepage's first viewport pairs **Keep your AI on track.** with a passage
+from a fictional support-pilot article and its genuine recorded review.
+The walkthrough is a reading surface: article and supplied notes, independent
+reviews, a shared-packet cross-read, adjudication, an unreviewed author revision,
+then user-approved voice context. Native disclosure controls keep complete
+responses available without making raw JSON the first reading layer.
+At narrow widths, the article precedes the support and the reviewer summaries
+stack without hiding the full trail.
 
 ## Scope and implementation
 
 | File | Responsibility |
 |---|---|
 | `index.md` | Homepage, current protocol, limits and existing install routes |
-| `walkthrough.html` | Labelled fictional interactive walkthrough at `/walkthrough/` |
+| `walkthrough.html` | Genuine recorded article-review trail at `/walkthrough/` |
 | `_layouts/council.html` | Shared semantic page shell, navigation, SEO and footer |
 | `_includes/council-icons.html` | Decorative SVG symbols paired with visible text |
 | `docs/assets/council/council.css` | Custom-layout-only presentation and responsive rules |
-| `docs/assets/council/council.js` | Transient theme and prewritten example-state changes |
+| `docs/assets/council/council.js` | Transient theme only; review disclosures work without JavaScript |
+| `_data/article_review.json` | Generated reading data from unchanged recorded responses |
+| `examples/article-review/` | Fictional inputs, real responses, supplied packets and explicitly separate later proposals |
 
 Only the homepage and walkthrough use the custom layout. Technical documents
 retain Just the Docs styling and navigation; GitHub Markdown retains host fonts.
@@ -96,13 +101,16 @@ images or reference captures are included.
 To inspect the presentation locally, use the existing Gemfile with Ruby/Bundler:
 `bundle install`, then `bundle exec jekyll serve`. Open the printed server URL
 with the configured `/agent-council/` base path. Start at the homepage, then open
-the fictional walkthrough. Its first visible result is the original draft with
-two prewritten findings; switching to the repaired example changes only this
-page. No model or runtime setup is required for the website.
+the article walkthrough. Read the passage and supplied evidence, then open a
+reviewer's response. No model or runtime setup is required for the website.
+`python scripts/build_article_demo.py --check` verifies that the reading data
+matches the retained recording; it runs no inference.
 
-Preserve the visible fictional/proposed qualifications, explicit source gaps and
-permission boundary when editing. Do not recast prewritten states as real
-Council verdicts, a benchmark, live model progress or autonomous repair.
+Preserve the distinction between fictional input and real model responses,
+explicit source gaps and permission boundaries. Keep the initial invalid
+synthesis alongside its valid retry. Do not recast the author revision as a
+cleared result, the proposed voice addition as automatic learning, or one run
+as a benchmark. No progress, upload, repair or model-comparison UI is simulated.
 Do not turn the mark into an approval badge or replace the historical personal
 workflow diagram with this proposed interface.
 

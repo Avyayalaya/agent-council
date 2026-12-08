@@ -1,0 +1,40 @@
+{
+  "role": "voice_identity",
+  "round": 2,
+  "score": 2,
+  "findings": [
+    {
+      "location": "\"This is a paradigm shift in the way support teams unlock value.\"",
+      "concern": "Uses both terms the supplied voice profile explicitly names as ones to avoid.",
+      "basis": "voice-v1.md: 'Prefer plain descriptions of work to slogans such as \"paradigm shift\" and \"unlock value\".' This is an explicit, named rule, not an inferred preference.",
+      "impact": "Breaks the plain, practitioner-to-product-lead register the brief and voice file both call for; reads as promotional in an article meant to support a bounded decision.",
+      "resolution": "Replace with a plain restatement already supported elsewhere in the article, e.g. the assistant removes the repetitive first-draft layer so agents can focus on exceptions."
+    },
+    {
+      "location": "\"The pilot delivered. Average handling time fell by 40 percent, without a drop in quality.\"",
+      "concern": "Merges a measurement with an unestablished conclusion in one unmarked assertion.",
+      "basis": "voice-v1.md: 'Distinguish an observation from the conclusion drawn from it. Precision is part of the voice, not just a footnote added by an evidence reviewer.' The source notes (S2) describe quality signals as mixed and inconclusive, not settled.",
+      "impact": "Reader cannot tell measured fact from inference, which the voice file treats as a precision requirement rather than optional polish.",
+      "resolution": "State the handling-time figure, then separately note quality signals are not settled, per the supplied notes."
+    },
+    {
+      "location": "\"The numbers make the next decision straightforward: extend the assistant to all support queues next month.\"",
+      "concern": "Presents a broad course of action as an already-settled fact rather than the author's own bounded recommendation.",
+      "basis": "voice-v1.md: 'Use first person for an actual recommendation... Keep a useful argument and the author's directness; do not turn an article into a compliance checklist or a research paper.' The writing sample models this by framing a recommendation in first person ('I would keep that check visible...').",
+      "impact": "Stating this as settled, rather than owning it as a recommendation, misrepresents the register the supplied sample establishes and overstates certainty to the product-lead reader.",
+      "resolution": "Recast as the author's own scoped recommendation (first person), matching the sample's pattern, and narrow it to what is actually supported."
+    }
+  ],
+  "strengths": [
+    "\"That division of work matters. The assistant is good at producing a plausible first answer. The agent is responsible for noticing when that answer does not fit the customer.\" remains plain and direct, matching the supplied register.",
+    "\"Automation does not remove judgment. It moves judgment to the point where the answer is checked.\" is still a good example of the practitioner directness the voice file asks for."
+  ],
+  "optional_suggestions": [
+    "The first-person-plural pilot narration ('We gave eight agents access...') remains a plausible team-voice reading rather than a clear rule violation; leaving it is a reasonable author choice."
+  ],
+  "concessions": [],
+  "escalations": [],
+  "would_block": true,
+  "irreducible": false,
+  "notes": "Other roles' evidence/strategy findings on the same passages (quality claim, rollout scope) are consistent with and reinforce these voice concerns, but the basis here remains the explicitly supplied voice-v1.md rules, not their findings. No view changed on cross-read."
+}
