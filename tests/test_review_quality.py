@@ -549,7 +549,7 @@ class ReviewQualityTest(unittest.TestCase):
                         json.loads(text) for text in
                         re.findall(r"```json\s*\n(.*?)\n```", path.read_text(encoding="utf-8"), re.S)
                     ]
-                    self.assertEqual(1 if role == "adjudicator" else 2, len(examples))
+                    self.assertEqual(2, len(examples))
                     for example in examples:
                         round_num = 3 if role == "adjudicator" else example["round"]
                         valid, errors = validate(example, role, round_num)

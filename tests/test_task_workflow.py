@@ -356,6 +356,67 @@ class TaskWorkflowTest(unittest.IsolatedAsyncioTestCase):
         result["artifact_versions"][0]["review"]["dissent_summary"] = ""
         self.assertIn("Not supplied; this does not establish consensus.", render_task_report(result))
 
+    async def test_report_leads_with_reason_actions_and_dissent_before_task_details(self):
+        self.artifact.write_text(FIXTURE["flawed"])
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        review.update(
+            reasoning="The draft omits Cobalt and guesses Birch's price.",
+            revision_brief="1. Include Cobalt and keep Birch's price unknown.",
+            dissent_summary="The evidence is limited to the supplied vendor snapshots.",
+        )
+        before = json.dumps(result, sort_keys=True)
+        report = render_task_report(result)
+        headings = [
+            "## Decision", "## Main reason",
+            "## Review-required changes", "## Optional suggestions", "## Preserve",
+            "## Model dissent summary", "## Essential requirements",
+            "## Version and participation facts",
+        ]
+        positions = [report.index(heading) for heading in headings]
+        self.assertEqual(sorted(positions), positions)
+        summary = report[:report.index("## Essential requirements")]
+        self.assertIn(review["reasoning"], summary)
+        self.assertIn(review["revision_brief"], summary)
+        self.assertIn(review["dissent_summary"], summary)
+        required = summary.split("## Review-required changes", 1)[1].split("## Optional suggestions", 1)[0]
+        self.assertNotIn(review["optional_suggestions"][0], required)
+        self.assertIn("No publication is authorised", summary)
+        self.assertEqual(before, json.dumps(result, sort_keys=True))
+
+    async def test_report_surfaces_failed_followup_before_details_even_when_policy_ships(self):
+        invoke = self.runtime.invoke
+        evidence_calls = 0
+
+        async def failed_followup(prompt, context, model=None):
+            nonlocal evidence_calls
+            if prompt.startswith("ROLE:evidence"):
+                evidence_calls += 1
+                if evidence_calls == 2:
+                    raise RuntimeError("scripted follow-up failure")
+            return await invoke(prompt, context, model)
+
+        self.runtime.invoke = failed_followup
+        result = await self.workflow().run(self.artifact, self.task)
+        self.assertEqual("SHIP", result["artifact_versions"][0]["review"]["verdict"])
+        before = json.dumps(result, sort_keys=True)
+        report = render_task_report(result)
+        summary = report.split("## Essential requirements", 1)[0]
+        self.assertIn("evidence: the follow-up review failed", summary)
+        self.assertIn("first review", summary)
+        self.assertIn("scripted follow-up failure", report)
+        self.assertEqual(before, json.dumps(result, sort_keys=True))
+
+    async def test_report_missing_reason_stays_unknown_without_rewriting_legacy_record(self):
+        result = await self.workflow().run(self.artifact, self.task)
+        review = result["artifact_versions"][0]["review"]
+        del review["reasoning"]
+        before = json.dumps(result, sort_keys=True)
+        report = render_task_report(result)
+        summary = report.split("## Essential requirements", 1)[0]
+        self.assertIn("No review explanation was recorded.", summary)
+        self.assertEqual(before, json.dumps(result, sort_keys=True))
+
     async def test_base_ship_is_separate_from_stricter_model_and_wrong_policy_prose(self):
         invoke = self.runtime.invoke
         wrong_reason = "Policy otherwise-REVISE applies. <b>A model cannot be stricter.</b>"
@@ -405,6 +466,9 @@ class TaskWorkflowTest(unittest.IsolatedAsyncioTestCase):
         report = render_task_report(result)
         self.assertIn("Base policy outcome: **SHIP**", report)
         self.assertIn("Final Council verdict: **INCOMPLETE**", report)
+        summary = report.split("## Essential requirements", 1)[0]
+        self.assertIn("The final summary could not be completed", summary)
+        self.assertIn(review["reasoning"], summary)
         for key in ("base_policy", "model_reasoning"):
             del review[key]
         before = json.dumps(result, sort_keys=True)

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Synthesis guidance and its standalone skill lead with plain-language reasons
+  and concrete fixes, with fictional examples. Required changes remain separate
+  from optional suggestions, and uncertainty and dissent remain explicit.
+- Task reports put the decision, reason, actions and disagreements before
+  requirement/protocol details, with failed review rounds visible near the top.
+  Verdict policy, machine-readable fields and runtime behavior are unchanged.
+  Scripted tests cover presentation and compatibility, not live-model clarity.
+
 ### Planned for 0.2.0
 
 - Empirical evaluation: AgentOS-Bench-style 3-arm benchmark (baseline / unified-judge / Council) with statistical confidence intervals

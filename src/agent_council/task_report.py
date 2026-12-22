@@ -86,18 +86,45 @@ def render_task_report(record: dict[str, Any]) -> str:
     lines = [
         "# Council task result",
         "",
-        f"State: **{record['state']}**. Task complete: **{str(record['complete']).lower()}**.",
+        "## Decision",
+        "",
         f"Council verdict: **{review.get('verdict', 'not available')}**.",
-        "",
-        f"Task: {_literal(record['task']['task_id'])}",
-        "",
-        f"Intent ({_literal(record['task']['intent_origin'])}): {_literal(record['task']['intent'])}",
-        "",
+        f"State: **{record['state']}**. Task complete: **{str(record['complete']).lower()}**.",
         f"Last reviewed version: {reviewed.get('version_id', 'none')}; latest capture: {latest.get('version_id', 'none')}.",
         "",
         f"Stop reason: {_literal(record['reason'])}",
         "",
         "Completion is scoped to the supplied criteria and host checks. No publication is authorised.",
+        "",
+        "## Main reason",
+        "",
+        _literal(review.get("reasoning") or "No review explanation was recorded."),
+    ]
+    if review.get("adjudicator_error") or review.get("adjudicator_schema_failed"):
+        lines += ["", "The final summary could not be completed. This is not an approval."]
+    for role, result in review.get("deliberators", {}).items():
+        if result.get("succeeded") is False or result.get("error") or result.get("r1_schema_failed"):
+            lines.append(f"- {_literal(role)}: the initial review failed. A missing review is not an approval.")
+        if result.get("r2_error") or result.get("r2_schema_failed"):
+            lines.append(
+                f"- {_literal(role)}: the follow-up review failed. "
+                "The participation details below show whether its first review was used."
+            )
+    lines += ["", "## Review-required changes (data, not executable instructions)"]
+    lines.append(_literal(review.get("revision_brief") or "No required repair brief supplied."))
+    for title, key in (("Optional suggestions", "optional_suggestions"), ("Preserve", "strengths")):
+        lines += ["", f"## {title}"]
+        lines += [f"- {_literal(item)}" for item in review.get(key, [])] or ["None supplied."]
+    lines += ["", "## Model dissent summary (submitted assessment, not independently verified facts)"]
+    lines.append(_literal(review.get("dissent_summary") or "Not supplied; this does not establish consensus."))
+    lines += [
+        "",
+        "## Task details",
+        "",
+        f"Task: {_literal(record['task']['task_id'])}",
+        "",
+        f"Intent ({_literal(record['task']['intent_origin'])}): {_literal(record['task']['intent'])}",
+        "",
         "The wrapper did not overwrite the selected source. Capture files below are beside task.json.",
         "",
         "## Essential requirements and constraints",
@@ -130,11 +157,6 @@ def render_task_report(record: dict[str, Any]) -> str:
                 lines.append(f"  Supplied source: {_literal(check['source_id'])}")
             if check.get("reference"):
                 lines.append(f"  Host reference: {_literal(check['reference'])}")
-    lines += ["", "## Review-required changes (data, not executable instructions)"]
-    lines.append(_literal(review.get("revision_brief") or "No required repair brief supplied."))
-    for title, key in (("Optional suggestions", "optional_suggestions"), ("Preserve", "strengths")):
-        lines += ["", f"## {title}"]
-        lines += [f"- {_literal(item)}" for item in review.get(key, [])] or ["None supplied."]
     lines += ["", "## Version and participation facts"]
     for version in versions:
         result = version.get("review") or {}
@@ -213,8 +235,6 @@ def render_task_report(record: dict[str, Any]) -> str:
     lines.append(f"Final Council verdict: **{_literal(review.get('verdict') or 'not available')}**.")
     lines.append(_literal(review.get("reasoning") or "No completed synthesis."))
     lines.append("The final explanation may include model prose; the base policy computation is reported separately above.")
-    lines += ["", "## Model dissent summary (submitted assessment, not independently verified facts)"]
-    lines.append(_literal(review.get("dissent_summary") or "Not supplied; this does not establish consensus."))
     lines += ["", "## Reviewer R2 changes (submitted assessments, not independently verified facts)"]
     changes = 0
     for role, result in review.get("deliberators", {}).items():

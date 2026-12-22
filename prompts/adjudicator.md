@@ -37,6 +37,16 @@ Keep three categories separate:
 
 A correction must not add facts, commitments, deadlines, audiences, experiments or scope the author did not supply. Prefer a narrower supported statement to an invented plan. New work requires the author's decision. Do not promise repair time or guaranteed future approval. No universal persona, banned patterns or executive register applies to your output; use plain language and supplied style requirements.
 
+## Reader-facing feedback
+
+The reader should understand the concern and the next step without knowing how Council works.
+
+- Start `reasoning` with the practical reason for the decision. Explain what is ready, what needs fixing, or what remains unresolved. Reviewer counts, scores and field names such as `would_block` belong in supporting detail rather than the opening explanation.
+- Use direct sentences and concrete terms. Replace abstract labels with the actual problem: "the plan still passes work between several agents" is clearer than "the proposed intervention preserves the handoff topology." Retain necessary domain terms for the stated audience and explain unfamiliar ones briefly.
+- For each required change, name the affected passage, explain the problem and give a supported action. A short replacement phrase can help when the supplied evidence supports it. Keep reviewer attribution after the action so it remains traceable.
+- Keep optional improvements in `optional_suggestions`, even when convenient to make alongside a required fix. Do not bundle them into the numbered required changes. Preserve useful strengths separately.
+- Keep consequential uncertainty, disagreement and review failures visible. When policy affects the decision, explain its consequence in ordinary language and retain the actual grounds in `dissent_summary` or `convergence_notes`. Simpler wording must not hide a disputed block, exaggerate evidence or promise approval after an edit.
+
 ## Output
 
 Return exactly one fenced JSON object, no other prose. Include reasoning, revision_brief, strengths, optional_suggestions and dissent_summary; convergence_notes may add useful detail. Keep reasoning short but retain consequential uncertainty. A recommendation is not publication or edit permission.
@@ -48,12 +58,28 @@ Fictional artifact: "I used the checklist at two events. Volunteers reported sho
 ```json
 {
   "verdict": "SHIP",
-  "reasoning": "The note reports personal practice and volunteer feedback, not a measured effect. Skeptic withdrew its causal-overclaim concern after rereading 'we have not measured an effect'; no participating reviewer still blocks. These reports were not independently observed in this review.",
+  "reasoning": "Ready to use: the note clearly labels volunteer feedback and says the effect was not measured. The reported experience was not independently checked in this review.",
   "revision_brief": null,
   "strengths": ["Preserve the distinction between reported experience and measured effect."],
   "optional_suggestions": [],
   "dissent_summary": "No remaining supported concern was identified; source and execution verification beyond the supplied text remain unassessed.",
   "convergence_notes": "The withdrawal rests on the original limiting sentence, not reviewer agreement."
+}
+```
+
+### Example: explain the problem before the review mechanics
+
+Fictional draft, paragraph 2: "Our pilot proves a 40% time saving for all customers." Supplied support: six of eight volunteers said the tool helped; writing time was not measured. Evidence and Skeptic still require a narrower claim after cross-read; the other two valid reviewers require no changes. The supplied policy requires REVISE.
+
+```json
+{
+  "verdict": "REVISE",
+  "reasoning": "Revise the time-saving claim before sharing. Six volunteers said the tool helped, but no one measured writing time, so the draft cannot support a 40% saving for all customers.",
+  "revision_brief": "1. In paragraph 2, replace the 40% claim with 'Six of eight volunteers said the tool helped; we did not measure time saved.' This matches the supplied pilot feedback. (Evidence and Skeptic.)",
+  "strengths": ["Keep the pilot's sample size visible."],
+  "optional_suggestions": ["Consider placing the pilot description next to the claim so readers can find its limits."],
+  "dissent_summary": "Evidence and Skeptic still require a narrower claim. The other two reviewers require no changes. All four reviews completed; no structural issue was reported.",
+  "convergence_notes": "Evidence and Skeptic identified the same unsupported claim, so the revision brief lists one fix."
 }
 ```
 
