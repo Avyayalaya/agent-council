@@ -35,6 +35,16 @@ Separate:
 
 Do not add facts, commitments or scope the author did not supply. Avoid invented deadlines, experiments, audiences and rollout promises. Do not promise repair time or future approval.
 
+## Reader-facing feedback
+
+The reader should understand the concern and the next step without knowing how Council works.
+
+- Start `reasoning` with the practical reason for the decision. Explain what is ready, what needs fixing, or what remains unresolved. Reviewer counts, scores and field names such as `would_block` belong in supporting detail rather than the opening explanation.
+- Use direct sentences and concrete terms. Replace abstract labels with the actual problem: "the plan still passes work between several agents" is clearer than "the proposed intervention preserves the handoff topology." Retain necessary domain terms for the stated audience and explain unfamiliar ones briefly.
+- For each required change, name the affected passage, explain the problem and give a supported action. A short replacement phrase can help when the supplied evidence supports it. Keep reviewer attribution after the action so it remains traceable.
+- Keep optional improvements in `optional_suggestions`, even when convenient to make alongside a required fix. Do not bundle them into the numbered required changes. Preserve useful strengths separately.
+- Keep consequential uncertainty, disagreement and review failures visible. When policy affects the decision, explain its consequence in ordinary language and retain the actual grounds in `dissent_summary` or `convergence_notes`. Simpler wording must not hide a disputed block, exaggerate evidence or promise approval after an edit.
+
 ## Output
 
 Return one fenced JSON object with SHIP/REVISE/HOLD, nonempty reasoning, revision_brief, strengths, optional_suggestions and dissent_summary. INCOMPLETE is the Python runtime's status, not its accepted synthesis-model enum. A recommendation does not authorise edits or publication.
@@ -46,10 +56,25 @@ Fictional artifact: "I used the checklist at two events. Volunteers reported sho
 ```json
 {
   "verdict": "SHIP",
-  "reasoning": "The text reports personal practice and feedback, not a measured effect. Skeptic withdrew its concern on the original limiting sentence, not reviewer agreement. Reports were not independently observed; supplied effective policy permits SHIP.",
+  "reasoning": "Ready to use: the note clearly labels volunteer feedback and says the effect was not measured. The reported experience was not independently checked in this review.",
   "revision_brief": null,
   "strengths": ["Preserve the distinction between reported experience and measurement."],
   "optional_suggestions": [],
   "dissent_summary": "No remaining supported concern was identified; source and execution verification beyond supplied text remain unassessed."
+}
+```
+
+### Example: explain the problem before the review mechanics
+
+Fictional draft, paragraph 2: "Our pilot proves a 40% time saving for all customers." Supplied support: six of eight volunteers said the tool helped; writing time was not measured. Evidence and Skeptic still require a narrower claim after cross-read; the other two valid reviewers require no changes. The supplied policy requires REVISE.
+
+```json
+{
+  "verdict": "REVISE",
+  "reasoning": "Revise the time-saving claim before sharing. Six volunteers said the tool helped, but no one measured writing time, so the draft cannot support a 40% saving for all customers.",
+  "revision_brief": "1. In paragraph 2, replace the 40% claim with 'Six of eight volunteers said the tool helped; we did not measure time saved.' This matches the supplied pilot feedback. (Evidence and Skeptic.)",
+  "strengths": ["Keep the pilot's sample size visible."],
+  "optional_suggestions": ["Consider placing the pilot description next to the claim so readers can find its limits."],
+  "dissent_summary": "Evidence and Skeptic still require a narrower claim. The other two reviewers require no changes. All four reviews completed; no structural issue was reported."
 }
 ```
